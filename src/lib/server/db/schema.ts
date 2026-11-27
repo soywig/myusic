@@ -1,9 +1,14 @@
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { user } from "./auth.schema";
 
-export const task = sqliteTable('task', {
-	id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-	title: text('title').notNull(),
-	priority: integer('priority').notNull().default(1)
+export const apiToken = sqliteTable("api_token", {
+  id: integer().primaryKey({ autoIncrement: true }),
+  userId: text()
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  tokenHash: text().notNull().unique(),
+  createdAt: integer({ mode: "timestamp" }).notNull(),
 });
 
-export *  from './auth.schema';
+export * from "./auth.schema";
+
