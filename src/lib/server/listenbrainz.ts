@@ -1,5 +1,6 @@
 import type { listen } from "./db/schema.ts";
 import type { ListenBrainzSubmissionItem } from "./listenbrainz-types.ts";
+import type { PlayingNow } from "./playing-now.ts";
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -66,4 +67,12 @@ export function mapListenToListenBrainz(
         : {}),
     },
   };
+}
+
+export function mapPlayingNowToListenBrainz(
+  track: PlayingNow,
+  userName: string,
+) {
+  const { started_at, ...metadata } = track; // started_at is internal
+  return { playing_now: true, track_metadata: metadata, user_name: userName };
 }
