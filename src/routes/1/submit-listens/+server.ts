@@ -7,6 +7,7 @@ import type {
   TrackMetadata,
 } from "#lib/server/listenbrainz-types.ts";
 import { isRecord, mapListenBrainzToListen } from "#lib/server/listenbrainz.ts";
+import { setPlayingNow } from "#lib/server/playing-now.ts";
 import type { RequestHandler } from "./$types";
 
 function invalidRequest(error: string) {
@@ -123,6 +124,7 @@ export const POST: RequestHandler = async ({ request }) => {
       );
     }
 
+    setPlayingNow(user.id, { ...trackMetadata, started_at: Date.now() });
     return Response.json({ status: "ok" });
   }
 
