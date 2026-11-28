@@ -36,8 +36,9 @@ function parseTrackMetadata(metadata: unknown): TrackMetadata | null {
       typeof metadata.release_name === "string"
         ? metadata.release_name
         : undefined,
-    additional_info: metadata.additional_info as
-      TrackAdditionalInfo | undefined,
+    additional_info: isRecord(metadata.additional_info)
+      ? (metadata.additional_info as TrackAdditionalInfo)
+      : undefined,
   };
 }
 
@@ -114,14 +115,13 @@ export const POST: RequestHandler = async ({ request }) => {
     const trackMetadata = isRecord(item)
       ? parseTrackMetadata(item.track_metadata)
       : null;
-    if (
-      !isRecord(item) ||
-      Object.hasOwn(item, "listened_at") ||
-      !trackMetadata
-    ) {
+    if (!isRecord(item) || !trackMetadata) {
       return invalidRequest(
-        "Each payload item must contain valid listen metadata and the required listened_at value.",
+        "Each payload item must contain valid listen metadata.",
       );
+    }
+    if (Object.hasOwn(item, "listened_at")) {
+      return invalidRequest("playing_now items must not include listened_at.");
     }
 
     setPlayingNow(user.id, { ...trackMetadata, started_at: Date.now() });
