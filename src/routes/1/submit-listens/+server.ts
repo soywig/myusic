@@ -1,20 +1,19 @@
 import { getUserFromRequest } from "#lib/server/api-token.ts";
 import { db } from "#lib/server/db/index.ts";
 import { listen } from "#lib/server/db/schema.ts";
-import {
-  isRecord,
-  mapListenBrainzToListen,
-  type ListenBrainzSubmissionItem,
-} from "#lib/server/listenbrainz.ts";
+import type {
+  ListenBrainzSubmissionItem,
+  TrackAdditionalInfo,
+  TrackMetadata,
+} from "#lib/server/listenbrainz-types.ts";
+import { isRecord, mapListenBrainzToListen } from "#lib/server/listenbrainz.ts";
 import type { RequestHandler } from "./$types";
 
 function invalidRequest(error: string) {
   return Response.json({ code: 400, error }, { status: 400 });
 }
 
-function parseTrackMetadata(
-  metadata: unknown,
-): ListenBrainzSubmissionItem["track_metadata"] | null {
+function parseTrackMetadata(metadata: unknown): TrackMetadata | null {
   if (!isRecord(metadata)) {
     return null;
   }
@@ -32,8 +31,12 @@ function parseTrackMetadata(
   return {
     artist_name,
     track_name,
-    release_name: metadata.release_name,
-    additional_info: metadata.additional_info,
+    release_name:
+      typeof metadata.release_name === "string"
+        ? metadata.release_name
+        : undefined,
+    additional_info: metadata.additional_info as
+      TrackAdditionalInfo | undefined,
   };
 }
 
@@ -107,10 +110,13 @@ export const POST: RequestHandler = async ({ request }) => {
 
   if (listen_type === "playing_now") {
     const item = payload[0];
+    const trackMetadata = isRecord(item)
+      ? parseTrackMetadata(item.track_metadata)
+      : null;
     if (
       !isRecord(item) ||
       Object.hasOwn(item, "listened_at") ||
-      !parseTrackMetadata(item.track_metadata)
+      !trackMetadata
     ) {
       return invalidRequest(
         "Each payload item must contain valid listen metadata and the required listened_at value.",

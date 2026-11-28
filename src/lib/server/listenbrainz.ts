@@ -1,14 +1,5 @@
 import type { listen } from "./db/schema.ts";
-
-export type ListenBrainzSubmissionItem = {
-  listened_at: number;
-  track_metadata: {
-    artist_name: string;
-    track_name: string;
-    release_name?: unknown;
-    additional_info?: unknown;
-  };
-};
+import type { ListenBrainzSubmissionItem } from "./listenbrainz-types.ts";
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
