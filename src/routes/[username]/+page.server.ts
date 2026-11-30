@@ -6,7 +6,7 @@ import {
   getTopArtistsByUser,
   getTopTracksByUser,
   getUserByUsername,
-} from "#lib/server/user-listens.ts";
+} from "#lib/server/query-helpers.ts";
 import { getPlayingNow, type PlayingNow } from "#lib/server/playing-now.ts";
 import { error } from "@sveltejs/kit";
 

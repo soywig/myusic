@@ -1,4 +1,4 @@
-import { getUserByUsername } from "#lib/server/user-listens.ts";
+import { getUserByUsername } from "#lib/server/query-helpers.ts";
 import { mapPlayingNowToListenBrainz } from "#lib/server/listenbrainz.ts";
 import { getPlayingNow } from "#lib/server/playing-now.ts";
 import { error } from "@sveltejs/kit";
