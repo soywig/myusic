@@ -45,9 +45,7 @@ export async function load({ params }): Promise<ProfileData> {
     totalListens: listens.length,
     totalArtists: topArtists.size,
     totalLoved: 1_234,
-    bio: `Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-    Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.`,
+    bio: user.bio,
     nowListening: nowListening ?? undefined,
     recentListens: listens.slice(0, 10),
     topArtists: new Map([...topArtists].slice(0, 10)),

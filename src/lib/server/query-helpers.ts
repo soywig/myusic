@@ -17,9 +17,7 @@ function getListenConditions(userId: string, period?: [Date, Date]): SQL[] {
   return conditions;
 }
 
-export async function getUserByUsername(
-  username: string,
-): Promise<User | null> {
+export async function getUserByUsername(username: string) {
   return await db
     .select()
     .from(user)

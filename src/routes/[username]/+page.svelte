@@ -66,7 +66,7 @@
               ]}
             />
           </div>
-          <div class="p-8 px-0 sm:px-8">
+          <div class="m-8 mx-0 sm:mx-8">
             <p class="font-serif">
               {data.bio}
             </p>
