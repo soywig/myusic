@@ -47,4 +47,7 @@ export const apiToken = sqliteTable("api_token", {
   createdAt: integer({ mode: "timestamp" }).notNull(),
 });
 
+export type Listen = typeof listen.$inferSelect;
+export type ApiToken = typeof apiToken.$inferSelect;
+
 export * from "./auth.schema";
