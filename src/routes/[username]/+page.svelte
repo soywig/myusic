@@ -81,7 +81,7 @@
                   size="lg"
                 />
               </ProfileCard>
-            {:else}
+            {:else if data.recentListens.length > 0}
               <ProfileCard
                 title="Most Recent Listen"
                 mode="dark"
@@ -93,6 +93,14 @@
                   subtitle={data.recentListens[0].artistName}
                   size="lg"
                 />
+              </ProfileCard>
+              {:else}
+              <ProfileCard title="Most Recent Listen" mode="dark" icon="graphic_eq">
+                <div class="flex flex-col gap-4">
+                  <p class="text-sm text-center opacity-50 select-none">
+                    This user hasn't logged any listens yet. Once they do, their most recent listen will appear here.
+                  </p>
+                </div>
               </ProfileCard>
             {/if}
             <ProfileCard title="Current Obsession" icon="cyclone">
