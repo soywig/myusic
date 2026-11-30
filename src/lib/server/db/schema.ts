@@ -39,12 +39,12 @@ export const listen = sqliteTable(
 );
 
 export const apiToken = sqliteTable("api_token", {
-  id: integer().primaryKey({ autoIncrement: true }),
-  userId: text()
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  tokenHash: text().notNull().unique(),
-  createdAt: integer({ mode: "timestamp" }).notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 
 export type Listen = typeof listen.$inferSelect;
