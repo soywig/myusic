@@ -1,12 +1,14 @@
-import { getUserByUsername } from "#lib/server/getUserByUsername.ts";
+import { getUserByUsername } from "#lib/server/user-listens.ts";
 import { mapPlayingNowToListenBrainz } from "#lib/server/listenbrainz.ts";
 import { getPlayingNow } from "#lib/server/playing-now.ts";
+import { error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ params }) => {
-  const playingNow = await getPlayingNow(
-    (await getUserByUsername(params.username)).id,
-  );
+  const user = await getUserByUsername(params.username);
+  if (!user) throw error(404, "User not found");
+
+  const playingNow = getPlayingNow(user.id);
 
   return Response.json(
     {
