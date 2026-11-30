@@ -1,1 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+Pro&display=swap');
 @import 'tailwindcss';
+
+@theme {
+    --font-serif: 'Source Serif Pro', Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.material-symbols-outlined {
+  user-select: none;
+  font-variation-settings:
+  'FILL' 0,
+  'wght' 300,
+  'GRAD' 0,
+  'opsz' 24
+}

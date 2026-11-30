@@ -1,0 +1,141 @@
+import type { Album, Artist, Track } from "#lib/music-types.ts";
+import { db } from "#lib/server/db/index.ts";
+import { listen, user, type Listen } from "#lib/server/db/schema.ts";
+import type { User } from "better-auth/types";
+import { and, count, desc, eq, gt, lt, type SQL } from "drizzle-orm";
+
+function getListenConditions(userId: string, period?: [Date, Date]): SQL[] {
+  const conditions = [eq(listen.userId, userId)];
+
+  if (period) {
+    conditions.push(
+      gt(listen.listenedAt, period[0]),
+      lt(listen.listenedAt, period[1]),
+    );
+  }
+
+  return conditions;
+}
+
+export async function getUserByUsername(
+  username: string,
+): Promise<User | null> {
+  return await db
+    .select()
+    .from(user)
+    .where(eq(user.name, username))
+    .then((result) => result[0]);
+}
+
+export async function getListensByUser(
+  user: User,
+  period?: [Date, Date],
+): Promise<Listen[]> {
+  return await db
+    .select()
+    .from(listen)
+    .where(and(...getListenConditions(user.id, period)))
+    .orderBy(desc(listen.listenedAt));
+}
+
+export async function getTopTracksByUser(
+  user: User,
+  limit?: number,
+  period?: [Date, Date],
+): Promise<Map<Track, number>> {
+  const topTracksQuery = db
+    .select({
+      artistName: listen.artistName,
+      trackName: listen.trackName,
+      listenCount: count(),
+    })
+    .from(listen)
+    .where(and(...getListenConditions(user.id, period)))
+    .groupBy(listen.artistName, listen.trackName)
+    .orderBy(desc(count()));
+  const topTracks = await (limit === undefined
+    ? topTracksQuery
+    : topTracksQuery.limit(limit));
+
+  return new Map(
+    topTracks.map(
+      ({ artistName, trackName, listenCount }) =>
+        [{ artistName, trackName }, listenCount] as const,
+    ),
+  );
+}
+
+export async function getTopArtistsByUser(
+  user: User,
+  limit?: number,
+  period?: [Date, Date],
+): Promise<Map<Artist, Listen[]>> {
+  const userListens = await db
+    .select()
+    .from(listen)
+    .where(and(...getListenConditions(user.id, period)))
+    .orderBy(desc(listen.listenedAt));
+
+  const listensByArtist = new Map<string, Listen[]>();
+  for (const userListen of userListens) {
+    const artistNames = userListen.artistNames?.length
+      ? new Set(userListen.artistNames)
+      : new Set([userListen.artistName]);
+
+    for (const artistName of artistNames) {
+      const artistListens = listensByArtist.get(artistName) ?? [];
+      artistListens.push(userListen);
+      listensByArtist.set(artistName, artistListens);
+    }
+  }
+
+  const topArtists = [...listensByArtist.entries()].sort(
+    ([, artistListensA], [, artistListensB]) =>
+      artistListensB.length - artistListensA.length,
+  );
+  const limitedTopArtists =
+    limit === undefined || limit < 0 ? topArtists : topArtists.slice(0, limit);
+
+  return new Map(
+    limitedTopArtists.map(([artistName, artistListens]) => [
+      { name: artistName },
+      artistListens,
+    ]),
+  );
+}
+
+export async function getTopAlbumsByUser(
+  user: User,
+  limit?: number,
+  period?: [Date, Date],
+): Promise<Map<Album, Listen[]>> {
+  const topAlbumsQuery = db
+    .select({
+      artistName: listen.artistName,
+      releaseName: listen.releaseName,
+    })
+    .from(listen)
+    .where(and(...getListenConditions(user.id, period)))
+    .groupBy(listen.artistName, listen.releaseName)
+    .orderBy(desc(count()));
+  const topAlbums = await (limit === undefined
+    ? topAlbumsQuery
+    : topAlbumsQuery.limit(limit));
+
+  const userListens = await db
+    .select()
+    .from(listen)
+    .where(and(...getListenConditions(user.id, period)))
+    .orderBy(desc(listen.listenedAt));
+
+  return new Map(
+    topAlbums.map(({ artistName, releaseName }) => [
+      { name: releaseName ?? "Unknown Album", artist: artistName },
+      userListens.filter(
+        (userListen) =>
+          userListen.artistName === artistName &&
+          userListen.releaseName === releaseName,
+      ),
+    ]),
+  );
+}

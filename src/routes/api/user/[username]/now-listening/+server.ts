@@ -1,4 +1,4 @@
-import { getUserByUsername } from "#lib/server/getUserByUsername.ts";
+import { getUserByUsername } from "#lib/server/user-listens.ts";
 import { getPlayingNow, subscribe } from "#lib/server/playing-now.ts";
 import { error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
