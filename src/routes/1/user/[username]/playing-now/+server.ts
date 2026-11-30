@@ -18,7 +18,7 @@ export const GET: RequestHandler = async ({ params }) => {
           ? [mapPlayingNowToListenBrainz(playingNow, params.username)]
           : [],
         playing_now: true,
-        user_id: "soywig",
+        user_id: params.username,
       },
     },
     { status: 200 },
