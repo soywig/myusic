@@ -162,7 +162,7 @@ export const POST: RequestHandler = async ({ request }) => {
       .onConflictDoNothing();
   }
 
-  if (listen_type === "single") {
+  if (listen_type === "single" || listen_type === "import") {
     for (const item of items) enrichListen(user.id, item);
   }
 
