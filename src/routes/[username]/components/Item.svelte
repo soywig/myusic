@@ -1,6 +1,6 @@
 <script lang="ts">
   const {
-    artUrl: art,
+    artUrl,
     lead,
     title,
     subtitle,
@@ -18,9 +18,9 @@
   {#if lead}
     <p class="font-mono mr-4 my-auto opacity-50">{lead}</p>
   {/if}
-  {#if art}
+  {#if artUrl?.length}
     <img
-      src={art}
+      src={artUrl}
       alt="Album Art"
       class="{size === 'md'
         ? 'w-12 h-12'

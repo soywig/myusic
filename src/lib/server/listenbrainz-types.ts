@@ -14,5 +14,9 @@ export type TrackAdditionalInfo = {
   duration?: number;
   duration_ms?: number;
   artist_names?: string[];
+  art_url?: string;
+  release_group_mbid?: string;
+  release_mbid?: string;
+  recording_mbid?: string;
   [key: string]: unknown;
 };

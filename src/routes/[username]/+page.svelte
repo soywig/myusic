@@ -75,7 +75,7 @@
             {#if nowListening}
               <ProfileCard title="Now Listening" mode="light" icon="graphic_eq">
                 <Item
-                  artUrl=""
+                  artUrl={nowListening.additional_info?.art_url}
                   title={nowListening.track_name}
                   subtitle={nowListening.artist_name}
                   size="lg"

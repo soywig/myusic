@@ -47,7 +47,14 @@ export const apiToken = sqliteTable("api_token", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 
+export const metadataLookup = sqliteTable("metadata_lookup", {
+  key: text("key").primaryKey(), // isrc, or "artist|track|release"
+  result: text("result", { mode: "json" }), // null = not found
+  checkedAt: integer("checked_at", { mode: "timestamp" }).notNull(),
+});
+
 export type Listen = typeof listen.$inferSelect;
 export type ApiToken = typeof apiToken.$inferSelect;
+export type MetadataLookup = typeof metadataLookup.$inferSelect;
 
 export * from "./auth.schema";

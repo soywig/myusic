@@ -1,6 +1,7 @@
 import { getUserFromRequest } from "#lib/server/api-token.ts";
 import { db } from "#lib/server/db/index.ts";
 import { listen } from "#lib/server/db/schema.ts";
+import { resolveTrack } from "#lib/server/enhanceTrackMetadata.ts";
 import type {
   ListenBrainzSubmissionItem,
   TrackAdditionalInfo,
@@ -8,6 +9,7 @@ import type {
 } from "#lib/server/listenbrainz-types.ts";
 import { isRecord, mapListenBrainzToListen } from "#lib/server/listenbrainz.ts";
 import { setPlayingNow } from "#lib/server/playing-now.ts";
+import { and, eq } from "drizzle-orm";
 import type { RequestHandler } from "./$types";
 
 function invalidRequest(error: string) {
@@ -124,7 +126,19 @@ export const POST: RequestHandler = async ({ request }) => {
       return invalidRequest("playing_now items must not include listened_at.");
     }
 
-    setPlayingNow(user.id, { ...trackMetadata, started_at: Date.now() });
+    const started_at = Date.now();
+    setPlayingNow(user.id, { ...trackMetadata, started_at });
+
+    resolveTrack(trackMetadata)
+      .then((enhanced) => {
+        if (enhanced)
+          setPlayingNow(user.id, {
+            ...enhanced,
+            started_at,
+          });
+      })
+      .catch(console.error);
+
     return Response.json({ status: "ok" });
   }
 
@@ -148,5 +162,33 @@ export const POST: RequestHandler = async ({ request }) => {
       .onConflictDoNothing();
   }
 
+  if (listen_type === "single") {
+    for (const item of items) enrichListen(user.id, item);
+  }
+
   return Response.json({ status: "ok" });
 };
+
+function enrichListen(userId: string, item: ListenBrainzSubmissionItem) {
+  resolveTrack(item.track_metadata)
+    .then((enhanced) => {
+      if (!enhanced) return;
+      return db
+        .update(listen)
+        .set({
+          artistName: enhanced.artist_name,
+          trackName: enhanced.track_name,
+          releaseName: enhanced.release_name,
+          additionalInfo: enhanced.additional_info,
+        })
+        .where(
+          and(
+            eq(listen.userId, userId),
+            eq(listen.listenedAt, new Date(item.listened_at * 1000)),
+            eq(listen.artistName, item.track_metadata.artist_name),
+            eq(listen.trackName, item.track_metadata.track_name),
+          ),
+        );
+    })
+    .catch(console.error);
+}
