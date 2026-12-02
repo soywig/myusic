@@ -6,9 +6,11 @@ export type Track = {
 
 export type Artist = {
   name: string;
+  pfpUrl?: string;
 };
 
 export type Album = {
   name: string;
   artist: string;
+  artUrl?: string;
 };

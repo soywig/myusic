@@ -134,7 +134,13 @@ export async function getTopAlbumsByUser(
 
   return new Map(
     topAlbums.map(({ artistName, releaseName }) => [
-      { name: releaseName ?? "Unknown Album", artist: artistName },
+      {
+        name: releaseName ?? "Unknown Album",
+        artist: artistName,
+        artUrl: userListens.findLast(
+          (l) => l.artistName === artistName && l.releaseName === releaseName,
+        )?.additionalInfo?.art_url as string | undefined,
+      },
       userListens.filter(
         (userListen) =>
           userListen.artistName === artistName &&

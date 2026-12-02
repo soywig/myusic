@@ -191,6 +191,7 @@
             <div class="flex flex-col gap-4">
               {#each [...data.topAlbums].slice(0, 3) as [album, aListens], index}
                 <Item
+                  artUrl={album.artUrl}
                   title={album.name}
                   subtitle="{album.artist} · {aListens.length} listens"
                   lead={(index + 1).toString()}
@@ -199,6 +200,7 @@
               {/each}
               {#each [...data.topAlbums].slice(3, 10) as [album, aListens], index}
                 <Item
+                  artUrl={album.artUrl}
                   title={album.name}
                   subtitle="{album.artist} · {aListens.length} listens"
                   lead={(index + 4).toString()}
