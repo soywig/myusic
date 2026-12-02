@@ -1,6 +1,6 @@
-import { getUserByUsername } from "#lib/server/query-helpers.ts";
-import { mapPlayingNowToListenBrainz } from "#lib/server/listenbrainz.ts";
+import { mapPlayingNowToListenBrainz } from "#lib/server/listenbrainz/lb.ts";
 import { getPlayingNow } from "#lib/server/playing-now.ts";
+import { getUserByUsername } from "#lib/server/query-helpers.ts";
 import { error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 

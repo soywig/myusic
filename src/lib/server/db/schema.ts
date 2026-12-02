@@ -48,7 +48,7 @@ export const apiToken = sqliteTable("api_token", {
 });
 
 export const metadataLookup = sqliteTable("metadata_lookup", {
-  key: text("key").primaryKey(), // isrc, or "artist|track|release"
+  key: text("key").primaryKey(), // isrc or "artist|track|release" lookup key
   result: text("result", { mode: "json" }), // null = not found
   checkedAt: integer("checked_at", { mode: "timestamp" }).notNull(),
 });

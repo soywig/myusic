@@ -1,4 +1,4 @@
-import type { TrackMetadata } from "./listenbrainz-types";
+import type { TrackMetadata } from "./listenbrainz/types";
 
 export type PlayingNow = TrackMetadata & {
   started_at: number; // Date.now()

@@ -1,13 +1,16 @@
 import { getUserFromRequest } from "#lib/server/api-token.ts";
 import { db } from "#lib/server/db/index.ts";
 import { listen } from "#lib/server/db/schema.ts";
-import { resolveTrack } from "#lib/server/enhanceTrackMetadata.ts";
+import {
+  isRecord,
+  mapListenBrainzToListen,
+} from "#lib/server/listenbrainz/lb.ts";
 import type {
   ListenBrainzSubmissionItem,
   TrackAdditionalInfo,
   TrackMetadata,
-} from "#lib/server/listenbrainz-types.ts";
-import { isRecord, mapListenBrainzToListen } from "#lib/server/listenbrainz.ts";
+} from "#lib/server/listenbrainz/types.ts";
+import { resolveTrack } from "#lib/server/metadata.ts";
 import { setPlayingNow } from "#lib/server/playing-now.ts";
 import { and, eq } from "drizzle-orm";
 import type { RequestHandler } from "./$types";

@@ -1,7 +1,7 @@
 import { user } from "#lib/server/db/auth.schema.ts";
 import { db } from "#lib/server/db/index.ts";
 import { listen } from "#lib/server/db/schema.ts";
-import { mapListenToListenBrainz } from "#lib/server/listenbrainz.ts";
+import { mapListenToListenBrainz } from "#lib/server/listenbrainz/lb.ts";
 import { and, desc, eq, gt, lt } from "drizzle-orm";
 import type { RequestHandler } from "./$types";
 

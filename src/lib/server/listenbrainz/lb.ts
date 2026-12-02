@@ -1,6 +1,6 @@
-import type { listen } from "./db/schema.ts";
-import type { ListenBrainzSubmissionItem } from "./listenbrainz-types.ts";
-import type { PlayingNow } from "./playing-now.ts";
+import type { listen } from "../db/schema.ts";
+import type { PlayingNow } from "../playing-now.ts";
+import type { ListenBrainzSubmissionItem } from "./types.ts";
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
