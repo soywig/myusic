@@ -9,7 +9,7 @@
 </script>
 
 <div
-  class="w-full sm:w-fit items-center mt-8 px-12 py-4 border border-dashed border-white/40 rounded flex flex-col sm:grid-cols-2 md:flex md:flex-row lg:grid xl:flex gap-12"
+  class="items-center mt-8 px-8 py-4 border border-dashed border-white/40 rounded grid grid-cols-2 xl:flex gap-x-8 gap-y-6"
 >
   {#each stats as item}
     <div class="flex items-center gap-3">

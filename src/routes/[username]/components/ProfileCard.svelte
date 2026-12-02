@@ -8,7 +8,7 @@
     children,
   }: {
     title: string;
-    icon: string;
+    icon?: string;
     mode?: "light" | "dark";
     children?: Snippet;
   } = $props();
@@ -21,7 +21,9 @@
 >
   <div class="flex items-center justify-between">
     <span class="font-mono uppercase text-sm">{title}</span>
-    <span class="material-symbols-outlined">{icon}</span>
+    {#if icon}
+      <span class="material-symbols-outlined">{icon}</span>
+    {/if}
   </div>
   {#if children}
     <div class="mt-4">

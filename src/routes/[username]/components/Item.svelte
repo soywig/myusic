@@ -16,9 +16,9 @@
 
 <div class="flex">
   {#if lead}
-    <p class="font-mono mr-4 my-auto opacity-50">{lead}</p>
+    <p class="font-mono w-[2ch] mr-4 my-auto text-right opacity-50">{lead}</p>
   {/if}
-  {#if artUrl?.length}
+  {#if artUrl}
     <img
       src={artUrl}
       alt="Album Art"

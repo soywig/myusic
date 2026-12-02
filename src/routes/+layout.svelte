@@ -13,6 +13,7 @@
     "cyclone",
     "arrow_forward",
     "schedule",
+    "album"
   ];
 </script>
 

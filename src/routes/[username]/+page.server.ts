@@ -1,5 +1,6 @@
 import type { Album, Artist, Track } from "#lib/music-types.ts";
 import { type Listen } from "#lib/server/db/schema.ts";
+import { getPlayingNow, type PlayingNow } from "#lib/server/playing-now.ts";
 import {
   getListensByUser,
   getTopAlbumsByUser,
@@ -7,7 +8,6 @@ import {
   getTopTracksByUser,
   getUserByUsername,
 } from "#lib/server/query-helpers.ts";
-import { getPlayingNow, type PlayingNow } from "#lib/server/playing-now.ts";
 import { error } from "@sveltejs/kit";
 
 type ProfileData = {
@@ -22,9 +22,11 @@ type ProfileData = {
   topArtists?: Map<Artist, Listen[]>;
   topAlbums?: Map<Album, Listen[]>;
   topTracks?: Map<Track, number>;
+  activity: Map<number, number>;
+  selectedDays: 1 | 7 | 30 | 90 | 365;
 };
 
-export async function load({ params }): Promise<ProfileData> {
+export async function load({ params, url }): Promise<ProfileData> {
   const user = await getUserByUsername(params.username);
 
   if (!user) {
@@ -32,24 +34,54 @@ export async function load({ params }): Promise<ProfileData> {
   }
 
   const listens: Listen[] = await getListensByUser(user);
+  const totalArtists = (await getTopArtistsByUser(user)).size;
 
   const nowListening = getPlayingNow(user.id);
 
-  const topTracks = await getTopTracksByUser(user, 10);
-  const topArtists = await getTopArtistsByUser(user);
-  const topAlbums = await getTopAlbumsByUser(user, 10);
+  const n = Number(url.searchParams.get("days"));
+  const selectedDays = ([1, 7, 30, 90, 365].find((d) => d === n) ?? 7) as
+    1 | 7 | 30 | 90 | 365;
+  const period: [Date, Date] = [
+    new Date(Date.now() - selectedDays * 24 * 60 * 60 * 1000),
+    new Date(),
+  ];
+
+  const topTracks = await getTopTracksByUser(user, 10, period);
+  const topArtists = await getTopArtistsByUser(user, 10, period);
+  const topAlbums = await getTopAlbumsByUser(user, 10, period);
+
+  const days: number[] = Array.from(
+    { length: 700 + new Date().getDay() },
+    (_, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      return Math.floor(date.getTime() / 1000 / 60 / 60 / 24);
+    },
+  );
+
+  const activity = new Map<number, number>();
+  for (const day of days) {
+    activity.set(
+      day,
+      listens.filter(
+        (l) => Math.floor(l.listenedAt.getTime() / 1000 / 60 / 60 / 24) === day,
+      ).length,
+    );
+  }
 
   return {
     displayName: user.name,
     joined: user.createdAt,
     totalListens: listens.length,
-    totalArtists: topArtists.size,
+    totalArtists: totalArtists,
     totalLoved: 1_234,
     bio: user.bio,
     nowListening: nowListening ?? undefined,
-    recentListens: listens.slice(0, 10),
+    recentListens: listens.slice(0, 20),
     topArtists: new Map([...topArtists].slice(0, 10)),
     topAlbums: topAlbums,
     topTracks: topTracks,
+    activity: activity,
+    selectedDays: selectedDays,
   };
 }
