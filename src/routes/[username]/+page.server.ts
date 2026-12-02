@@ -8,6 +8,7 @@ import {
   getTopTracksByUser,
   getUserByUsername,
 } from "#lib/server/query-helpers.ts";
+import { pfpUrlByArtistName } from "#lib/server/deezer.ts";
 import { error } from "@sveltejs/kit";
 
 type ProfileData = {
@@ -48,6 +49,17 @@ export async function load({ params, url }): Promise<ProfileData> {
 
   const topTracks = await getTopTracksByUser(user, 10, period);
   const topArtists = await getTopArtistsByUser(user, 10, period);
+  const topArtistsWithPictures = new Map(
+    await Promise.all(
+      [...topArtists].map(async ([artist, artistListens]) => [
+        {
+          ...artist,
+          pfpUrl: await pfpUrlByArtistName(artist.name),
+        },
+        artistListens,
+      ] as const),
+    ),
+  );
   const topAlbums = await getTopAlbumsByUser(user, 10, period);
 
   const days: number[] = Array.from(
@@ -78,7 +90,7 @@ export async function load({ params, url }): Promise<ProfileData> {
     bio: user.bio,
     nowListening: nowListening ?? undefined,
     recentListens: listens.slice(0, 20),
-    topArtists: new Map([...topArtists].slice(0, 10)),
+    topArtists: topArtistsWithPictures,
     topAlbums: topAlbums,
     topTracks: topTracks,
     activity: activity,

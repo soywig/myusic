@@ -170,6 +170,7 @@
             <div class="flex flex-col gap-4">
               {#each [...data.topArtists].slice(0, 3) as [artist, aListens], index}
                 <Item
+                  artUrl={artist.pfpUrl}
                   title={artist.name}
                   subtitle="{aListens.length} listens"
                   lead={(index + 1).toString()}
@@ -178,6 +179,7 @@
               {/each}
               {#each [...data.topArtists].slice(3, 10) as [artist, aListens], index}
                 <Item
+                  artUrl={artist.pfpUrl}
                   title={artist.name}
                   subtitle="{aListens.length} listens"
                   lead={(index + 4).toString()}
