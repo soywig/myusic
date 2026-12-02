@@ -2,7 +2,7 @@ import type { Album, Artist, Track } from "#lib/music-types.ts";
 import { db } from "#lib/server/db/index.ts";
 import { listen, user, type Listen } from "#lib/server/db/schema.ts";
 import type { User } from "better-auth/types";
-import { and, count, desc, eq, gt, lt, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gt, lt, sql, type SQL } from "drizzle-orm";
 
 function getListenConditions(userId: string, period?: [Date, Date]): SQL[] {
   const conditions = [eq(listen.userId, userId)];
@@ -45,6 +45,9 @@ export async function getTopTracksByUser(
     .select({
       artistName: listen.artistName,
       trackName: listen.trackName,
+      artUrl: sql<
+        string | null
+      >`json_extract(${listen.additionalInfo}, '$.art_url')`,
       listenCount: count(),
     })
     .from(listen)
@@ -57,8 +60,11 @@ export async function getTopTracksByUser(
 
   return new Map(
     topTracks.map(
-      ({ artistName, trackName, listenCount }) =>
-        [{ artistName, trackName }, listenCount] as const,
+      ({ artistName, trackName, artUrl, listenCount }) =>
+        [
+          { artistName, trackName, artUrl: artUrl ?? undefined },
+          listenCount,
+        ] as const,
     ),
   );
 }

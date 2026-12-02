@@ -1,6 +1,7 @@
 export type Track = {
   artistName: string;
   trackName: string;
+  artUrl?: string;
 };
 
 export type Artist = {
