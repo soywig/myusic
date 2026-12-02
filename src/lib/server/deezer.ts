@@ -11,9 +11,6 @@ export async function pfpUrlByArtistName(
   }
   const data = await response.json();
   try {
-    console.log(
-      `Extracted picture URL for ${artistName}: ${data.data[0].picture}`,
-    );
     return data.data[0].picture as string | undefined;
   } catch (error) {
     console.error(`Failed to extract picture URL for ${artistName}: ${error}`);
