@@ -1,9 +1,10 @@
-import { ORIGIN, BETTER_AUTH_SECRET } from '$app/env/private';
-import { betterAuth } from 'better-auth/minimal';
-import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { sveltekitCookies } from 'better-auth/svelte-kit';
-import { getRequestEvent } from '$app/server';
-import { db } from '#lib/server/db/index.ts';
+import { db } from "#lib/server/db/index.ts";
+import { BETTER_AUTH_SECRET, ORIGIN } from "$app/env/private";
+import { getRequestEvent } from "$app/server";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { betterAuth } from "better-auth/minimal";
+import { username } from "better-auth/plugins";
+import { sveltekitCookies } from "better-auth/svelte-kit";
 
 export const auth = betterAuth({
   baseURL: ORIGIN,
@@ -16,6 +17,10 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    username({
+      usernameNormalization: (username) => username.toLowerCase(),
+      displayUsername: false,
+    }),
     sveltekitCookies(getRequestEvent), // make sure this is the last plugin in the array
   ],
 });

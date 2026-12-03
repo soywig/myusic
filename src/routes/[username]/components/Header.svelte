@@ -1,5 +1,18 @@
 <script lang="ts">
-  const { isSignUpEnabled = true } = $props();
+  import { authClient } from "#lib/auth.ts";
+  import { page } from "$app/state";
+
+  const {
+    isSignUpEnabled = true,
+    onOpenAuth: onOpenLogin,
+  }: {
+    isSignUpEnabled?: boolean;
+    onOpenAuth: (modalType: "signIn" | "signUp") => void;
+  } = $props();
+
+  const session = authClient.useSession();
+
+  let username = $derived($session.data?.user?.name);
 </script>
 
 <header class="flex justify-between p-4">
@@ -7,8 +20,9 @@
     <a href="/" class="text-xs font-semibold px-3 py-1.5">myusic</a>
     <span
       class="border border-white rounded-full text-[0.625rem] font-mono font-medium uppercase px-1.5 py-0.75 m-1 mr-2"
-      >Alpha</span
     >
+      Alpha
+    </span>
     <a href="https://github.com/soywig/myusic" class="px-2 py-1">
       <svg
         role="img"
@@ -24,16 +38,40 @@
     </a>
   </div>
   <div class="flex gap-2 items-center">
-    <button
-      class="text-xs px-3 py-1.5 rounded hover:underline cursor-pointer {!isSignUpEnabled
-        ? 'border'
-        : ''}">sign in</button
-    >
-    {#if isSignUpEnabled}
+    {#if username}
+      {#if username == page.params.username}
+        <button
+          class="text-xs h-full aspect-square flex items-center justify-center rounded cursor-pointer border border-white/60"
+        >
+          <span class="material-symbols-outlined text-[1.25rem]!">edit</span>
+        </button>
+      {/if}
+      <a href={`/${username}`} class="hover:underline text-sm px-3 py-1.5">
+        {username}
+      </a>
       <button
-        class="text-xs px-3 py-1.5 rounded hover:underline cursor-pointer border"
-        >sign up</button
+        class="text-xs h-full aspect-square flex items-center justify-center rounded cursor-pointer border border-white/60"
+        onclick={() => authClient.signOut()}
       >
+        <span class="material-symbols-outlined text-[1.25rem]!">logout</span>
+      </button>
+    {:else}
+      <button
+        class="text-xs px-3 py-1.5 rounded hover:underline cursor-pointer {!isSignUpEnabled
+          ? 'border border-white/60'
+          : ''}"
+        onclick={() => onOpenLogin("signIn")}
+      >
+        sign in
+      </button>
+      {#if isSignUpEnabled}
+        <button
+          class="text-xs px-3 py-1.5 rounded hover:underline cursor-pointer border border-white/60"
+          onclick={() => onOpenLogin("signUp")}
+        >
+          sign up
+        </button>
+      {/if}
     {/if}
   </div>
 </header>

@@ -23,10 +23,10 @@ function invalidRequest(error: string) {
 }
 
 export const GET: RequestHandler = async ({ params, url }) => {
-  const userItem = await db
-    .select({ id: user.id, name: user.name })
+  const userItem: { id: string; name: string } = await db
+    .select({ id: user.id, name: user.username })
     .from(user)
-    .where(eq(user.name, params.username))
+    .where(eq(user.username, params.username))
     .limit(1)
     .then((userResult) => userResult[0] ?? null);
 

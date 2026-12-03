@@ -21,7 +21,7 @@ export async function getUserByUsername(username: string) {
   return await db
     .select()
     .from(user)
-    .where(eq(user.name, username))
+    .where(eq(user.username, username))
     .then((result) => result[0]);
 }
 

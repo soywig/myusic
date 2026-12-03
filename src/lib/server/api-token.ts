@@ -1,7 +1,7 @@
-import { createHash } from "node:crypto";
-import { eq } from "drizzle-orm";
 import { db } from "#lib/server/db/index.ts";
 import { apiToken, user } from "#lib/server/db/schema.ts";
+import { eq } from "drizzle-orm";
+import { createHash } from "node:crypto";
 
 export function getTokenFromRequest(request: Request) {
   const authorization = request.headers.get("Authorization");
@@ -19,7 +19,7 @@ export async function getUserFromRequest(request: Request) {
 
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const result = await db
-    .select({ id: user.id, name: user.name })
+    .select({ id: user.id, name: user.username })
     .from(apiToken)
     .innerJoin(user, eq(apiToken.userId, user.id))
     .where(eq(apiToken.tokenHash, tokenHash))

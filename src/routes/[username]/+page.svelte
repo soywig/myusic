@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Auth from "#lib/components/Auth.svelte";
+  import Modal from "#lib/components/Modal.svelte";
   import { goto } from "$app/navigation";
   import { untrack } from "svelte";
   import type { PageProps } from "./$types";
@@ -8,8 +10,10 @@
   import ProfileCard from "./components/ProfileCard.svelte";
   import ProfileStats from "./components/ProfileStats.svelte";
   const { params, data }: PageProps = $props();
-  const isSignUpEnabled = false;
+  const isSignUpEnabled = true; // TODO: Make this configurable
 
+  let authModal = $state(false);
+  let authModalType = $state<"signIn" | "signUp">("signIn");
   let nowListening = $state(untrack(() => data.nowListening ?? null));
 
   const periodOptions = new Map([
@@ -39,7 +43,13 @@
   <div
     class="bg-[linear-gradient(#120845,#2D14AB)] text-white/95 min-h-fit h-screen lg:max-h-288 flex flex-col"
   >
-    <Header {isSignUpEnabled} />
+    <Header
+      {isSignUpEnabled}
+      onOpenAuth={(modalType) => {
+        authModalType = modalType;
+        authModal = true;
+      }}
+    />
     <div class="flex-1 px-4 sm:px-6">
       <div
         class="w-full max-w-360 h-full mx-auto grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-6 pb-16"
@@ -252,5 +262,8 @@
         </div>
       </div>
     </div>
+    <Modal bind:show={authModal}>
+      <Auth bind:modalType={authModalType} signUpEnabled={isSignUpEnabled} close={() => { authModal = false; }} />
+    </Modal>
   </div>
 </div>
