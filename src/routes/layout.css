@@ -2,7 +2,11 @@
 @import 'tailwindcss';
 
 @theme {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, "Noto Sans", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --font-serif: 'Source Serif Pro', Georgia, Cambria, "Times New Roman", Times, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --font-mono-serif: 'Courier New', monospace;
+    --font-comic: 'Comic Sans MS', "Comic Sans", 'Chalkboard SE', 'Chalkboard', sans-serif;
 }
 
 .material-symbols-outlined {
