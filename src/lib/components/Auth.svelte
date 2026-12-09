@@ -122,7 +122,7 @@
         ? "Don't have an account?"
         : "Already have an account?"}
       <button
-        class="hover:underline cursor-pointer text-indigo-500"
+        class="hover:underline cursor-pointer text-accent"
         onclick={() => {
           modalType = modalType === "signIn" ? "signUp" : "signIn";
         }}
@@ -146,7 +146,7 @@
       autofocus
       bind:value={username}
       required
-      class="font-mono text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring lowercase placeholder:uppercase"
+      class="font-label text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring lowercase placeholder:case-label"
     />
     {#if usernameError || displayedErrors?.username}
       <p class="text-red-500 text-xs mt-2">
@@ -160,7 +160,7 @@
         autocomplete="email"
         bind:value={email}
         required
-        class="font-mono text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring lowercase placeholder:uppercase"
+        class="font-label text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring lowercase placeholder:case-label"
       />
       {#if displayedErrors?.email}
         <p class="text-red-500 text-xs mt-2">{displayedErrors.email}</p>
@@ -174,7 +174,7 @@
         : "new-password"}
       bind:value={password}
       required
-      class="font-mono text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring placeholder:uppercase"
+      class="font-label text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring placeholder:case-label"
     />
     {#if displayedErrors?.password}
       <p class="text-red-500 text-xs mt-2">{displayedErrors.password}</p>
@@ -186,7 +186,7 @@
         placeholder="confirm password"
         bind:value={confirmPassword}
         required
-        class="font-mono text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring placeholder:uppercase"
+        class="font-label text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring placeholder:case-label"
       />
       {#if displayedErrors?.confirmPassword}
         <p class="text-red-500 text-xs mt-2">
@@ -198,7 +198,7 @@
       type="submit"
       value={modalType === "signIn" ? "Sign In" : "Sign Up"}
       disabled={pending}
-      class="text-sm w-full bg-indigo-500 text-white rounded px-3 py-2 mt-4 hover:bg-indigo-600 disabled:bg-gray-300 focus:outline-none cursor-pointer"
+      class="text-sm w-full bg-accent text-white rounded px-3 py-2 mt-4 hover:bg-accent/90 disabled:bg-gray-300 focus:outline-none cursor-pointer"
     />
   </form>
 </div>

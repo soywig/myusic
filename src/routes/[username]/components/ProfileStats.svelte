@@ -16,13 +16,13 @@
       {#if item.icon}
         <span class="material-symbols-outlined">{item.icon}</span>
       {/if}
-      <div class="flex flex-col font-mono">
+      <div class="flex flex-col font-label">
         {#if item.lead}
-          <span class="text-sm uppercase">{item.lead}</span>
+          <span class="text-sm case-label">{item.lead}</span>
         {/if}
         <span class="text-xl">{item.main}</span>
         {#if item.trail}
-          <span class="text-sm uppercase">{item.trail}</span>
+          <span class="text-sm case-label">{item.trail}</span>
         {/if}
       </div>
     </div>

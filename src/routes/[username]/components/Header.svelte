@@ -14,7 +14,7 @@
 
   const session = authClient.useSession();
 
-  let username = $derived($session.data?.user?.name);
+  let username = $derived($session.data?.user?.username ?? undefined);
 </script>
 
 <header class="flex justify-between p-4">

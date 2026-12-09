@@ -16,7 +16,7 @@
 
 <div class="flex">
   {#if lead}
-    <p class="font-mono w-[2ch] mr-4 my-auto text-right opacity-50">{lead}</p>
+    <p class="font-label w-[2ch] mr-4 my-auto text-right opacity-50">{lead}</p>
   {/if}
   {#if artUrl}
     <img
@@ -32,13 +32,13 @@
   <div class={size === "md" ? "my-auto" : ""}>
     <h3
       class="{size === 'md'
-        ? 'text-base'
+        ? 'text-base font-body'
         : size === 'lg'
-          ? 'text-2xl'
-          : 'text-3xl'} font-medium"
+          ? 'text-2xl font-heading'
+          : 'text-3xl font-heading'} font-medium"
     >
       {title}
     </h3>
-    <p class="text-sm">{subtitle}</p>
+    <p class="text-sm font-body">{subtitle}</p>
   </div>
 </div>

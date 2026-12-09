@@ -15,6 +15,7 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       bio: { type: "string", required: true, defaultValue: "" },
+      theme: { type: "string", required: true, defaultValue: "" },
     },
     changeEmail: {
       enabled: true,

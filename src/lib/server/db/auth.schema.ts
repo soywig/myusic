@@ -18,6 +18,7 @@ export const user = sqliteTable("user", {
     .notNull(),
   username: text("username").unique().notNull(),
   bio: text("bio").default("").notNull(),
+  theme: text("theme").default("").notNull(),
 });
 
 export const session = sqliteTable(

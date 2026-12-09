@@ -2,8 +2,15 @@ import {
   getContrastRatio,
   getGradientColors,
   getReadableTextColor,
+  hexFromOklch,
+  oklchFromHex,
   rotateHue,
 } from "./color.ts";
+
+export type UserTheme = {
+  colors: ColorSet;
+  fonts: UserFontPrefs;
+};
 
 export type Mode = "auto" | "light" | "dark";
 export type ColorSet = {
@@ -11,6 +18,29 @@ export type ColorSet = {
   primary: string;
   secondary: SecondaryChoice;
   text: TextChoice;
+};
+
+export const defaultTheme: UserTheme = {
+  colors: {
+    mode: "auto",
+    primary: "#120845",
+    secondary: "solid",
+    text: "auto",
+  },
+  fonts: {
+    headings: {
+      font: null,
+      case: undefined,
+    },
+    body: {
+      font: null,
+      case: undefined,
+    },
+    labels: {
+      font: null,
+      case: "uppercase",
+    },
+  },
 };
 
 export const FONT_OPTIONS = [
@@ -79,4 +109,18 @@ export function textColorFor(
   if (choice === "auto") return getReadableTextColor(primary);
   const color = rotateHue(primary, ANGLES[choice]);
   return getContrastRatio(color, primary) >= 3 ? color : null;
+}
+
+export function accentFor(primary: string): string {
+  const oklch = oklchFromHex(primary);
+  console.log("accentFor", primary, oklch);
+  if (!oklch) return primary;
+
+  let adjustedOklch = { ...oklch };
+
+  adjustedOklch.l = 0.7;
+
+  adjustedOklch.c = 0.4;
+
+  return hexFromOklch(adjustedOklch);
 }

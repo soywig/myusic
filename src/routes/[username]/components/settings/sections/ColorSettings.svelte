@@ -65,7 +65,7 @@
     {#each MODES as option}
       <button
         class={[
-          "border border-gray-300 dark:border-gray-700 rounded-md px-4 py-6 sm:py-8 flex-1 font-medium text-lg/snug text-center cursor-pointer inset-ring-indigo-600",
+          "border border-gray-300 dark:border-gray-700 rounded-md px-4 py-6 sm:py-8 flex-1 font-medium text-lg/snug text-center cursor-pointer inset-ring-accent",
           option.class,
           colorSet.mode === option.id ? "inset-ring-2" : "",
         ]}
@@ -122,7 +122,7 @@
                   class={[
                     "h-20 rounded-md border cursor-pointer",
                     selectedKey === key
-                      ? "border-indigo-600 inset-ring-2 inset-ring-indigo-600"
+                      ? "border-accent inset-ring-2 inset-ring-accent"
                       : "border-gray-300 dark:border-gray-700",
                   ]}
                   style={`background: linear-gradient(180deg in oklch, ${colors[0]}, ${colors[1]})`}
@@ -148,7 +148,7 @@
             class={[
               "h-20 rounded border cursor-pointer flex items-center justify-center font-medium text-lg/snug",
               activeText === option
-                ? "border-indigo-600 ring-2 ring-indigo-600"
+                ? "border-accent ring-2 ring-accent"
                 : "border-gray-300 dark:border-gray-700",
             ]}
             style={`background: ${colorSet.primary}; color: ${color}`}

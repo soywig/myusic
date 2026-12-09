@@ -20,7 +20,7 @@
     : 'bg-black/20 text-white border-white/20'} rounded p-4 shadow"
 >
   <div class="flex items-center justify-between">
-    <span class="font-mono uppercase text-sm">{title}</span>
+    <span class="font-label case-label text-sm">{title}</span>
     {#if icon}
       <span class="material-symbols-outlined">{icon}</span>
     {/if}

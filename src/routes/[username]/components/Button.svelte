@@ -16,7 +16,7 @@
 
   const styles = {
     primary:
-      "bg-indigo-600 hover:bg-indigo-700 text-indigo-50 transition-colors",
+      "bg-accent hover:bg-accent/90 text-white transition-colors",
     secondary: "border border-gray-500",
     danger: "bg-red-600 hover:bg-red-700 text-red-50 transition-colors",
   };
@@ -26,7 +26,7 @@
   {...rest}
   class="{styles[variant]} cursor-pointer {icon
     ? 'px-3 py-0.75'
-    : 'px-3 py-1.5'} text-sm rounded flex items-center {className}"
+    : 'px-3 py-1.5'} text-sm rounded flex items-center justify-center text-center {className}"
 >
   {#if icon}
     <span class="material-symbols-outlined mr-2">{icon}</span>

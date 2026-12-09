@@ -97,3 +97,96 @@ export function getContrastRatio(first: string, second: string): number {
   const darker = Math.min(luminance(first), luminance(second));
   return (lighter + 0.05) / (darker + 0.05);
 }
+
+export type Oklch = {
+  l: number;
+  c: number;
+  h: number;
+};
+
+function hexChannels(hex: string): [number, number, number] | null {
+  const normalized = hex.replace("#", "");
+
+  if (/^[0-9a-f]{3}$/i.test(normalized)) {
+    return [
+      parseInt(normalized[0] + normalized[0], 16),
+      parseInt(normalized[1] + normalized[1], 16),
+      parseInt(normalized[2] + normalized[2], 16),
+    ];
+  }
+
+  if (/^[0-9a-f]{6}$/i.test(normalized)) {
+    return [
+      parseInt(normalized.slice(0, 2), 16),
+      parseInt(normalized.slice(2, 4), 16),
+      parseInt(normalized.slice(4, 6), 16),
+    ];
+  }
+
+  return null;
+}
+
+export function oklchFromHex(hex: string): Oklch | null {
+  const channels = hexChannels(hex);
+  if (!channels) return null;
+
+  const linearChannels = channels.map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+
+  const [red, green, blue] = linearChannels;
+  const l = 0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue;
+  const m = 0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue;
+  const s = 0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue;
+
+  const lRoot = Math.cbrt(l);
+  const mRoot = Math.cbrt(m);
+  const sRoot = Math.cbrt(s);
+
+  const lightness =
+    0.2104542553 * lRoot + 0.793617785 * mRoot - 0.0040720468 * sRoot;
+  const a = 1.9779984951 * lRoot - 2.428592205 * mRoot + 0.4505937099 * sRoot;
+  const b = 0.0259040371 * lRoot + 0.7827717662 * mRoot - 0.808675766 * sRoot;
+  const chroma = Math.sqrt(a * a + b * b);
+
+  return {
+    l: lightness,
+    c: chroma,
+    h: chroma === 0 ? 0 : (Math.atan2(b, a) * 180) / Math.PI,
+  };
+}
+
+export function hexFromOklch({ l, c, h }: Oklch): string {
+  const hue = (h * Math.PI) / 180;
+  const a = c * Math.cos(hue);
+  const b = c * Math.sin(hue);
+
+  const lRoot = l + 0.3963377774 * a + 0.2158037573 * b;
+  const mRoot = l - 0.1055613458 * a - 0.0638541728 * b;
+  const sRoot = l - 0.0894841775 * a - 1.291485548 * b;
+
+  const lLinear = lRoot ** 3;
+  const mLinear = mRoot ** 3;
+  const sLinear = sRoot ** 3;
+
+  const red =
+    4.0767416621 * lLinear - 3.3077115913 * mLinear + 0.2309699292 * sLinear;
+  const green =
+    -1.2684380046 * lLinear + 2.6097574011 * mLinear - 0.3413193965 * sLinear;
+  const blue =
+    -0.0041960863 * lLinear - 0.7034186147 * mLinear + 1.707614701 * sLinear;
+
+  const encode = (channel: number) => {
+    const clamped = Math.max(0, Math.min(1, channel));
+    const sRGB =
+      clamped <= 0.0031308
+        ? 12.92 * clamped
+        : 1.055 * clamped ** (1 / 2.4) - 0.055;
+    return Math.round(sRGB * 255)
+      .toString(16)
+      .padStart(2, "0");
+  };
+
+  return `#${encode(red)}${encode(green)}${encode(blue)}`;
+}

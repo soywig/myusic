@@ -1,8 +1,10 @@
 <script lang="ts">
   import Auth from "#lib/components/Auth.svelte";
   import Modal from "#lib/components/Modal.svelte";
+  import { accentFor, secondaryColorFor, textColorFor } from "#lib/theme.ts";
   import { goto } from "$app/navigation";
   import { untrack } from "svelte";
+  import { MediaQuery } from "svelte/reactivity";
   import type { PageProps } from "./$types";
   import ActivityGrid from "./components/ActivityGrid.svelte";
   import Header from "./components/Header.svelte";
@@ -28,6 +30,43 @@
 
   let hoveredDays: 1 | 7 | 30 | 90 | 365 | null = $state(null);
 
+  const theme = $derived(data.theme);
+  const secondary = $derived.by(() => {
+    return secondaryColorFor(theme.colors.primary, theme.colors.secondary)[1];
+  });
+  const background = $derived.by(() => {
+    if (theme.colors.secondary === "solid") {
+      return theme.colors.primary;
+    } else {
+      return `linear-gradient(180deg in oklch, ${secondaryColorFor(theme.colors.primary, theme.colors.secondary)})`;
+    }
+  });
+  const foreground = $derived.by(() => {
+    return (
+      textColorFor(theme.colors.primary, theme.colors.text) ??
+      textColorFor(theme.colors.primary, "auto")
+    );
+  });
+  const darkMode = $derived.by(() => {
+    return (
+      theme.colors.mode === "dark" ||
+      (theme.colors.mode === "auto" &&
+        new MediaQuery("(prefers-color-scheme: dark)").current)
+    );
+  });
+  const backgroundIsDark = $derived.by(() => {
+    const bgColor = theme.colors.secondary === "solid"
+      ? theme.colors.primary
+      : secondaryColorFor(theme.colors.primary, theme.colors.secondary)[1];
+    return (
+      textColorFor(bgColor, theme.colors.text) === "white" ||
+      textColorFor(bgColor, "auto") === "white"
+    );
+  })
+  const accent = $derived.by(() => {
+    return accentFor(theme.colors.primary);
+  });
+
   $effect(() => {
     const source = new EventSource(
       `/api/user/${params.username}/now-listening`,
@@ -41,9 +80,24 @@
   });
 </script>
 
-<div class="w-full min-h-dvh">
+<div
+  class="w-full min-h-dvh"
+  style={[
+    `--user-primary: ${theme.colors.primary}`,
+    `--user-secondary: ${secondary}`,
+    `--user-background: ${background}`,
+    `--user-foreground: ${foreground}`,
+    `--user-accent: ${accent}`,
+    `--user-font-heading: var(--${theme.fonts.headings.font ?? "font-sans"})`,
+    `--user-font-body: var(--${theme.fonts.body.font ?? "font-sans"})`,
+    `--user-font-label: var(--${theme.fonts.labels.font ?? "font-mono"})`,
+    `--user-case-heading: ${theme.fonts.headings.case ?? "none"}`,
+    `--user-case-body: ${theme.fonts.body.case ?? "none"}`,
+    `--user-case-label: ${theme.fonts.labels.case ?? "uppercase"}`,
+  ].join(";")}
+>
   <div
-    class="bg-[linear-gradient(#120845,#2D14AB)] text-white/95 min-h-fit h-dvh lg:max-h-288 flex flex-col"
+    class="[background:var(--user-background)] text-foreground border-foreground fill-foreground min-h-fit h-dvh lg:max-h-288 flex flex-col"
   >
     <Header
       {isSignUpEnabled}
@@ -57,14 +111,14 @@
     />
     <div class="flex-1 px-4 sm:px-6">
       <div
-        class="w-full max-w-360 h-full mx-auto grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-6 pb-16"
+        class="w-full max-w-360 h-full mx-auto grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-6 pb-12"
       >
         <div class=""></div>
-        <div class="lg:pb-14 my-auto">
+        <div class="lg:pb-12 my-auto">
           <div class="flex flex-col items-center">
             <div class="@container overflow-clip flex justify-center w-full">
               <h1
-                class="text-[10rem]/[1.2] text-center font-black font-stretch-extra-expanded"
+                class="font-heading text-[10rem]/snug text-center font-black font-stretch-extra-expanded"
               >
                 {data.displayName}
               </h1>
@@ -94,13 +148,13 @@
             />
           </div>
           <div class="m-8 mx-0 sm:mx-8">
-            <p class="font-serif">
+            <p class="font-body">
               {data.bio}
             </p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {#if nowListening}
-              <ProfileCard title="Now Listening" mode="light" icon="graphic_eq">
+              <ProfileCard title="Now Listening" mode={backgroundIsDark ? "light" : "dark"} icon="graphic_eq">
                 <Item
                   artUrl={nowListening.additional_info?.art_url}
                   title={nowListening.track_name}
@@ -111,7 +165,7 @@
             {:else if data.recentListens.length > 0}
               <ProfileCard
                 title="Most Recent Listen"
-                mode="dark"
+                mode={backgroundIsDark ? "dark" : "light"}
                 icon="schedule"
               >
                 <Item
@@ -125,7 +179,7 @@
             {:else}
               <ProfileCard
                 title="Most Recent Listen"
-                mode="dark"
+                mode={backgroundIsDark ? "dark" : "light"}
                 icon="graphic_eq"
               >
                 <div class="flex flex-col gap-4">
@@ -136,7 +190,7 @@
                 </div>
               </ProfileCard>
             {/if}
-            <ProfileCard title="Current Obsession" icon="cyclone">
+            <ProfileCard title="Current Obsession" icon="cyclone" mode={backgroundIsDark ? "dark" : "light"}>
               <div class="flex flex-col gap-4">
                 <Item artUrl="" title="Title" subtitle="Artist" size="lg" />
               </div>
@@ -152,7 +206,7 @@
         <div
           class="col-span-full bg-black/20 text-white border border-white/20 rounded p-4 shadow"
         >
-          <div class="flex justify-end items-center mb-4 font-mono text-sm">
+          <div class="flex justify-end items-center mb-4 font-label text-sm">
             <select
               value={data.selectedDays}
               onchange={(e) =>

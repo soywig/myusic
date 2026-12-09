@@ -47,7 +47,7 @@
           <button
             data-option
             class={[
-              "rounded border border-gray-300 whitespace-nowrap dark:border-gray-700 text-center flex justify-center items-center text-2xl cursor-pointer inset-ring-indigo-600 transition-colors",
+              "rounded border border-gray-300 whitespace-nowrap dark:border-gray-700 text-center flex justify-center items-center text-2xl cursor-pointer inset-ring-accent transition-colors",
               option ? "px-6 py-4 grow" : "p-4 aspect-square",
               option,
               option === fontPrefs[id].font ? "inset-ring-2" : "",

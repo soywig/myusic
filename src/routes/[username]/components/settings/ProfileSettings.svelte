@@ -4,7 +4,9 @@
   import ProfileInfoSettings from "./sections/ProfileInfoSettings.svelte";
 
   import { authClient } from "#lib/auth.ts";
-  import type { ColorSet, UserFontPrefs } from "#lib/theme.ts";
+  import { defaultTheme, type UserTheme } from "#lib/theme.ts";
+  import { invalidate } from "$app/navigation";
+  import Button from "../Button.svelte";
   import ColorSettings from "./sections/ColorSettings.svelte";
   import DangerousSettings from "./sections/DangerousSettings.svelte";
   import FontSettings from "./sections/FontSettings.svelte";
@@ -23,12 +25,35 @@
 
   let bio = $state($session.data?.user?.bio);
 
-  let colorSet: ColorSet = $state({
-    mode: "auto",
-    primary: "#120845",
-    secondary: "sameHue",
-    text: "auto",
+  const initialTheme: UserTheme = $session.data?.user?.theme
+    ? JSON.parse($session.data.user.theme)
+    : defaultTheme;
+
+  let colorSet = $state(initialTheme.colors);
+  let fontPrefs = $state(initialTheme.fonts);
+
+  let theme: UserTheme = $derived({
+    colors: colorSet,
+    fonts: fontPrefs,
   });
+
+  async function applyChanges() {
+  if (!$session.data?.user) return;
+
+  const { error } = await authClient.updateUser({
+    name: displayName || username,
+    theme: JSON.stringify(theme),
+    bio,
+  });
+
+  if (error) {
+    console.error("Failed to update profile", error);
+    return;
+  }
+
+  await invalidate("app:user");
+  close();
+}
 
   let apiKeys: {
     id: string;
@@ -36,19 +61,19 @@
     createdAt?: number;
   }[] = $state([]);
 
-  let fontPrefs: UserFontPrefs = $state({
-    headings: {
-      font: null,
-      case: undefined,
-    },
-    body: {
-      font: null,
-      case: undefined,
-    },
-    labels: {
-      font: null,
-      case: undefined,
-    },
+  let areThereUnsavedChanges = $derived.by(() => {
+    return (
+      displayName !== ($session.data?.user?.name === $session.data?.user?.username
+        ? ""
+        : $session.data?.user?.name) ||
+      bio !== $session.data?.user?.bio ||
+      JSON.stringify(theme) !==
+        JSON.stringify(
+          $session.data?.user?.theme
+            ? JSON.parse($session.data.user.theme)
+            : defaultTheme,
+        )
+    );
   });
 
   async function generateAndCopyApiKey() {
@@ -74,6 +99,7 @@
 
 <div
   class="w-full h-[calc(100%-2rem)] overflow-y-auto bg-white dark:bg-gray-950 text-black dark:text-gray-50 rounded-t-lg mt-8"
+  style=""
 >
   <div class="w-full max-w-3xl mx-auto p-4 sm:px-6 relative">
     <button class="absolute top-2 right-2 p-2 cursor-pointer" onclick={close}>
@@ -97,4 +123,34 @@
     <LoginSettings />
     <DangerousSettings />
   </div>
+  {#if areThereUnsavedChanges}
+    <div
+      class="fixed flex flex-col sm:flex-row items-center justify-between bg-gray-200 dark:bg-neutral-900 shadow p-2 rounded bottom-4 left-4 right-4 mx-auto w-[calc(100%-2rem)] max-w-3xl"
+    >
+      <p class="m-2 text-sm text-gray-500 dark:text-gray-400">
+        You have unsaved changes.
+      </p>
+      <div class="flex gap-2 w-full sm:w-auto">
+        <Button
+          variant="secondary"
+          class="w-full sm:w-auto text-center"
+          onclick={() => {
+            close();
+          }}
+        >
+          Discard Changes
+        </Button>
+        <Button
+          variant="primary"
+          class="w-full sm:w-auto text-center"
+          onclick={() => {
+            applyChanges();
+            close();
+          }}
+        >
+          Apply Changes
+        </Button>
+      </div>
+    </div>
+  {/if}
 </div>

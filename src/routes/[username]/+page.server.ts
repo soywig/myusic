@@ -1,5 +1,6 @@
 import type { Album, Artist, Track } from "#lib/music-types.ts";
 import { type Listen } from "#lib/server/db/schema.ts";
+import { pfpUrlByArtistName } from "#lib/server/deezer.ts";
 import { getPlayingNow, type PlayingNow } from "#lib/server/playing-now.ts";
 import {
   getListensByUser,
@@ -8,7 +9,7 @@ import {
   getTopTracksByUser,
   getUserByUsername,
 } from "#lib/server/query-helpers.ts";
-import { pfpUrlByArtistName } from "#lib/server/deezer.ts";
+import { defaultTheme, type UserTheme } from "#lib/theme.js";
 import { error } from "@sveltejs/kit";
 
 type ProfileData = {
@@ -25,9 +26,11 @@ type ProfileData = {
   topTracks?: Map<Track, number>;
   activity: Map<number, number>;
   selectedDays: 1 | 7 | 30 | 90 | 365;
+  theme: UserTheme;
 };
 
-export async function load({ params, url }): Promise<ProfileData> {
+export async function load({ params, url, depends }): Promise<ProfileData> {
+  depends("app:user");
   const user = await getUserByUsername(params.username);
 
   if (!user) {
@@ -51,13 +54,16 @@ export async function load({ params, url }): Promise<ProfileData> {
   const topArtists = await getTopArtistsByUser(user, 10, period);
   const topArtistsWithPictures = new Map(
     await Promise.all(
-      [...topArtists].map(async ([artist, artistListens]) => [
-        {
-          ...artist,
-          pfpUrl: await pfpUrlByArtistName(artist.name),
-        },
-        artistListens,
-      ] as const),
+      [...topArtists].map(
+        async ([artist, artistListens]) =>
+          [
+            {
+              ...artist,
+              pfpUrl: await pfpUrlByArtistName(artist.name),
+            },
+            artistListens,
+          ] as const,
+      ),
     ),
   );
   const topAlbums = await getTopAlbumsByUser(user, 10, period);
@@ -81,6 +87,28 @@ export async function load({ params, url }): Promise<ProfileData> {
     );
   }
 
+  const savedTheme = JSON.parse(user.theme) as Partial<UserTheme>;
+  const theme: UserTheme = {
+    colors: {
+      ...defaultTheme.colors,
+      ...(savedTheme.colors ?? {}),
+    },
+    fonts: {
+      headings: {
+        ...defaultTheme.fonts.headings,
+        ...savedTheme.fonts?.headings,
+      },
+      body: {
+        ...defaultTheme.fonts.body,
+        ...savedTheme.fonts?.body,
+      },
+      labels: {
+        ...defaultTheme.fonts.labels,
+        ...savedTheme.fonts?.labels,
+      },
+    },
+  };
+
   return {
     displayName: user.name,
     joined: user.createdAt,
@@ -95,5 +123,6 @@ export async function load({ params, url }): Promise<ProfileData> {
     topTracks: topTracks,
     activity: activity,
     selectedDays: selectedDays,
+    theme: theme,
   };
 }
