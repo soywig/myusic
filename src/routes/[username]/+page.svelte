@@ -41,9 +41,9 @@
   });
 </script>
 
-<div class="w-full min-h-screen">
+<div class="w-full min-h-dvh">
   <div
-    class="bg-[linear-gradient(#120845,#2D14AB)] text-white/95 min-h-fit h-screen lg:max-h-288 flex flex-col"
+    class="bg-[linear-gradient(#120845,#2D14AB)] text-white/95 min-h-fit h-dvh lg:max-h-288 flex flex-col"
   >
     <Header
       {isSignUpEnabled}
@@ -115,7 +115,8 @@
                 icon="schedule"
               >
                 <Item
-                  artUrl={data.recentListens[0].additionalInfo?.art_url as string | undefined}
+                  artUrl={data.recentListens[0].additionalInfo?.art_url as
+                    string | undefined}
                   title={data.recentListens[0].trackName}
                   subtitle={data.recentListens[0].artistName}
                   size="lg"
@@ -152,14 +153,21 @@
           class="col-span-full bg-black/20 text-white border border-white/20 rounded p-4 shadow"
         >
           <div class="flex justify-end items-center mb-4 font-mono text-sm">
-            <select value={data.selectedDays} onchange={(e) => goto(`?days=${e.currentTarget.value}`, { reset: false })} class="sm:hidden">
-            {#each periodOptions as option}
-              <option value={option[0]}>{option[1]}</option>
-            {/each}
+            <select
+              value={data.selectedDays}
+              onchange={(e) =>
+                goto(`?days=${e.currentTarget.value}`, { reset: false })}
+              class="sm:hidden"
+            >
+              {#each periodOptions as option}
+                <option value={option[0]}>{option[1]}</option>
+              {/each}
             </select>
             <ul class="hidden sm:flex flex-row-reverse gap-4">
               {#each periodOptions as option}
-                <a href="?days={option[0]}" data-sveltekit-reset="false"
+                <a
+                  href="?days={option[0]}"
+                  data-sveltekit-reset="false"
                   onclick={() => {
                     hoveredDays = null;
                   }}
@@ -178,7 +186,7 @@
               {/each}
             </ul>
           </div>
-          <ActivityGrid days={data.activity} hoveredDays={hoveredDays} />
+          <ActivityGrid days={data.activity} {hoveredDays} />
         </div>
         <ProfileCard title="Top Artists" icon="face">
           {#if data.topArtists}
@@ -249,20 +257,24 @@
             </div>
           {/if}
         </ProfileCard>
-        <div class="@container col-span-full place-self-center w-full max-w-4xl">
+        <div
+          class="@container col-span-full place-self-center w-full max-w-4xl"
+        >
           <ProfileCard title="Recent Listens" icon="schedule">
             <div class="flex flex-col gap-4">
-            {#each data.recentListens as listen}
-              <Item
-                title={listen.trackName}
-                subtitle="{listen.artistName} · {new Date(listen.listenedAt).toLocaleString(navigator.language, {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}"
-                artUrl={listen.additionalInfo?.art_url as string | undefined}
-              ></Item>
-            {/each}
-          </div>
+              {#each data.recentListens as listen}
+                <Item
+                  title={listen.trackName}
+                  subtitle="{listen.artistName} · {new Date(
+                    listen.listenedAt,
+                  ).toLocaleString(navigator.language, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}"
+                  artUrl={listen.additionalInfo?.art_url as string | undefined}
+                ></Item>
+              {/each}
+            </div>
           </ProfileCard>
         </div>
       </div>
