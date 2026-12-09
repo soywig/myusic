@@ -1,19 +1,31 @@
 import { db } from "#lib/server/db/index.ts";
-import { BETTER_AUTH_SECRET, ORIGIN } from "$app/env/private";
+import { apiToken, listen } from "#lib/server/db/schema.ts";
+import { BETTER_AUTH_SECRET } from "$app/env/private";
 import { getRequestEvent } from "$app/server";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { betterAuth } from "better-auth/minimal";
 import { username } from "better-auth/plugins";
 import { sveltekitCookies } from "better-auth/svelte-kit";
+import { eq } from "drizzle-orm";
 
 export const auth = betterAuth({
-  baseURL: ORIGIN,
   secret: BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "sqlite" }),
   emailAndPassword: { enabled: true },
   user: {
     additionalFields: {
       bio: { type: "string", required: true, defaultValue: "" },
+    },
+    changeEmail: {
+      enabled: true,
+      updateEmailWithoutVerification: true,
+    },
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (user) => {
+        await db.delete(listen).where(eq(listen.userId, user.id));
+        await db.delete(apiToken).where(eq(apiToken.userId, user.id));
+      },
     },
   },
   plugins: [
