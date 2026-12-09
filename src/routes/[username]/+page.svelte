@@ -9,11 +9,13 @@
   import Item from "./components/Item.svelte";
   import ProfileCard from "./components/ProfileCard.svelte";
   import ProfileStats from "./components/ProfileStats.svelte";
+  import ProfileSettings from "./components/settings/ProfileSettings.svelte";
   const { params, data }: PageProps = $props();
   const isSignUpEnabled = true; // TODO: Make this configurable
 
   let authModal = $state(false);
   let authModalType = $state<"signIn" | "signUp">("signIn");
+  let userSettingsModal = $state(false);
   let nowListening = $state(untrack(() => data.nowListening ?? null));
 
   const periodOptions = new Map([
@@ -48,6 +50,9 @@
       onOpenAuth={(modalType) => {
         authModalType = modalType;
         authModal = true;
+      }}
+      onOpenUserSettings={() => {
+        userSettingsModal = true;
       }}
     />
     <div class="flex-1 px-4 sm:px-6">
@@ -263,7 +268,20 @@
       </div>
     </div>
     <Modal bind:show={authModal}>
-      <Auth bind:modalType={authModalType} signUpEnabled={isSignUpEnabled} close={() => { authModal = false; }} />
+      <Auth
+        bind:modalType={authModalType}
+        signUpEnabled={isSignUpEnabled}
+        close={() => {
+          authModal = false;
+        }}
+      />
+    </Modal>
+    <Modal bind:show={userSettingsModal} fullscreen>
+      <ProfileSettings
+        close={() => {
+          userSettingsModal = false;
+        }}
+      />
     </Modal>
   </div>
 </div>

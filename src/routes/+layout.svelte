@@ -16,7 +16,14 @@
     "album",
     "close",
     "edit",
-    "logout"
+    "logout",
+    "content_copy",
+    "link",
+    "chevron_left",
+    "chevron_right",
+    "alternate_email",
+    "key",
+    "close_small"
   ];
 </script>
 

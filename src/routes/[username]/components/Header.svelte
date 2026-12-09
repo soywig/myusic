@@ -4,10 +4,12 @@
 
   const {
     isSignUpEnabled = true,
-    onOpenAuth: onOpenLogin,
+    onOpenAuth,
+    onOpenUserSettings,
   }: {
     isSignUpEnabled?: boolean;
     onOpenAuth: (modalType: "signIn" | "signUp") => void;
+    onOpenUserSettings?: () => void;
   } = $props();
 
   const session = authClient.useSession();
@@ -42,6 +44,7 @@
       {#if username == page.params.username}
         <button
           class="text-xs h-full aspect-square flex items-center justify-center rounded cursor-pointer border border-white/60"
+          onclick={onOpenUserSettings}
         >
           <span class="material-symbols-outlined text-[1.25rem]!">edit</span>
         </button>
@@ -60,14 +63,14 @@
         class="text-xs px-3 py-1.5 rounded hover:underline cursor-pointer {!isSignUpEnabled
           ? 'border border-white/60'
           : ''}"
-        onclick={() => onOpenLogin("signIn")}
+        onclick={() => onOpenAuth("signIn")}
       >
         sign in
       </button>
       {#if isSignUpEnabled}
         <button
           class="text-xs px-3 py-1.5 rounded hover:underline cursor-pointer border border-white/60"
-          onclick={() => onOpenLogin("signUp")}
+          onclick={() => onOpenAuth("signUp")}
         >
           sign up
         </button>
