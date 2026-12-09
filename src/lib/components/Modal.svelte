@@ -1,6 +1,9 @@
 <script lang="ts">
-  let { show = $bindable(), children }: { show: boolean; children: any } =
-    $props();
+  let {
+    show = $bindable(),
+    children,
+    fullscreen = false,
+  }: { show: boolean; children: any; fullscreen?: boolean } = $props();
 
   let dialog: HTMLDialogElement;
 
@@ -16,7 +19,9 @@
   onclick={(e) => {
     if (e.target === dialog) dialog.close();
   }}
-  class="m-auto bg-transparent p-4 backdrop:bg-black/50 backdrop:backdrop-blur"
+  class="bg-transparent backdrop:bg-black/50 backdrop:backdrop-blur {fullscreen
+    ? 'fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none border-0 p-0'
+    : 'm-auto p-4'}"
 >
   {#if show}
     {@render children()}
@@ -24,6 +29,10 @@
 </dialog>
 
 <style>
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+
   dialog {
     opacity: 0;
     translate: 0 1rem;
