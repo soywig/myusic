@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { authClient } from "#lib/auth.ts";
   import Auth from "#lib/components/Auth.svelte";
   import Modal from "#lib/components/Modal.svelte";
+  import type { Track } from "#lib/music-types.ts";
   import { accentFor, secondaryColorFor, textColorFor } from "#lib/theme.ts";
   import { goto } from "$app/navigation";
   import { untrack } from "svelte";
@@ -20,6 +22,9 @@
   let userSettingsModal = $state(false);
   let nowListening = $state(untrack(() => data.nowListening ?? null));
 
+  const session = authClient.useSession();
+  const canEdit = $derived($session.data?.user.username === params.username)
+
   const periodOptions = new Map([
     [1, "Last 24 hours"],
     [7, "Last 7 days"],
@@ -31,41 +36,15 @@
   let hoveredDays: 1 | 7 | 30 | 90 | 365 | null = $state(null);
 
   const theme = $derived(data.theme);
-  const secondary = $derived.by(() => {
-    return secondaryColorFor(theme.colors.primary, theme.colors.secondary)[1];
-  });
-  const background = $derived.by(() => {
-    if (theme.colors.secondary === "solid") {
-      return theme.colors.primary;
-    } else {
-      return `linear-gradient(180deg in oklch, ${secondaryColorFor(theme.colors.primary, theme.colors.secondary)})`;
-    }
-  });
-  const foreground = $derived.by(() => {
-    return (
-      textColorFor(theme.colors.primary, theme.colors.text) ??
-      textColorFor(theme.colors.primary, "auto")
-    );
-  });
-  const darkMode = $derived.by(() => {
-    return (
-      theme.colors.mode === "dark" ||
+  const secondary = $derived(secondaryColorFor(theme.colors.primary, theme.colors.secondary)[1])
+  const background = $derived(theme.colors.secondary === "solid" ? theme.colors.primary : `linear-gradient(180deg in oklch, ${secondaryColorFor(theme.colors.primary, theme.colors.secondary)})`);
+  const foreground = $derived(textColorFor(theme.colors.primary, theme.colors.text) ??
+      textColorFor(theme.colors.primary, "auto"));
+  const darkMode = $derived(theme.colors.mode === "dark" ||
       (theme.colors.mode === "auto" &&
-        new MediaQuery("(prefers-color-scheme: dark)").current)
-    );
-  });
-  const backgroundIsDark = $derived.by(() => {
-    const bgColor = theme.colors.secondary === "solid"
-      ? theme.colors.primary
-      : secondaryColorFor(theme.colors.primary, theme.colors.secondary)[1];
-    return (
-      textColorFor(bgColor, theme.colors.text) === "white" ||
-      textColorFor(bgColor, "auto") === "white"
-    );
-  })
-  const accent = $derived.by(() => {
-    return accentFor(theme.colors.primary);
-  });
+        new MediaQuery("(prefers-color-scheme: dark)").current));
+  const backgroundIsDark = $derived(foreground === "#ffffff" || foreground === "#fff" || foreground === "white");
+  const accent = $derived(accentFor(theme.colors.primary));
 
   $effect(() => {
     const source = new EventSource(
@@ -78,10 +57,17 @@
 
     return () => source.close();
   });
+
+  $effect(() => {
+    document.documentElement.classList.toggle(
+  "dark",
+  darkMode
+);
+  })
 </script>
 
 <div
-  class="w-full min-h-dvh"
+  class={["w-full min-h-dvh"]}
   style={[
     `--user-primary: ${theme.colors.primary}`,
     `--user-secondary: ${secondary}`,
@@ -152,9 +138,9 @@
               {data.bio}
             </p>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class={["grid grid-cols-1 sm:grid-cols-2 gap-4", backgroundIsDark ? "dark" : "light"]}>
             {#if nowListening}
-              <ProfileCard title="Now Listening" mode={backgroundIsDark ? "light" : "dark"} icon="graphic_eq">
+              <ProfileCard title="Now Listening" opaque shadow={backgroundIsDark} icon="graphic_eq" class={backgroundIsDark ? "light" : "dark"}>
                 <Item
                   artUrl={nowListening.additional_info?.art_url}
                   title={nowListening.track_name}
@@ -165,7 +151,7 @@
             {:else if data.recentListens.length > 0}
               <ProfileCard
                 title="Most Recent Listen"
-                mode={backgroundIsDark ? "dark" : "light"}
+                shadow={backgroundIsDark}
                 icon="schedule"
               >
                 <Item
@@ -179,7 +165,6 @@
             {:else}
               <ProfileCard
                 title="Most Recent Listen"
-                mode={backgroundIsDark ? "dark" : "light"}
                 icon="graphic_eq"
               >
                 <div class="flex flex-col gap-4">
@@ -190,11 +175,21 @@
                 </div>
               </ProfileCard>
             {/if}
-            <ProfileCard title="Current Obsession" icon="cyclone" mode={backgroundIsDark ? "dark" : "light"}>
+            {#if data.obsession}
+            <ProfileCard title="Current Obsession" icon="cyclone" shadow={backgroundIsDark}>
               <div class="flex flex-col gap-4">
-                <Item artUrl="" title="Title" subtitle="Artist" size="lg" />
+                <Item artUrl={data.obsession.artUrl} title={data.obsession.trackName} subtitle={data.obsession.artistName} size="lg" />
               </div>
             </ProfileCard>
+            {:else}
+            <ProfileCard title="Top Track" icon="leaderboard" shadow={backgroundIsDark}>
+            {@const track = data.topTracks?.keys().next().value as Track}
+              <div class="flex flex-col gap-4">
+                <Item artUrl={track.artUrl} title={track.trackName} subtitle={track.artistName} size="lg" />
+              </div>
+            </ProfileCard>
+            {/if}
+            
           </div>
         </div>
       </div>
@@ -204,7 +199,7 @@
     <div class="w-full max-w-360 mx-auto">
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 my-6">
         <div
-          class="col-span-full bg-black/20 text-white border border-white/20 rounded p-4 shadow"
+          class="col-span-full bg-white dark:bg-black/20 text-black dark:text-white border border-current/10 rounded p-4 shadow-xs"
         >
           <div class="flex justify-end items-center mb-4 font-label text-sm">
             <select
@@ -232,8 +227,8 @@
                     hoveredDays = null;
                   }}
                   class="{data.selectedDays === option[0]
-                    ? 'text-white'
-                    : 'text-white/50 hover:text-white/60'} hover:underline underline-offset-8 decoration-2 cursor-pointer select-none transition-colors"
+                    ? 'text-current'
+                    : 'text-current/50 hover:text-current/60'} hover:underline underline-offset-8 decoration-2 cursor-pointer select-none transition-colors"
                 >
                   {option[1]}
                 </a>
@@ -342,6 +337,7 @@
         }}
       />
     </Modal>
+    {#if canEdit}
     <Modal bind:show={userSettingsModal} fullscreen>
       <ProfileSettings
         close={() => {
@@ -349,5 +345,6 @@
         }}
       />
     </Modal>
+    {/if}
   </div>
 </div>

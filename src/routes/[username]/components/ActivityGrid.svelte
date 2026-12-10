@@ -48,16 +48,20 @@
         {#each Array.from(days.entries()).reverse() as [day, tracksPlayed], index}
           {@const positionFromEnd = days.size - index}
           {@const includedInHover = (hoveredDays ?? 0) >= positionFromEnd}
-          {@const existanceOpc = tracksPlayed > 0 ? 1 : 0.5}
+          {@const existanceOpc = tracksPlayed > 0 ? 1 : (1 / 8)}
           {@const activityOpc = Math.min(1, tracksPlayed / maxActivity)}
           {@const hoverOpc = hoveredDays ? (includedInHover ? 1 : 0.75) : 1}
           {@const opacity = (activityOpc * 0.8 + existanceOpc * 0.2) * hoverOpc}
           <i
-            class="size-4 bg-accent rounded-xs select-none {hoveredDays
-              ? includedInHover
-                ? 'scale-105'
-                : 'scale-90'
-              : 'scale-100'} transition-opacity"
+            class={[
+              "size-4 rounded-xs select-none transition-opacity",
+              hoveredDays
+                ? includedInHover
+                  ? "scale-105"
+                  : "scale-90"
+                : "scale-100",
+              tracksPlayed > 0 ? "bg-accent" : "bg-current",
+            ]}
             style={`opacity: ${opacity};`}
           ></i>
         {/each}

@@ -29,7 +29,7 @@
       {placeholder}
       bind:value
       class={[
-        "border border-gray-300 dark:border-gray-700 rounded px-2.75 py-1.25 font-mono text-sm outline-none focus:ring-1 focus:ring-accent focus:border-accent",
+        "border border-current/30 rounded px-2.75 py-1.25 font-mono text-sm outline-none focus:ring-1 focus:ring-accent focus:border-accent",
         className,
       ]}
       {...rest}
@@ -40,7 +40,7 @@
       {placeholder}
       bind:value
       class={[
-        "resize-none border border-gray-300 dark:border-gray-700 rounded px-2.75 py-1.25 font-sans text-sm outline-none focus:ring-1 focus:ring-accent focus:border-accent",
+        "resize-none border border-current/30 rounded px-2.75 py-1.25 font-sans text-sm outline-none focus:ring-1 focus:ring-accent focus:border-accent",
         className,
       ]}
       {...rest}></textarea>

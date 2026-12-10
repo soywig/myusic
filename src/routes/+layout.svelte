@@ -23,7 +23,8 @@
     "chevron_right",
     "alternate_email",
     "key",
-    "close_small"
+    "close_small",
+    "leaderboard"
   ];
 </script>
 

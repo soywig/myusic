@@ -65,7 +65,7 @@
     {#each MODES as option}
       <button
         class={[
-          "border border-gray-300 dark:border-gray-700 rounded-md px-4 py-6 sm:py-8 flex-1 font-medium text-lg/snug text-center cursor-pointer inset-ring-accent",
+          "border border-neutral-300 dark:border-neutral-700 rounded-md px-4 py-6 sm:py-8 flex-1 font-medium text-lg/snug text-center cursor-pointer inset-ring-accent",
           option.class,
           colorSet.mode === option.id ? "inset-ring-2" : "",
         ]}
@@ -84,20 +84,20 @@
   <div>
     <div class="flex flex-col sm:flex-row gap-4 min-h-64">
       <div
-        class="border border-gray-300 dark:border-gray-700 rounded-md flex-1"
+        class="border border-current/30 rounded-md flex-1"
       >
         <ColorPicker bind:value={colorSet.primary} />
       </div>
       {#if gradients.length > 1}
         <div
           class={[
-            "border border-gray-300 dark:border-gray-700 rounded-md flex overflow-hidden",
-            showGradients ? "flex-1" : "",
+            "border border-gray-300 dark:border-gray-700 rounded-md flex overflow-hidden transition-[flex-grow] duration-300 ease-in-out sm:basis-0 sm:min-w-8",
+            showGradients ? "grow" : "grow-0",
           ]}
         >
           <button
             class={[
-              "hidden sm:block border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors p-1 sm:py-8 font-medium text-lg/snug cursor-pointer",
+              "hidden sm:block border-current/30 hover:bg-current/5 transition-colors p-1 sm:py-8 font-medium text-lg/snug cursor-pointer",
               showGradients ? "border-r" : "",
             ]}
             onclick={() => (showGradients = !showGradients)}
@@ -108,34 +108,45 @@
           </button>
           <div
             class={[
-              "flex-col p-4 w-full",
-              showGradients ? "flex" : "flex sm:hidden",
+              "w-full sm:grid sm:overflow-hidden sm:transition-[grid-template-rows] sm:duration-300 sm:ease-in-out",
+              showGradients ? "sm:grid-rows-[1fr]" : "sm:grid-rows-[0fr]",
             ]}
           >
-            <h3 class="text-sm font-mono uppercase mb-4">Gradients</h3>
-            <div class="grid grid-cols-2 gap-3">
-              {#each gradients as { id, colors, key } (id)}
-                <button
-                  type="button"
-                  aria-label={id}
-                  aria-pressed={selectedKey === key}
-                  class={[
-                    "h-20 rounded-md border cursor-pointer",
-                    selectedKey === key
-                      ? "border-accent inset-ring-2 inset-ring-accent"
-                      : "border-gray-300 dark:border-gray-700",
-                  ]}
-                  style={`background: linear-gradient(180deg in oklch, ${colors[0]}, ${colors[1]})`}
-                  onclick={() => (colorSet.secondary = id)}
-                ></button>
-              {/each}
+            <div class="sm:min-h-0 sm:overflow-hidden">
+              <div
+                class={[
+                  "flex-col p-4 w-full sm:transition-[opacity,display] sm:duration-300 sm:ease-in-out sm:transition-discrete",
+                  showGradients
+                    ? "flex sm:opacity-100"
+                    : "flex sm:hidden sm:opacity-0",
+                ]}
+              >
+                <h3 class="text-sm font-mono uppercase mb-4">Gradients</h3>
+                <div class="grid grid-cols-2 gap-3">
+                  {#each gradients as { id, colors, key } (id)}
+                    <button
+                      type="button"
+                      aria-label={id}
+                      aria-pressed={selectedKey === key}
+                      class={[
+                        "h-20 rounded-md border cursor-pointer",
+                        selectedKey === key
+                          ? "border-accent inset-ring-2 inset-ring-accent"
+                          : "border-neutral-300 dark:border-neutral-700",
+                      ]}
+                      style={`background: linear-gradient(180deg in oklch, ${colors[0]}, ${colors[1]})`}
+                      onclick={() => (colorSet.secondary = id)}
+                    ></button>
+                  {/each}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       {/if}
     </div>
   </div>
-  <div class="my-4 p-4 border border-gray-300 dark:border-gray-700 rounded-md">
+  <div class="my-4 p-4 border border-current/30 rounded-md">
     <h3 class="text-sm font-mono uppercase mb-4">Text on background</h3>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       {#each TEXT_CHOICES as option}
@@ -146,10 +157,9 @@
             aria-label={`${option} text color`}
             aria-pressed={activeText === option}
             class={[
-              "h-20 rounded border cursor-pointer flex items-center justify-center font-medium text-lg/snug",
+              "h-20 rounded cursor-pointer flex items-center justify-center font-medium text-lg/snug",
               activeText === option
-                ? "border-accent ring-2 ring-accent"
-                : "border-gray-300 dark:border-gray-700",
+                && "ring-2 ring-accent"
             ]}
             style={`background: ${colorSet.primary}; color: ${color}`}
             onclick={() => (colorSet.text = option)}

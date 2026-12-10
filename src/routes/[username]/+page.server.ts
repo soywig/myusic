@@ -20,6 +20,7 @@ type ProfileData = {
   totalLoved: number;
   bio: string;
   nowListening?: PlayingNow;
+  obsession?: Track;
   recentListens: Listen[];
   topArtists?: Map<Artist, Listen[]>;
   topAlbums?: Map<Album, Listen[]>;
@@ -87,7 +88,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     );
   }
 
-  const savedTheme = JSON.parse(user.theme) as Partial<UserTheme>;
+  const savedTheme = user.theme && JSON.parse(user.theme);
   const theme: UserTheme = {
     colors: {
       ...defaultTheme.colors,
@@ -117,6 +118,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     totalLoved: 1_234,
     bio: user.bio,
     nowListening: nowListening ?? undefined,
+    obsession: undefined,
     recentListens: listens.slice(0, 20),
     topArtists: topArtistsWithPictures,
     topAlbums: topAlbums,

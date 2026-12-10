@@ -17,7 +17,7 @@
   const styles = {
     primary:
       "bg-accent hover:bg-accent/90 text-white transition-colors",
-    secondary: "border border-gray-500",
+    secondary: "border border-current/30",
     danger: "bg-red-600 hover:bg-red-700 text-red-50 transition-colors",
   };
 </script>

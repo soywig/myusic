@@ -15,7 +15,7 @@
     </div>
   </header>
   <div
-    class="border border-gray-300 dark:border-gray-700 rounded my-4 overflow-clip"
+    class="border border-current/30 rounded my-4 overflow-clip"
   >
     {#if apiKeys.length > 0}
       <div class="w-full min-h-32">

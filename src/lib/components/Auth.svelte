@@ -1,6 +1,8 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
   import { goto, refreshAll } from "$app/navigation";
+  import Button from "../../routes/[username]/components/Button.svelte";
+  import TextField from "../../routes/[username]/components/settings/TextField.svelte";
 
   type modalType = "signIn" | "signUp";
 
@@ -108,16 +110,16 @@
   );
 </script>
 
-<div class="bg-white text-black p-4 rounded shadow-lg w-full max-w-sm relative">
+<div class="bg-white text-black dark:bg-black dark:text-white p-4 rounded shadow-lg w-full max-w-sm relative">
   <button class="absolute top-2 right-2 p-2 cursor-pointer" onclick={close}>
-    <span class="material-symbols-outlined">close</span>
+    <span class="material-symbols-outlined opacity-50">close_small</span>
   </button>
   <h1 class="text-3xl font-medium mb-2 font-stretch-expanded">
     {modalType === "signIn" ? "Sign In" : "Sign Up"}
   </h1>
 
   {#if signUpEnabled}
-    <p class="text-sm text-gray-600">
+    <p class="text-sm text-current/60">
       {modalType === "signIn"
         ? "Don't have an account?"
         : "Already have an account?"}
@@ -139,14 +141,15 @@
     }}
   >
     <!-- svelte-ignore a11y_autofocus -->
-    <input
+    <TextField
       type="text"
+      name="username"
       placeholder="username"
       autocomplete="username"
       autofocus
       bind:value={username}
       required
-      class="font-label text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring lowercase placeholder:case-label"
+      class="mt-3 lowercase w-sm max-w-full"
     />
     {#if usernameError || displayedErrors?.username}
       <p class="text-red-500 text-xs mt-2">
@@ -154,39 +157,42 @@
       </p>
     {/if}
     {#if modalType === "signUp"}
-      <input
+      <TextField
         type="email"
+        name="email"
         placeholder="email"
         autocomplete="email"
         bind:value={email}
         required
-        class="font-label text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring lowercase placeholder:case-label"
+        class="mt-3 lowercase w-sm max-w-full"
       />
       {#if displayedErrors?.email}
         <p class="text-red-500 text-xs mt-2">{displayedErrors.email}</p>
       {/if}
     {/if}
-    <input
+    <TextField
       type="password"
+      name="password"
       placeholder="password"
       autocomplete={modalType === "signIn"
         ? "current-password"
         : "new-password"}
       bind:value={password}
       required
-      class="font-label text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring placeholder:case-label"
+      class="mt-3 w-full"
     />
     {#if displayedErrors?.password}
       <p class="text-red-500 text-xs mt-2">{displayedErrors.password}</p>
     {/if}
     {#if modalType === "signUp"}
-      <input
+      <TextField
         type="password"
+        name="confirm-password"
         autocomplete="new-password"
         placeholder="confirm password"
         bind:value={confirmPassword}
         required
-        class="font-label text-sm w-full border border-gray-300 rounded px-3 py-2 mt-3 outline-none focus:ring placeholder:case-label"
+        class="mt-3 w-sm max-w-full"
       />
       {#if displayedErrors?.confirmPassword}
         <p class="text-red-500 text-xs mt-2">
@@ -194,11 +200,13 @@
         </p>
       {/if}
     {/if}
-    <input
+    <Button
       type="submit"
-      value={modalType === "signIn" ? "Sign In" : "Sign Up"}
+      variant="primary"
       disabled={pending}
-      class="text-sm w-full bg-accent text-white rounded px-3 py-2 mt-4 hover:bg-accent/90 disabled:bg-gray-300 focus:outline-none cursor-pointer"
-    />
+      class="w-full mt-4"
+    >
+      {modalType === "signIn" ? "Sign In" : "Sign Up"}
+    </Button>
   </form>
 </div>

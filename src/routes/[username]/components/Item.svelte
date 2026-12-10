@@ -16,7 +16,7 @@
 
 <div class="flex">
   {#if lead}
-    <p class="font-label w-[2ch] mr-4 my-auto text-right opacity-50">{lead}</p>
+    <p class="font-label w-[2ch] flex-none mr-4 my-auto text-right opacity-50">{lead}</p>
   {/if}
   {#if artUrl}
     <img
@@ -26,7 +26,7 @@
         ? 'w-12 h-12'
         : size === 'lg'
           ? 'w-24 h-24'
-          : 'w-32 h-32'} aspect-square mr-4 shadow bg-white rounded-xs rotate-x-12 rotate-y-6 rotate-z-3"
+          : 'w-32 h-32'} aspect-square mr-4 shadow bg-white rounded-xs rotate-x-12 rotate-y-6 rotate-z-3 self-center"
     />
   {/if}
   <div class={size === "md" ? "my-auto" : ""}>
@@ -35,10 +35,10 @@
         ? 'text-base font-body'
         : size === 'lg'
           ? 'text-2xl font-heading'
-          : 'text-3xl font-heading'} font-medium"
+          : 'text-3xl font-heading'} font-medium line-clamp-2"
     >
       {title}
     </h3>
-    <p class="text-sm font-body">{subtitle}</p>
+    <p class="text-sm font-body line-clamp-2">{subtitle}</p>
   </div>
 </div>

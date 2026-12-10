@@ -5,8 +5,8 @@
     --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, "Noto Sans", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --font-serif: 'Source Serif Pro', Georgia, Cambria, "Times New Roman", Times, serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --font-mono-serif: 'Courier New', monospace;
-    --font-comic: 'Comic Sans MS', "Comic Sans", 'Chalkboard SE', 'Chalkboard', sans-serif;
+    --font-mono-serif: 'Courier New', Courier, monospace, serif;
+    --font-comic: 'Comic Sans MS', "Comic Sans", 'Chalkboard SE', 'Chalkboard', 'Segoe Print', 'Bradley Hand', 'Marker Felt', cursive, sans-serif;
 }
 
 @theme inline {
@@ -29,6 +29,18 @@
 }
 @utility case-label {
   text-transform: var(--user-case-label, none);
+}
+
+@custom-variant dark {
+  &:where(.dark, .dark *):not(.light, .light *) {
+    @slot;
+  }
+
+  @scope (.dark) to (.light) {
+    &:where(:scope, :scope *) {
+      @slot;
+    }
+  }
 }
 
 .material-symbols-outlined {

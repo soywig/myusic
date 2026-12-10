@@ -21,7 +21,7 @@
   <div class="flex items-center">
     <a href="/" class="text-xs font-semibold px-3 py-1.5">myusic</a>
     <span
-      class="border border-white rounded-full text-[0.625rem] font-mono font-medium uppercase px-1.5 py-0.75 m-1 mr-2"
+      class="border border-current/40 select-none rounded-full text-[0.625rem] font-mono font-medium uppercase px-1.5 py-0.75 m-1 mr-2"
     >
       Alpha
     </span>
@@ -30,7 +30,7 @@
         role="img"
         viewBox="0 0 24 24"
         xmlns="http://www.w3.org/2000/svg"
-        class="size-4 fill-white"
+        class="size-4 fill-current"
       >
         <title>GitHub</title>
         <path
@@ -43,7 +43,7 @@
     {#if username}
       {#if username == page.params.username}
         <button
-          class="text-xs h-full aspect-square flex items-center justify-center rounded cursor-pointer border border-white/60"
+          class="text-xs h-full aspect-square flex items-center justify-center rounded cursor-pointer border border-current/30 hover:bg-current/5 transition-colors"
           onclick={onOpenUserSettings}
         >
           <span class="material-symbols-outlined text-[1.25rem]!">edit</span>
@@ -53,7 +53,7 @@
         {username}
       </a>
       <button
-        class="text-xs h-full aspect-square flex items-center justify-center rounded cursor-pointer border border-white/60"
+        class="text-xs h-full aspect-square flex items-center justify-center rounded cursor-pointer border border-current/30 hover:bg-current/5 transition-colors"
         onclick={() => authClient.signOut()}
       >
         <span class="material-symbols-outlined text-[1.25rem]!">logout</span>
@@ -69,7 +69,7 @@
       </button>
       {#if isSignUpEnabled}
         <button
-          class="text-xs px-3 py-1.5 rounded hover:underline cursor-pointer border border-white/60"
+          class="text-xs px-3 py-1.5 rounded hover:underline cursor-pointer border border-current/60"
           onclick={() => onOpenAuth("signUp")}
         >
           sign up

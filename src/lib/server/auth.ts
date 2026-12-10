@@ -1,6 +1,6 @@
 import { db } from "#lib/server/db/index.ts";
 import { apiToken, listen } from "#lib/server/db/schema.ts";
-import { BETTER_AUTH_SECRET } from "$app/env/private";
+import { BETTER_AUTH_SECRET, ORIGIN } from "$app/env/private";
 import { getRequestEvent } from "$app/server";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { betterAuth } from "better-auth/minimal";
@@ -9,6 +9,8 @@ import { sveltekitCookies } from "better-auth/svelte-kit";
 import { eq } from "drizzle-orm";
 
 export const auth = betterAuth({
+  baseUrl: ORIGIN,
+  trustedOrigins: [ORIGIN],
   secret: BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "sqlite" }),
   emailAndPassword: { enabled: true },
