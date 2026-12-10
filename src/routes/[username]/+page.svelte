@@ -23,7 +23,9 @@
   let nowListening = $state(untrack(() => data.nowListening ?? null));
 
   const session = authClient.useSession();
-  const canEdit = $derived($session.data?.user.username === params.username)
+  const userIsPageOwner = $derived(
+    $session.data?.user.username === params.username,
+  );
 
   const periodOptions = new Map([
     [1, "Last 24 hours"],
@@ -36,14 +38,26 @@
   let hoveredDays: 1 | 7 | 30 | 90 | 365 | null = $state(null);
 
   const theme = $derived(data.theme);
-  const secondary = $derived(secondaryColorFor(theme.colors.primary, theme.colors.secondary)[1])
-  const background = $derived(theme.colors.secondary === "solid" ? theme.colors.primary : `linear-gradient(180deg in oklch, ${secondaryColorFor(theme.colors.primary, theme.colors.secondary)})`);
-  const foreground = $derived(textColorFor(theme.colors.primary, theme.colors.text) ??
-      textColorFor(theme.colors.primary, "auto"));
-  const darkMode = $derived(theme.colors.mode === "dark" ||
+  const secondary = $derived(
+    secondaryColorFor(theme.colors.primary, theme.colors.secondary)[1],
+  );
+  const background = $derived(
+    theme.colors.secondary === "solid"
+      ? theme.colors.primary
+      : `linear-gradient(180deg in oklch, ${secondaryColorFor(theme.colors.primary, theme.colors.secondary)})`,
+  );
+  const foreground = $derived(
+    textColorFor(theme.colors.primary, theme.colors.text) ??
+      textColorFor(theme.colors.primary, "auto"),
+  );
+  const darkMode = $derived(
+    theme.colors.mode === "dark" ||
       (theme.colors.mode === "auto" &&
-        new MediaQuery("(prefers-color-scheme: dark)").current));
-  const backgroundIsDark = $derived(foreground === "#ffffff" || foreground === "#fff" || foreground === "white");
+        new MediaQuery("(prefers-color-scheme: dark)").current),
+  );
+  const backgroundIsDark = $derived(
+    foreground === "#ffffff" || foreground === "#fff" || foreground === "white",
+  );
   const accent = $derived(accentFor(theme.colors.primary));
 
   $effect(() => {
@@ -59,11 +73,8 @@
   });
 
   $effect(() => {
-    document.documentElement.classList.toggle(
-  "dark",
-  darkMode
-);
-  })
+    document.documentElement.classList.toggle("dark", darkMode);
+  });
 </script>
 
 <div
@@ -138,9 +149,20 @@
               {data.bio}
             </p>
           </div>
-          <div class={["grid grid-cols-1 sm:grid-cols-2 gap-4", backgroundIsDark ? "dark" : "light"]}>
+          <div
+            class={[
+              "grid grid-cols-1 sm:grid-cols-2 gap-4",
+              backgroundIsDark ? "dark" : "light",
+            ]}
+          >
             {#if nowListening}
-              <ProfileCard title="Now Listening" opaque shadow={backgroundIsDark} icon="graphic_eq" class={backgroundIsDark ? "light" : "dark"}>
+              <ProfileCard
+                title="Now Listening"
+                opaque
+                shadow={backgroundIsDark}
+                icon="graphic_eq"
+                class={backgroundIsDark ? "light" : "dark"}
+              >
                 <Item
                   artUrl={nowListening.additional_info?.art_url}
                   title={nowListening.track_name}
@@ -163,33 +185,69 @@
                 />
               </ProfileCard>
             {:else}
-              <ProfileCard
-                title="Most Recent Listen"
-                icon="graphic_eq"
-              >
+              <ProfileCard title="Most Recent Listen" icon="graphic_eq">
                 <div class="flex flex-col gap-4">
-                  <p class="text-sm text-center opacity-50 select-none">
-                    This user hasn't logged any listens yet. Once they do, their
-                    most recent listen will appear here.
+                  <p
+                    class="text-sm text-center opacity-50 select-none m-4 mt-2"
+                  >
+                    {#if userIsPageOwner}
+                      You haven't logged any listens yet. Once you do, your most
+                      recent listen will appear here.
+                    {:else}
+                      This user hasn't logged any listens yet. Once they do,
+                      their most recent listen will appear here.
+                    {/if}
                   </p>
                 </div>
               </ProfileCard>
             {/if}
             {#if data.obsession}
-            <ProfileCard title="Current Obsession" icon="cyclone" shadow={backgroundIsDark}>
-              <div class="flex flex-col gap-4">
-                <Item artUrl={data.obsession.artUrl} title={data.obsession.trackName} subtitle={data.obsession.artistName} size="lg" />
-              </div>
-            </ProfileCard>
+              <ProfileCard
+                title="Current Obsession"
+                icon="cyclone"
+                shadow={backgroundIsDark}
+              >
+                <div class="flex flex-col gap-4">
+                  <Item
+                    artUrl={data.obsession.artUrl}
+                    title={data.obsession.trackName}
+                    subtitle={data.obsession.artistName}
+                    size="lg"
+                  />
+                </div>
+              </ProfileCard>
             {:else}
-            <ProfileCard title="Top Track" icon="leaderboard" shadow={backgroundIsDark}>
-            {@const track = data.topTracks?.keys().next().value as Track}
-              <div class="flex flex-col gap-4">
-                <Item artUrl={track.artUrl} title={track.trackName} subtitle={track.artistName} size="lg" />
-              </div>
-            </ProfileCard>
+              <ProfileCard
+                title="Top Track"
+                icon="leaderboard"
+                shadow={backgroundIsDark}
+              >
+                {@const track = data.topTracks?.keys().next().value as
+                  Track | undefined}
+                <div class="flex flex-col gap-4">
+                  {#if track}
+                    <Item
+                      artUrl={track?.artUrl}
+                      title={track?.trackName}
+                      subtitle={track?.artistName}
+                      size="lg"
+                    />
+                  {:else}
+                    <p
+                      class="text-sm text-center opacity-50 select-none m-4 mt-2"
+                    >
+                      {#if userIsPageOwner}
+                        You haven't logged any listens yet. Once you do, your
+                        top track will appear here.
+                      {:else}
+                        This user hasn't logged any listens yet. Once they do,
+                        their top track will appear here.
+                      {/if}
+                    </p>
+                  {/if}
+                </div>
+              </ProfileCard>
             {/if}
-            
           </div>
         </div>
       </div>
@@ -238,8 +296,8 @@
           <ActivityGrid days={data.activity} {hoveredDays} />
         </div>
         <ProfileCard title="Top Artists" icon="face">
-          {#if data.topArtists}
-            <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-4 min-h-64">
+            {#if data.topArtists && data.topArtists.size > 0}
               {#each [...data.topArtists].slice(0, 3) as [artist, aListens], index}
                 <Item
                   artUrl={artist.pfpUrl}
@@ -257,12 +315,22 @@
                   lead={(index + 4).toString()}
                 ></Item>
               {/each}
-            </div>
-          {/if}
+            {:else}
+              <p class="text-sm text-center opacity-50 select-none p-2 pb-1 m-auto">
+                {#if userIsPageOwner}
+                  You haven't logged any listens yet. Once you do, your top
+                  artists will appear here.
+                {:else}
+                  This user hasn't logged any listens yet. Once they do, their
+                  top artists will appear here.
+                {/if}
+              </p>
+            {/if}
+          </div>
         </ProfileCard>
         <ProfileCard title="Top Albums" icon="album">
-          {#if data.topAlbums}
-            <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-4 min-h-64">
+            {#if data.topAlbums && data.topAlbums.size > 0}
               {#each [...data.topAlbums].slice(0, 3) as [album, aListens], index}
                 <Item
                   artUrl={album.artUrl}
@@ -280,12 +348,22 @@
                   lead={(index + 4).toString()}
                 ></Item>
               {/each}
-            </div>
-          {/if}
+            {:else}
+              <p class="text-sm text-center opacity-50 select-none p-2 pb-1 m-auto">
+                {#if userIsPageOwner}
+                  You haven't logged any listens yet. Once you do, your top
+                  albums will appear here.
+                {:else}
+                  This user hasn't logged any listens yet. Once they do, their
+                  top albums will appear here.
+                {/if}
+              </p>
+            {/if}
+          </div>
         </ProfileCard>
         <ProfileCard title="Top Tracks" icon="music_note">
-          {#if data.topTracks}
-            <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-4 min-h-64">
+            {#if data.topTracks && data.topTracks.size > 0}
               {#each [...data.topTracks].slice(0, 3) as [track, tListens], index}
                 <Item
                   title={track.trackName}
@@ -303,26 +381,49 @@
                   artUrl={track.artUrl}
                 ></Item>
               {/each}
-            </div>
-          {/if}
+            {:else}
+              <p class="text-sm text-center opacity-50 select-none p-2 pb-1 m-auto">
+                {#if userIsPageOwner}
+                  You haven't logged any listens yet. Once you do, your top
+                  tracks will appear here.
+                {:else}
+                  This user hasn't logged any listens yet. Once they do, their
+                  top tracks will appear here.
+                {/if}
+              </p>
+            {/if}
+          </div>
         </ProfileCard>
         <div
           class="@container col-span-full place-self-center w-full max-w-4xl"
         >
           <ProfileCard title="Recent Listens" icon="schedule">
-            <div class="flex flex-col gap-4">
-              {#each data.recentListens as listen}
-                <Item
-                  title={listen.trackName}
-                  subtitle="{listen.artistName} · {new Date(
-                    listen.listenedAt,
-                  ).toLocaleString(navigator.language, {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  })}"
-                  artUrl={listen.additionalInfo?.art_url as string | undefined}
-                ></Item>
-              {/each}
+            <div class="flex flex-col gap-4 min-h-64">
+              {#if data.recentListens.length > 0}
+                {#each data.recentListens as listen}
+                  <Item
+                    title={listen.trackName}
+                    subtitle="{listen.artistName} · {new Date(
+                      listen.listenedAt,
+                    ).toLocaleString(navigator.language, {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })}"
+                    artUrl={listen.additionalInfo?.art_url as
+                      string | undefined}
+                  ></Item>
+                {/each}
+              {:else}
+                <p class="text-sm text-center opacity-50 select-none p-2 pb-8 max-w-md m-auto">
+                  {#if userIsPageOwner}
+                    You haven't logged any listens yet. Once you do, your recent
+                    listens will appear here.
+                  {:else}
+                    This user hasn't logged any listens yet. Once they do,
+                    their recent listens will appear here.
+                  {/if}
+                </p>
+              {/if}
             </div>
           </ProfileCard>
         </div>
@@ -337,14 +438,14 @@
         }}
       />
     </Modal>
-    {#if canEdit}
-    <Modal bind:show={userSettingsModal} fullscreen>
-      <ProfileSettings
-        close={() => {
-          userSettingsModal = false;
-        }}
-      />
-    </Modal>
+    {#if userIsPageOwner}
+      <Modal bind:show={userSettingsModal} fullscreen>
+        <ProfileSettings
+          close={() => {
+            userSettingsModal = false;
+          }}
+        />
+      </Modal>
     {/if}
   </div>
 </div>
