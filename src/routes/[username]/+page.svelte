@@ -255,7 +255,7 @@
   </div>
   <div class="px-4 sm:px-6">
     <div class="w-full max-w-360 mx-auto">
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 my-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mt-6">
         <div
           class="col-span-full bg-white dark:bg-black/20 text-black dark:text-white border border-current/10 rounded p-4 shadow-xs"
         >
@@ -397,8 +397,8 @@
         <div
           class="@container col-span-full place-self-center w-full max-w-4xl"
         >
-          <ProfileCard title="Recent Listens" icon="schedule">
-            <div class="flex flex-col gap-4 min-h-64">
+          <ProfileCard title="Recent Listens" icon="schedule" class="rounded-b-none border-b-0">
+            <div class="flex flex-col gap-4 min-h-96">
               {#if data.recentListens.length > 0}
                 {#each data.recentListens as listen}
                   <Item
