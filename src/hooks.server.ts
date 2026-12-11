@@ -2,6 +2,10 @@ import { auth } from "#lib/server/auth.ts";
 import { building } from "$app/env";
 import { sequence, type Handle } from "@sveltejs/kit/hooks";
 import { svelteKitHandler } from "better-auth/svelte-kit";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { db } from "./lib/server/db";
+
+migrate(db, { migrationsFolder: "./drizzle" });
 
 const handleLogging: Handle = async ({ event, resolve }) => {
   if (event.url.pathname.startsWith("/1/")) {
