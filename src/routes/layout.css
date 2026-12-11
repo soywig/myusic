@@ -19,6 +19,8 @@
   --font-heading: var(--user-font-heading, --font-sans);
   --font-body: var(--user-font-body, --font-sans);
   --font-label: var(--user-font-label, --font-mono);
+
+  --animate-disc-float: disc-float 20s ease-in-out infinite;
 }
 
 @utility case-heading {
@@ -31,6 +33,15 @@
   text-transform: var(--user-case-label, none);
 }
 
+@utility cover-lightened {
+  background-blend-mode: soft-light, normal;
+  background-image: radial-gradient(
+    62.5% 62.5% at 75% 25%,
+    rgba(255, 255, 255, 0.6) 0%,
+    rgba(0, 0, 0, 0.6) 100%
+  ), var(--cover-image-url);
+}
+
 @custom-variant dark {
   &:where(.dark, .dark *):not(.light, .light *) {
     @slot;
@@ -40,6 +51,16 @@
     &:where(:scope, :scope *) {
       @slot;
     }
+  }
+}
+
+@keyframes disc-float {
+  0%, 100% {
+    transform: perspective(900px) rotateX(8deg) rotateY(18deg) rotateZ(-1deg) translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: perspective(900px) rotateX(11deg) rotateY(14deg) rotateZ(0deg) translate3d(0, -1rem, 18px);
   }
 }
 

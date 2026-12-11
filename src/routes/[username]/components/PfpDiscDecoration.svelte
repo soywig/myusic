@@ -1,20 +1,21 @@
 <script lang="ts">
+  import discImageUrl from "#lib/assets/disc.svg";
   const { coverImageUrl }: { coverImageUrl?: string } = $props();
 </script>
 
 <div
   class="w-full aspect-square overflow-visible flex justify-center items-center"
+  style={`--cover-image-url: url(${coverImageUrl}); --disc-image-url: url(${discImageUrl})`}
 >
-  <div class="relative w-9/10 h-9/10 rotate-x-24 rotate-y-32 -rotate-z-5">
-    <img
-      alt="Disc by derex99 - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/Special:Redirect/page/3836116"
-      src="https://upload.wikimedia.org/wikipedia/commons/0/02/CD_icon_test.svg"
-      class="absolute w-full aspect-square translate-x-3/8"
-    />
-    <img
-      alt="Cover"
-      src={coverImageUrl}
-      class="absolute w-full aspect-square shadow-2xl"
-    />
+  <div
+    class="relative w-17/20 h-17/20 select-none animate-disc-float"
+  >
+    <div
+      class="absolute w-full aspect-square translate-x-3/8 drop-shadow-lg drop-shadow-black/60 bg-(image:--disc-image-url) bg-no-repeat bg-cover"
+    ></div>
+    <div
+      aria-label="Cover"
+      class="absolute w-full aspect-square shadow-lg shadow-black/60 z-5 bg-cover bg-no-repeat cover-lightened rounded-lg"
+    ></div>
   </div>
 </div>

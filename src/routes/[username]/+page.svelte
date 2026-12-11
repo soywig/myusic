@@ -173,7 +173,7 @@
       <div
         class="w-full max-w-360 h-full mx-auto grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-6 pb-12"
       >
-        <div class="flex items-center">
+        <div class="flex items-center pb-12">
           <PfpDiscDecoration coverImageUrl={`https://unavatar.io/x/${params.username}`} />
         </div>
         <div class="lg:pb-12 my-auto z-10">
@@ -213,7 +213,7 @@
             />
           </div>
           <div class="m-8 mx-0 sm:mx-8">
-            <p class="font-body">
+            <p class="font-body text-shadow-lg/30 text-shadow-primary">
               {data.bio}
             </p>
           </div>
