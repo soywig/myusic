@@ -75,6 +75,61 @@
   $effect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
   });
+
+  let olderListens = $derived<typeof data.recentListens>(
+    (data.recentListens, []),
+  );
+  let doneScanningListens = $derived((data.recentListens, false));
+  let loadingListens = $state(false);
+
+  async function loadMore() {
+    const last = olderListens.at(-1) ?? data.recentListens.at(-1);
+    if (loadingListens || doneScanningListens || !last) return;
+    loadingListens = true;
+
+    try {
+      const ts = Math.floor(new Date(last.listenedAt).getTime() / 1000);
+      const res = await fetch(
+        `/1/user/${params.username}/listens?count=20&max_ts=${ts}`,
+      );
+      if (!res.ok) return;
+      const { payload } = await res.json();
+
+      doneScanningListens = payload.count < 20;
+      olderListens = [
+        ...olderListens,
+        ...payload.listens.map((l: any) => ({
+          listenedAt: new Date(l.listened_at * 1000),
+          trackName: l.track_metadata.track_name,
+          artistName: l.track_metadata.artist_name,
+          additionalInfo: l.track_metadata.additional_info,
+        })),
+      ];
+    } finally {
+      loadingListens = false;
+    }
+  }
+
+  function onVisible(node: HTMLElement) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) loadMore();
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }
+
+  const LIMIT = $session.data?.user ? 20000 : 200;
+  const allListens = $derived([...data.recentListens, ...olderListens]);
+  const shownListens = $derived(
+    $session.data ? allListens : allListens.slice(0, LIMIT),
+  );
+  const reachedCap = $derived(!$session.data && allListens.length >= LIMIT);
+
+  const dayOf = (d: Date) =>
+    new Date(d).toLocaleDateString(undefined, { dateStyle: "full" });
 </script>
 
 <div
@@ -316,7 +371,9 @@
                 ></Item>
               {/each}
             {:else}
-              <p class="text-sm text-center opacity-50 select-none p-2 pb-1 m-auto">
+              <p
+                class="text-sm text-center opacity-50 select-none p-2 pb-1 m-auto"
+              >
                 {#if userIsPageOwner}
                   You haven't logged any listens yet. Once you do, your top
                   artists will appear here.
@@ -349,7 +406,9 @@
                 ></Item>
               {/each}
             {:else}
-              <p class="text-sm text-center opacity-50 select-none p-2 pb-1 m-auto">
+              <p
+                class="text-sm text-center opacity-50 select-none p-2 pb-1 m-auto"
+              >
                 {#if userIsPageOwner}
                   You haven't logged any listens yet. Once you do, your top
                   albums will appear here.
@@ -382,7 +441,9 @@
                 ></Item>
               {/each}
             {:else}
-              <p class="text-sm text-center opacity-50 select-none p-2 pb-1 m-auto">
+              <p
+                class="text-sm text-center opacity-50 select-none p-2 pb-1 m-auto"
+              >
                 {#if userIsPageOwner}
                   You haven't logged any listens yet. Once you do, your top
                   tracks will appear here.
@@ -397,30 +458,64 @@
         <div
           class="@container col-span-full place-self-center w-full max-w-4xl"
         >
-          <ProfileCard title="Recent Listens" icon="schedule" class="rounded-b-none border-b-0">
+          <ProfileCard
+            title="Recent Listens"
+            icon="schedule"
+            class="rounded-b-none border-b-0"
+          >
             <div class="flex flex-col gap-4 min-h-96">
               {#if data.recentListens.length > 0}
-                {#each data.recentListens as listen}
+                {#each shownListens as listen, i}
+                  {@const day = dayOf(listen.listenedAt)}
+
+                  {#if i === 0 || day !== dayOf(shownListens[i - 1].listenedAt)}
+                    <h3
+                      class="font-label text-xs text-current/50 border-b border-current/30 pb-2 case-label"
+                    >
+                      {day}
+                    </h3>
+                  {/if}
+
                   <Item
                     title={listen.trackName}
                     subtitle="{listen.artistName} · {new Date(
                       listen.listenedAt,
-                    ).toLocaleString(navigator.language, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })}"
+                    ).toLocaleTimeString(undefined, { timeStyle: 'short' })}"
                     artUrl={listen.additionalInfo?.art_url as
                       string | undefined}
-                  ></Item>
+                  />
                 {/each}
+                {#if !doneScanningListens}
+                  {#key olderListens.length}
+                    <div
+                      class="flex justify-center text-center"
+                      {@attach onVisible}
+                    >
+                      {#if loadingListens}
+                        <span class="material-symbols-outlined animate-spin">
+                          progress_activity
+                        </span>
+                      {/if}
+                    </div>
+                  {/key}
+                {/if}
+                {#if reachedCap && isSignUpEnabled}
+                  <p
+                    class="mx-auto my-8 text-sm text-current/50 text-center select-none"
+                  >
+                    Log in to see the full history.
+                  </p>
+                {/if}
               {:else}
-                <p class="text-sm text-center opacity-50 select-none p-2 pb-8 max-w-md m-auto">
+                <p
+                  class="text-sm text-center opacity-50 select-none p-2 pb-8 max-w-md m-auto"
+                >
                   {#if userIsPageOwner}
                     You haven't logged any listens yet. Once you do, your recent
                     listens will appear here.
                   {:else}
-                    This user hasn't logged any listens yet. Once they do,
-                    their recent listens will appear here.
+                    This user hasn't logged any listens yet. Once they do, their
+                    recent listens will appear here.
                   {/if}
                 </p>
               {/if}

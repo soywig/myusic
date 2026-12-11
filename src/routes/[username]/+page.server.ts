@@ -3,7 +3,10 @@ import { type Listen } from "#lib/server/db/schema.ts";
 import { pfpUrlByArtistName } from "#lib/server/deezer.ts";
 import { getPlayingNow, type PlayingNow } from "#lib/server/playing-now.ts";
 import {
-  getListensByUser,
+  countArtists,
+  countListens,
+  getActivity,
+  getRecentListens,
   getTopAlbumsByUser,
   getTopArtistsByUser,
   getTopTracksByUser,
@@ -38,8 +41,14 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     error(404, "User not found");
   }
 
-  const listens: Listen[] = await getListensByUser(user);
-  const totalArtists = (await getTopArtistsByUser(user)).size;
+  const [recentListens, totalListens, totalArtists, counts] = await Promise.all(
+    [
+      getRecentListens(user.id),
+      countListens(user.id),
+      countArtists(user.id),
+      getActivity(user.id),
+    ],
+  );
 
   const nowListening = getPlayingNow(user.id);
 
@@ -78,15 +87,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     },
   );
 
-  const activity = new Map<number, number>();
-  for (const day of days) {
-    activity.set(
-      day,
-      listens.filter(
-        (l) => Math.floor(l.listenedAt.getTime() / 1000 / 60 / 60 / 24) === day,
-      ).length,
-    );
-  }
+  const activity = new Map(days.map((d) => [d, counts.get(d) ?? 0]));
 
   const savedTheme = user.theme && JSON.parse(user.theme);
   const theme: UserTheme = {
@@ -113,13 +114,13 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
   return {
     displayName: user.name,
     joined: user.createdAt,
-    totalListens: listens.length,
+    totalListens: totalListens,
     totalArtists: totalArtists,
     totalLoved: 1_234,
     bio: user.bio,
     nowListening: nowListening ?? undefined,
     obsession: undefined,
-    recentListens: listens.slice(0, 20),
+    recentListens: recentListens,
     topArtists: topArtistsWithPictures,
     topAlbums: topAlbums,
     topTracks: topTracks,

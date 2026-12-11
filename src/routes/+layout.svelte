@@ -24,7 +24,8 @@
     "alternate_email",
     "key",
     "close_small",
-    "leaderboard"
+    "leaderboard",
+    "progress_activity",
   ];
 </script>
 

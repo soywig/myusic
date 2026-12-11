@@ -149,3 +149,39 @@ export async function getTopAlbumsByUser(
     ]),
   );
 }
+
+export function getRecentListens(userId: string, limit = 20) {
+  return db
+    .select()
+    .from(listen)
+    .where(eq(listen.userId, userId))
+    .orderBy(desc(listen.listenedAt))
+    .limit(limit);
+}
+
+export function countListens(userId: string) {
+  return db.$count(listen, eq(listen.userId, userId));
+}
+
+export async function countArtists(userId: string) {
+  const row = await db.get<{ n: number }>(sql`
+    select count(*) as n from (
+      select artist_name from listen
+      where user_id = ${userId}
+        and coalesce(json_array_length(artist_names), 0) = 0
+      union
+      select j.value from listen, json_each(listen.artist_names) as j
+      where user_id = ${userId}
+    )`);
+  return row?.n ?? 0;
+}
+
+export async function getActivity(userId: string) {
+  const day = sql<number>`${listen.listenedAt} / 86400`;
+  const rows = await db
+    .select({ day, n: count() })
+    .from(listen)
+    .where(eq(listen.userId, userId))
+    .groupBy(day);
+  return new Map(rows.map((r) => [r.day, r.n]));
+}

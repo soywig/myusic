@@ -22,6 +22,7 @@
     <img
       src={artUrl}
       alt="Album Art"
+      loading="lazy"
       class="{size === 'md'
         ? 'w-12 h-12'
         : size === 'lg'
