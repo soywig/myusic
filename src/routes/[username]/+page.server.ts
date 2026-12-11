@@ -14,6 +14,7 @@ import {
 } from "#lib/server/query-helpers.ts";
 import { defaultTheme, type UserTheme } from "#lib/theme.js";
 import { error } from "@sveltejs/kit";
+import { createHash } from "node:crypto";
 
 type ProfileData = {
   displayName: string;
@@ -33,6 +34,14 @@ type ProfileData = {
   selectedDays: 1 | 7 | 30 | 90 | 365;
   theme: UserTheme;
 };
+
+function getGravatarUrl(email: string): string {
+  const emailHash = createHash("sha256")
+    .update(email.trim().toLowerCase())
+    .digest("hex");
+
+  return `https://gravatar.com/avatar/${emailHash}?s=1024&d=identicon`;
+}
 
 export async function load({ params, url, depends }): Promise<ProfileData> {
   depends("app:user");
@@ -66,7 +75,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     : "steam" === user.pfpSource
       ? `https://unavatar.io/steam/id/${params.username}?fallback=https://avatar.vercel.sh/${params.username}?size=256`
       : "gravatar" === user.pfpSource
-        ? `https://unavatar.io/gravatar/${user.email}?fallback=https://avatar.vercel.sh/${params.username}?size=256`
+        ? getGravatarUrl(user.email)
         : `https://avatar.vercel.sh/${params.username}?size=256`;
 
   const topTracks = await getTopTracksByUser(user, 10, period);
