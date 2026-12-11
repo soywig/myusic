@@ -11,6 +11,7 @@
   import ActivityGrid from "./components/ActivityGrid.svelte";
   import Header from "./components/Header.svelte";
   import Item from "./components/Item.svelte";
+  import PfpDiscDecoration from "./components/PfpDiscDecoration.svelte";
   import ProfileCard from "./components/ProfileCard.svelte";
   import ProfileStats from "./components/ProfileStats.svelte";
   import ProfileSettings from "./components/settings/ProfileSettings.svelte";
@@ -172,8 +173,10 @@
       <div
         class="w-full max-w-360 h-full mx-auto grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-6 pb-12"
       >
-        <div class=""></div>
-        <div class="lg:pb-12 my-auto">
+        <div class="flex items-center">
+          <PfpDiscDecoration coverImageUrl={`https://unavatar.io/x/${params.username}`} />
+        </div>
+        <div class="lg:pb-12 my-auto z-10">
           <div class="flex flex-col items-center">
             <div class="@container text-nowrap flex justify-center w-full">
               <h1
