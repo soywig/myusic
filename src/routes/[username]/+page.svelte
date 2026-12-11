@@ -213,7 +213,7 @@
             />
           </div>
           <div class="m-8 mx-0 sm:mx-8">
-            <p class="font-body text-shadow-lg/30 text-shadow-primary">
+            <p class="font-body text-shadow-lg/30 text-shadow-primary whitespace-pre-line">
               {data.bio}
             </p>
           </div>
