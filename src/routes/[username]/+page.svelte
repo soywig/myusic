@@ -130,6 +130,13 @@
 
   const dayOf = (d: Date) =>
     new Date(d).toLocaleDateString(undefined, { dateStyle: "full" });
+
+  const clamp = (n: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, n));
+
+  const displayNameLength = $derived([...data.displayName].length);
+  const dNameWidth = $derived(clamp(125 - (displayNameLength - 8) * 12.5, 50, 150));
+  const dNameWeight = $derived(clamp((21 - displayNameLength) * 100, 100, 900));
 </script>
 
 <div
@@ -149,7 +156,7 @@
   ].join(";")}
 >
   <div
-    class="[background:var(--user-background)] text-foreground border-foreground fill-foreground min-h-fit h-dvh lg:max-h-288 flex flex-col"
+    class="[background:var(--user-background)] text-foreground border-foreground fill-foreground min-h-fit h-dvh lg:max-h-288 flex flex-col overflow-x-hidden"
   >
     <Header
       {isSignUpEnabled}
@@ -168,9 +175,12 @@
         <div class=""></div>
         <div class="lg:pb-12 my-auto">
           <div class="flex flex-col items-center">
-            <div class="@container overflow-clip flex justify-center w-full">
+            <div class="@container text-nowrap flex justify-center w-full">
               <h1
-                class="font-heading text-[10rem]/snug text-center font-black font-stretch-extra-expanded"
+                class="font-heading text-[min(10rem,17cqi)]/snug text-center"
+                style={theme.fonts.headings.font
+                  ? "font-weight:900"
+                  : `font-stretch:${dNameWidth}%; font-weight:${dNameWeight}`}
               >
                 {data.displayName}
               </h1>
