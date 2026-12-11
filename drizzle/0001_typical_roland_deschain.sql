@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `pfp_source` text DEFAULT 'gravatar' NOT NULL;
