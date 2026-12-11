@@ -23,6 +23,7 @@
   let username = $state($session.data?.user.username ?? undefined);
 
   let bio = $state($session.data?.user?.bio);
+  let pfpSource = $state($session.data?.user?.pfpSource ?? "gravatar");
 
   const initialTheme: UserTheme = $session.data?.user?.theme
     ? JSON.parse($session.data.user.theme)
@@ -43,6 +44,7 @@
     name: displayName || username,
     theme: JSON.stringify(theme),
     bio,
+    pfpSource,
   });
 
   if (error) {
@@ -66,6 +68,7 @@
         ? ""
         : $session.data?.user?.name) ||
       bio !== $session.data?.user?.bio ||
+      pfpSource !== ($session.data?.user?.pfpSource ?? "gravatar") ||
       JSON.stringify(theme) !==
         JSON.stringify(
           $session.data?.user?.theme
@@ -113,7 +116,12 @@
       onConnect={connectScrobbler}
       onDelete={deleteApiKey}
     />
-    <ProfileInfoSettings bind:username bind:displayName bind:bio />
+    <ProfileInfoSettings
+      bind:username
+      bind:displayName
+      bind:bio
+      bind:pfpSource
+    />
     <ColorSettings
       bind:colorSet
       displayName={displayName || username || "User"}

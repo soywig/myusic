@@ -17,6 +17,7 @@ import { error } from "@sveltejs/kit";
 
 type ProfileData = {
   displayName: string;
+  pfpUrl: string;
   joined: Date;
   totalListens: number;
   totalArtists: number;
@@ -59,6 +60,14 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     new Date(Date.now() - selectedDays * 24 * 60 * 60 * 1000),
     new Date(),
   ];
+
+  const pfpUrl = ["twitter", "github"].includes(user.pfpSource)
+    ? `https://unavatar.io/${user.pfpSource}/${params.username}?fallback=https://avatar.vercel.sh/${params.username}?size=256`
+    : "steam" === user.pfpSource
+      ? `https://unavatar.io/steam/id/${params.username}?fallback=https://avatar.vercel.sh/${params.username}?size=256`
+      : "gravatar" === user.pfpSource
+        ? `https://unavatar.io/gravatar/${user.email}?fallback=https://avatar.vercel.sh/${params.username}?size=256`
+        : `https://avatar.vercel.sh/${params.username}?size=256`;
 
   const topTracks = await getTopTracksByUser(user, 10, period);
   const topArtists = await getTopArtistsByUser(user, 10, period);
@@ -113,6 +122,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
 
   return {
     displayName: user.name,
+    pfpUrl: pfpUrl,
     joined: user.createdAt,
     totalListens: totalListens,
     totalArtists: totalArtists,

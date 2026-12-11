@@ -19,6 +19,7 @@ export const user = sqliteTable("user", {
   username: text("username").unique().notNull(),
   bio: text("bio").default("").notNull(),
   theme: text("theme").default("").notNull(),
+  pfpSource: text("pfp_source").default("gravatar").notNull(),
 });
 
 export const session = sqliteTable(

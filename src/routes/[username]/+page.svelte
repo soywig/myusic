@@ -174,7 +174,7 @@
         class="w-full max-w-360 h-full mx-auto grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-6 pb-12"
       >
         <div class="flex items-center pb-12">
-          <PfpDiscDecoration coverImageUrl={`https://unavatar.io/x/${params.username}`} />
+          <PfpDiscDecoration coverImageUrl={data.pfpUrl} />
         </div>
         <div class="lg:pb-12 my-auto z-10">
           <div class="flex flex-col items-center">

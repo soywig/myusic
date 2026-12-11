@@ -18,6 +18,7 @@ export const auth = betterAuth({
     additionalFields: {
       bio: { type: "string", required: true, defaultValue: "" },
       theme: { type: "string", required: true, defaultValue: "" },
+      pfpSource: { type: "string", required: true, defaultValue: "gravatar" },
     },
     changeEmail: {
       enabled: true,

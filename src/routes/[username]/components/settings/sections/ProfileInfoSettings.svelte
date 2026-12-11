@@ -6,6 +6,7 @@
     username = $bindable(),
     displayName = $bindable(),
     bio = $bindable(),
+    pfpSource = $bindable(),
   } = $props();
 </script>
 
@@ -29,6 +30,22 @@
         spellcheck={false}
         bind:value={displayName}
       />
+      <div class="flex flex-col w-full max-w-sm">
+        <label for="pfp-source" class="font-medium text-sm mr-1 mb-1.5">
+          Profile Picture Source
+        </label>
+        <select
+          id="pfp-source"
+          name="pfp-source"
+          bind:value={pfpSource}
+          class="border border-current/30 rounded px-2.75 py-1.25 font-mono text-sm outline-none focus:ring-1 focus:ring-accent focus:border-accent"
+        >
+          <option value="gravatar">Gravatar</option>
+          <option value="twitter">Twitter</option>
+          <option value="github">GitHub</option>
+          <option value="steam">Steam</option>
+        </select>
+      </div>
     </div>
     <TextField
       label="Bio"
