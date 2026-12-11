@@ -19,16 +19,16 @@
     <p class="font-label w-[2ch] flex-none mr-4 my-auto text-right opacity-50">{lead}</p>
   {/if}
   {#if artUrl}
-    <img
-      src={artUrl}
-      alt="Album Art"
-      loading="lazy"
+    <div
+      role="img"
+      aria-label="Album Art"
+      style={`--cover-image-url: url(${artUrl})`}
       class="{size === 'md'
         ? 'w-12 h-12'
         : size === 'lg'
           ? 'w-24 h-24'
-          : 'w-32 h-32'} aspect-square mr-4 shadow bg-white rounded-xs rotate-x-12 rotate-y-6 rotate-z-3 self-center"
-    />
+          : 'w-32 h-32'} aspect-square mr-4 shadow bg-white rounded-xs rotate-x-12 rotate-y-6 rotate-z-3 self-center bg-cover bg-center cover-lightened"
+    ></div>
   {/if}
   <div class={size === "md" ? "my-auto" : ""}>
     <h3
