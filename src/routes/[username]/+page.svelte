@@ -254,7 +254,7 @@
           </div>
           <div class="my-8 mx-4 sm:mx-8">
             <p
-              class="font-body text-shadow-lg/30 text-shadow-primary whitespace-pre-line"
+              class="font-body whitespace-pre-line"
             >
               {data.bio}
             </p>
