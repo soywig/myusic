@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { authClient } from "#lib/auth.ts";
   import { defaultTheme, type UserTheme } from "#lib/theme.ts";
   import { invalidate } from "$app/navigation";
@@ -62,6 +63,28 @@
     createdAt?: number;
   }[] = $state([]);
 
+  onMount(() => {
+    void loadApiKeys();
+  });
+
+  async function loadApiKeys() {
+    try {
+      const { data, error } = await authClient.apiKey.list();
+      if (error) {
+        console.error("Failed to load API keys", error);
+        return;
+      }
+
+      apiKeys = data.apiKeys.map((key) => ({
+        id: key.id,
+        name: key.name ?? undefined,
+        createdAt: key.createdAt.getTime(),
+      }));
+    } catch (error) {
+      console.error("Failed to load API keys", error);
+    }
+  }
+
   let areThereUnsavedChanges = $derived.by(() => {
     return (
       displayName !== ($session.data?.user?.name === $session.data?.user?.username
@@ -79,12 +102,28 @@
   });
 
   async function generateAndCopyApiKey() {
-    // TODO: Implement API key generation and copying logic
     try {
-      apiKeys.push({
-        id: crypto.randomUUID(),
-        createdAt: Date.now(),
-      });
+      const { data, error } = await authClient.apiKey.create({});
+      if (error) {
+        console.error("Failed to generate API key", error);
+        return;
+      }
+
+      apiKeys = [
+        {
+          id: data.id,
+          name: data.name ?? undefined,
+          createdAt: data.createdAt.getTime(),
+        },
+        ...apiKeys,
+      ];
+
+      try {
+        await navigator.clipboard.writeText(data.key);
+      } catch (error) {
+        console.error("Failed to copy API key", error);
+        window.prompt("Copy your new API key:", data.key);
+      }
     } catch (error) {
       console.error("Failed to generate API key", error);
     }
@@ -95,7 +134,17 @@
   }
 
   async function deleteApiKey(id: string) {
-    apiKeys = apiKeys.filter((key) => key.id !== id);
+    try {
+      const { error } = await authClient.apiKey.delete({ keyId: id });
+      if (error) {
+        console.error("Failed to delete API key", error);
+        return;
+      }
+
+      apiKeys = apiKeys.filter((key) => key.id !== id);
+    } catch (error) {
+      console.error("Failed to delete API key", error);
+    }
   }
 </script>
 

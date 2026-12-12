@@ -1,3 +1,4 @@
+import { apiKeyClient } from "@better-auth/api-key/client";
 import {
   inferAdditionalFields,
   usernameClient,
@@ -6,5 +7,9 @@ import { createAuthClient } from "better-auth/svelte";
 import type { auth } from "./server/auth";
 
 export const authClient = createAuthClient({
-  plugins: [usernameClient(), inferAdditionalFields<typeof auth>()],
+  plugins: [
+    usernameClient(),
+    apiKeyClient(),
+    inferAdditionalFields<typeof auth>(),
+  ],
 });

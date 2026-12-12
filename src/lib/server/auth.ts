@@ -1,7 +1,8 @@
 import { db } from "#lib/server/db/index.ts";
-import { apiToken, listen } from "#lib/server/db/schema.ts";
+import { apikey, listen } from "#lib/server/db/schema.ts";
 import { BETTER_AUTH_SECRET, ORIGIN } from "$app/env/private";
 import { getRequestEvent } from "$app/server";
+import { apiKey } from "@better-auth/api-key";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { betterAuth } from "better-auth/minimal";
 import { username } from "better-auth/plugins";
@@ -28,7 +29,7 @@ export const auth = betterAuth({
       enabled: true,
       beforeDelete: async (user) => {
         await db.delete(listen).where(eq(listen.userId, user.id));
-        await db.delete(apiToken).where(eq(apiToken.userId, user.id));
+        await db.delete(apikey).where(eq(apikey.referenceId, user.id));
       },
     },
   },
@@ -37,6 +38,7 @@ export const auth = betterAuth({
       usernameNormalization: (username) => username.toLowerCase(),
       displayUsername: false,
     }),
+    apiKey({ rateLimit: { enabled: false } }),
     sveltekitCookies(getRequestEvent), // make sure this is the last plugin in the array
   ],
 });

@@ -38,15 +38,6 @@ export const listen = sqliteTable(
   ],
 );
 
-export const apiToken = sqliteTable("api_token", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  userId: text("user_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  tokenHash: text("token_hash").notNull().unique(),
-  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-});
-
 export const metadataLookup = sqliteTable("metadata_lookup", {
   key: text("key").primaryKey(), // isrc or "artist|track|release" lookup key
   result: text("result", { mode: "json" }), // null = not found
@@ -54,7 +45,6 @@ export const metadataLookup = sqliteTable("metadata_lookup", {
 });
 
 export type Listen = typeof listen.$inferSelect;
-export type ApiToken = typeof apiToken.$inferSelect;
 export type MetadataLookup = typeof metadataLookup.$inferSelect;
 
 export * from "./auth.schema";
