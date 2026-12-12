@@ -167,8 +167,8 @@
   });
 
   const oobColor = $derived(
-    /^#([0-9a-f]{3}){1,2}$/i.test(data.theme.colors.primary) &&
-      data.theme.colors.primary,
+    /^#([0-9a-f]{3}){1,2}$/i.test(secondaryColorFor(theme.colors.primary, theme.colors.secondary)[0]) &&
+      secondaryColorFor(theme.colors.primary, theme.colors.secondary)[0],
   );
 </script>
 
