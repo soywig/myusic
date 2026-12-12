@@ -144,12 +144,38 @@
     Math.min(max, Math.max(min, n));
 
   const displayNameLength = $derived([...data.displayName].length);
-  const dNameWidth = $derived(clamp(125 - (displayNameLength - 8) * 12.5, 50, 150));
+  const dNameWidth = $derived(
+    clamp(125 - (displayNameLength - 8) * 12.5, 50, 150),
+  );
   const dNameWeight = $derived(clamp((21 - displayNameLength) * 100, 100, 900));
+
+  let hero: Element;
+
+  $effect(() => {
+    const root = document.documentElement;
+    const io = new IntersectionObserver(([entry]) => {
+      for (const c of ["bg-white", "dark:bg-neutral-950"])
+        root.classList.toggle(c, !entry.isIntersecting);
+    });
+    io.observe(hero);
+
+    return () => {
+      io.disconnect();
+      root.classList.remove("bg-white", "dark:bg-neutral-950");
+    };
+  });
+
+  const oobColor = $derived(
+    /^#([0-9a-f]{3}){1,2}$/i.test(data.theme.colors.primary) &&
+      data.theme.colors.primary,
+  );
 </script>
 
 <svelte:head>
   <title>{pageTitle}</title>
+  {#if oobColor}
+    {@html `<style>html { --oob-color: ${oobColor}; }</style>`}
+  {/if}
 </svelte:head>
 
 <div
@@ -169,6 +195,7 @@
   ].join(";")}
 >
   <div
+    bind:this={hero}
     class="[background:var(--user-background)] text-foreground border-foreground fill-foreground min-h-fit h-dvh lg:max-h-288 flex flex-col overflow-x-hidden"
   >
     <Header
@@ -225,7 +252,9 @@
             />
           </div>
           <div class="my-8 mx-4 sm:mx-8">
-            <p class="font-body text-shadow-lg/30 text-shadow-primary whitespace-pre-line">
+            <p
+              class="font-body text-shadow-lg/30 text-shadow-primary whitespace-pre-line"
+            >
               {data.bio}
             </p>
           </div>
@@ -333,9 +362,9 @@
       </div>
     </div>
   </div>
-  <div class="px-4 sm:px-6">
+  <div class="px-4 sm:px-6 bg-white dark:bg-neutral-950">
     <div class="w-full max-w-360 mx-auto">
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mt-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pt-6">
         <div
           class="col-span-full bg-white dark:bg-black/20 text-black dark:text-white border border-current/10 rounded p-4 shadow-xs"
         >
