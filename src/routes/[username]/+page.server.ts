@@ -15,9 +15,12 @@ import {
 import { defaultTheme, type UserTheme } from "#lib/theme.js";
 import { error } from "@sveltejs/kit";
 import { createHash } from "node:crypto";
+import { getFaviconForTheme } from "./favicon";
+import { hydrateTheme } from "./theme";
 
 type ProfileData = {
   displayName: string;
+  favicon: string;
   pfpUrl: string;
   joined: Date;
   totalListens: number;
@@ -107,30 +110,12 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
 
   const activity = new Map(days.map((d) => [d, counts.get(d) ?? 0]));
 
-  const savedTheme = user.theme && JSON.parse(user.theme);
-  const theme: UserTheme = {
-    colors: {
-      ...defaultTheme.colors,
-      ...(savedTheme.colors ?? {}),
-    },
-    fonts: {
-      headings: {
-        ...defaultTheme.fonts.headings,
-        ...savedTheme.fonts?.headings,
-      },
-      body: {
-        ...defaultTheme.fonts.body,
-        ...savedTheme.fonts?.body,
-      },
-      labels: {
-        ...defaultTheme.fonts.labels,
-        ...savedTheme.fonts?.labels,
-      },
-    },
-  };
+  const savedTheme: UserTheme | null = user.theme && JSON.parse(user.theme);
+  const theme: UserTheme = savedTheme ? hydrateTheme(savedTheme) : defaultTheme;
 
   return {
     displayName: user.name,
+    favicon: getFaviconForTheme(theme),
     pfpUrl: pfpUrl,
     joined: user.createdAt,
     totalListens: totalListens,
