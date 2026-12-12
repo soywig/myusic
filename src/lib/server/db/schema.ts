@@ -1,6 +1,7 @@
 import {
   index,
   integer,
+  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
@@ -14,6 +15,7 @@ export const listen = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id),
+    trackId: integer("track_id").references(() => track.id),
     listenedAt: integer("listened_at", { mode: "timestamp" }).notNull(),
     artistName: text("artist_name").notNull(),
     artistNames: text("artist_names", { mode: "json" }).$type<string[]>(),
@@ -43,6 +45,54 @@ export const metadataLookup = sqliteTable("metadata_lookup", {
   result: text("result", { mode: "json" }), // null = not found
   checkedAt: integer("checked_at", { mode: "timestamp" }).notNull(),
 });
+
+const id = () => integer("id").primaryKey({ autoIncrement: true });
+const key = () => text("key").notNull().unique(); // normalized, for dedupe
+
+export const artist = sqliteTable("artist", {
+  id: id(),
+  key: key(),
+  name: text("name").notNull(),
+  mbid: text("mbid"),
+  pfpUrl: text("pfp_url"),
+});
+
+export const album = sqliteTable("album", {
+  id: id(),
+  key: key(),
+  artistId: integer("artist_id")
+    .notNull()
+    .references(() => artist.id),
+  title: text("title").notNull(),
+  releaseMbid: text("release_mbid"),
+  releaseGroupMbid: text("release_group_mbid"),
+  artUrl: text("art_url"),
+});
+
+export const track = sqliteTable("track", {
+  id: id(),
+  key: key(),
+  title: text("title").notNull(),
+  artistCredit: text("artist_credit").notNull(), // display: "A, B"
+  albumId: integer("album_id").references(() => album.id),
+  durationMs: integer("duration_ms"),
+  isrc: text("isrc"),
+  recordingMbid: text("recording_mbid"),
+  checkedAt: integer("checked_at", { mode: "timestamp" }), // bye metadata_lookup
+});
+
+export const trackArtist = sqliteTable(
+  "track_artist",
+  {
+    trackId: integer("track_id")
+      .notNull()
+      .references(() => track.id),
+    artistId: integer("artist_id")
+      .notNull()
+      .references(() => artist.id),
+  },
+  (t) => [primaryKey({ columns: [t.trackId, t.artistId] })],
+);
 
 export type Listen = typeof listen.$inferSelect;
 export type MetadataLookup = typeof metadataLookup.$inferSelect;
