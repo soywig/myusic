@@ -43,7 +43,7 @@
     {#if username}
       {#if username == page.params.username}
         <button
-          class="text-xs h-full aspect-square flex items-center justify-center rounded cursor-pointer border border-current/30 hover:bg-current/5 transition-colors"
+          class="text-xs h-8 aspect-square flex items-center justify-center rounded cursor-pointer border border-current/30 hover:bg-current/5 transition-colors"
           onclick={onOpenUserSettings}
         >
           <span class="material-symbols-outlined text-[1.25rem]!">edit</span>
@@ -53,7 +53,7 @@
         {username}
       </a>
       <button
-        class="text-xs h-full aspect-square flex items-center justify-center rounded cursor-pointer border border-current/30 hover:bg-current/5 transition-colors"
+        class="text-xs h-8 aspect-square flex items-center justify-center rounded cursor-pointer border border-current/30 hover:bg-current/5 transition-colors"
         onclick={() => authClient.signOut()}
       >
         <span class="material-symbols-outlined text-[1.25rem]!">logout</span>

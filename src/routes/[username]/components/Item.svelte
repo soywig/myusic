@@ -16,7 +16,7 @@
 
 <div class="flex">
   {#if lead}
-    <p class="font-label w-[2ch] flex-none mr-4 my-auto text-right opacity-50">{lead}</p>
+    <p class="font-label w-[2ch] text-sm flex-none mr-4 my-auto text-right opacity-50">{lead}</p>
   {/if}
   {#if artUrl}
     <div

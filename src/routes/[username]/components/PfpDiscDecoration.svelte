@@ -4,7 +4,7 @@
 </script>
 
 <div
-  class="w-full aspect-square overflow-visible flex justify-center items-center"
+  class="w-full max-w-lg aspect-square mx-auto overflow-visible flex justify-center items-center"
   style={`--cover-image-url: url(${coverImageUrl}); --disc-image-url: url(${discImageUrl})`}
 >
   <div
