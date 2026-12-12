@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { IconAt } from "@tabler/icons-svelte-runes";
   import Section from "../Section.svelte";
   import TextField from "../TextField.svelte";
 
@@ -14,7 +15,7 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <div class="flex flex-col gap-4">
       <div class="flex items-end">
-        <span class="material-symbols-outlined m-1 mr-2">alternate_email</span>
+        <IconAt class="m-1 mr-2" stroke={1.5} />
         <TextField
           label="Username"
           name="username"

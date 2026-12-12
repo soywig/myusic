@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { IconCopy, IconKey, IconLink, IconMusic, IconX } from "@tabler/icons-svelte-runes";
   import Button from "../../Button.svelte";
 
   const { apiKeys, onCopy, onConnect, onDelete } = $props();
@@ -10,8 +11,8 @@
   >
     <h2 class="text-xl font-medium">Connect Your Scrobbler</h2>
     <div class="flex gap-2 flex-row-reverse sm:flex-row justify-end">
-      <Button icon="content_copy" onclick={onCopy}>Copy API Key</Button>
-      <Button variant="primary" icon="link" onclick={onConnect}>Connect</Button>
+      <Button icon={IconCopy} onclick={onCopy}>Copy API Key</Button>
+      <Button variant="primary" icon={IconLink} onclick={onConnect}>Connect</Button>
     </div>
   </header>
   <div
@@ -24,7 +25,7 @@
             class="group w-full text-sm hover:bg-current/5 flex justify-between items-center cursor-pointer"
           >
             <div class="px-3 p-2 select-none flex items-center">
-              <span class="material-symbols-outlined mr-3">key</span>
+              <IconKey class="mr-3" stroke={1.5} />
               <div class="flex flex-col">
                 <span class={[!key.name && "italic opacity-80 font-medium"]}>
                 {key.name ?? "Unused"}
@@ -40,7 +41,7 @@
               class="h-full mx-2 my-1 flex items-center justify-center hover:bg-current/5 cursor-pointer rounded"
               onclick={() => onDelete(key.id)}
             >
-              <span class="material-symbols-outlined m-auto">close_small</span>
+              <IconX class="m-auto" stroke={1.5} />
             </button>
           </div>
         {/each}
@@ -49,7 +50,7 @@
       <div
         class="text-center p-8 py-8 text-sm text-gray-700 dark:text-gray-400 text-pretty"
       >
-        <span class="material-symbols-outlined">music_note</span>
+        <IconMusic stroke={1.5} />
         <p class="my-3">
           To log your music to Myusic, you need a <a href="/">
             ListenBrainz-compatible scrobbler

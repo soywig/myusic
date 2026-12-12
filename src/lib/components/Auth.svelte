@@ -1,6 +1,7 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
   import { goto, refreshAll } from "$app/navigation";
+  import { IconX } from '@tabler/icons-svelte-runes';
   import Button from "../../routes/[username]/components/Button.svelte";
   import TextField from "../../routes/[username]/components/settings/TextField.svelte";
 
@@ -113,7 +114,7 @@
   class="bg-white text-black dark:bg-black dark:text-white p-4 rounded shadow-lg w-full max-w-sm relative"
 >
   <Button
-    icon="close_small"
+    icon={IconX}
     variant="borderless"
     class="absolute top-2 right-2"
     onclick={close}

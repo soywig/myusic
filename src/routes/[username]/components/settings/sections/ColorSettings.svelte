@@ -7,6 +7,7 @@
     type ColorSet,
     type Mode,
   } from "#lib/theme.ts";
+  import { IconChevronLeft, IconChevronRight } from "@tabler/icons-svelte-runes";
   import ColorPicker from "../ColorPicker.svelte";
   import Section from "../Section.svelte";
 
@@ -102,9 +103,11 @@
             ]}
             onclick={() => (showGradients = !showGradients)}
           >
-            <span class="material-symbols-outlined">
-              {showGradients ? "chevron_right" : "chevron_left"}
-            </span>
+            {#if showGradients}
+              <IconChevronRight stroke={1.5} />
+              {:else}
+              <IconChevronLeft stroke={1.5} />
+            {/if}
           </button>
           <div
             class={[

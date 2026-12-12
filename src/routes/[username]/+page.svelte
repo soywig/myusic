@@ -6,6 +6,7 @@
   import type { Track } from "#lib/music-types.ts";
   import { accentFor, secondaryColorFor, textColorFor } from "#lib/theme.ts";
   import { goto } from "$app/navigation";
+  import { IconClock, IconDisc, IconHeart, IconHistory, IconLaurelWreath, IconLoader2, IconMicrophone2, IconMusic, IconSpiral, IconWaveform } from "@tabler/icons-svelte-runes";
   import { untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import type { PageProps } from "./$types";
@@ -235,17 +236,17 @@
                   main: new Date(data.joined).toLocaleDateString(),
                 },
                 {
-                  icon: "music_note",
+                  icon: IconMusic,
                   main: data.totalListens.toLocaleString(),
                   trail: "listens logged",
                 },
                 {
-                  icon: "face",
+                  icon: IconMicrophone2,
                   main: data.totalArtists.toLocaleString(),
                   trail: "artists logged",
                 },
                 {
-                  icon: "favorite",
+                  icon: IconHeart,
                   main: data.totalLoved.toLocaleString(),
                   trail: "loved tracks",
                 },
@@ -270,7 +271,7 @@
                 title="Now Listening"
                 opaque
                 shadow={backgroundIsDark}
-                icon="graphic_eq"
+                icon={IconWaveform}
                 class={backgroundIsDark ? "light" : "dark"}
               >
                 <Item
@@ -284,7 +285,7 @@
               <ProfileCard
                 title="Most Recent Listen"
                 shadow={backgroundIsDark}
-                icon="schedule"
+                icon={IconClock}
               >
                 <Item
                   artUrl={data.recentListens[0].additionalInfo?.art_url as
@@ -295,7 +296,7 @@
                 />
               </ProfileCard>
             {:else}
-              <ProfileCard title="Most Recent Listen" icon="graphic_eq">
+              <ProfileCard title="Most Recent Listen" icon={IconClock}>
                 <div class="flex flex-col gap-4">
                   <p
                     class="text-sm text-center opacity-50 select-none m-4 mt-2"
@@ -314,7 +315,7 @@
             {#if data.obsession}
               <ProfileCard
                 title="Current Obsession"
-                icon="cyclone"
+                icon={IconSpiral}
                 shadow={backgroundIsDark}
               >
                 <div class="flex flex-col gap-4">
@@ -329,7 +330,7 @@
             {:else}
               <ProfileCard
                 title="Top Track"
-                icon="leaderboard"
+                icon={IconLaurelWreath}
                 shadow={backgroundIsDark}
               >
                 {@const track = data.topTracks?.keys().next().value as
@@ -405,7 +406,7 @@
           </div>
           <ActivityGrid days={data.activity} {hoveredDays} />
         </div>
-        <ProfileCard title="Top Artists" icon="face">
+        <ProfileCard title="Top Artists" icon={IconMicrophone2}>
           <div class="flex flex-col gap-4 min-h-64">
             {#if data.topArtists && data.topArtists.size > 0}
               {#each [...data.topArtists].slice(0, 3) as [artist, aListens], index}
@@ -440,7 +441,7 @@
             {/if}
           </div>
         </ProfileCard>
-        <ProfileCard title="Top Albums" icon="album">
+        <ProfileCard title="Top Albums" icon={IconDisc}>
           <div class="flex flex-col gap-4 min-h-64">
             {#if data.topAlbums && data.topAlbums.size > 0}
               {#each [...data.topAlbums].slice(0, 3) as [album, aListens], index}
@@ -475,7 +476,7 @@
             {/if}
           </div>
         </ProfileCard>
-        <ProfileCard title="Top Tracks" icon="music_note">
+        <ProfileCard title="Top Tracks" icon={IconMusic}>
           <div class="flex flex-col gap-4 min-h-64">
             {#if data.topTracks && data.topTracks.size > 0}
               {#each [...data.topTracks].slice(0, 3) as [track, tListens], index}
@@ -515,7 +516,7 @@
         >
           <ProfileCard
             title="Recent Listens"
-            icon="schedule"
+            icon={IconHistory}
             class="rounded-b-none border-b-0"
           >
             <div class="flex flex-col gap-4 min-h-96">
@@ -547,9 +548,7 @@
                       {@attach onVisible}
                     >
                       {#if loadingListens}
-                        <span class="material-symbols-outlined animate-spin">
-                          progress_activity
-                        </span>
+                        <IconLoader2 class="animate-spin" stroke={1.5} />
                       {/if}
                     </div>
                   {/key}

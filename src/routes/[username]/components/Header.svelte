@@ -1,6 +1,7 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
   import { page } from "$app/state";
+  import { IconLogout, IconPencil } from "@tabler/icons-svelte-runes";
   import Button from "./Button.svelte";
 
   const {
@@ -44,7 +45,7 @@
     {#if username}
       {#if username == page.params.username}
         <Button
-          icon="edit"
+          icon={IconPencil}
           variant="borderless"
           onclick={onOpenUserSettings}
         />
@@ -53,7 +54,7 @@
         {username}
       </a>
       <Button
-        icon="logout"
+        icon={IconLogout}
         variant="borderless"
         onclick={() => authClient.signOut()}
       />

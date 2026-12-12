@@ -2,6 +2,7 @@
   import Section from "../Section.svelte";
 
   import { FONT_OPTIONS, type UserFontPrefs } from "#lib/theme.ts";
+  import { IconX } from "@tabler/icons-svelte-runes";
 
   let { fontPrefs = $bindable() }: { fontPrefs: UserFontPrefs } = $props();
 </script>
@@ -57,7 +58,7 @@
             {#if option}
               Aa
             {:else}
-              <span class="material-symbols-outlined opacity-50">close</span>
+              <IconX class="opacity-50" stroke={1.5} />
             {/if}
           </button>
         {/each}

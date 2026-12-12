@@ -1,17 +1,17 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import type { Component, Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
 
   let {
     variant = "secondary",
-    icon,
+    icon: Icon,
     children,
     link = false,
     class: className,
     ...rest
   }: {
     variant?: "primary" | "secondary" | "danger" | "borderless";
-    icon?: string;
+    icon?: Component<any>;
     link?: boolean;
     children?: Snippet;
   } & HTMLButtonAttributes = $props();
@@ -29,13 +29,13 @@
   class={[
     "cursor-pointer text-sm rounded flex items-center justify-center text-center transition-colors",
     styles[variant],
-    icon ? children ? "px-3 py-0.75" : "p-0.75" : "px-3 py-1.5",
+    Icon ? children ? "px-3 py-0.75" : "p-0.75" : "px-3 py-1.5",
     link && "hover:underline hover:bg-transparent decoration-current/50 underline-offset-2",
     className,
   ]}
 >
-  {#if icon}
-    <span class={["material-symbols-outlined", children && "mr-2"]}>{icon}</span>
+  {#if Icon}
+    <Icon class={[children && "mr-2"]} stroke={1.5} size={24} />
   {/if}
   {#if children}
     {@render children()}

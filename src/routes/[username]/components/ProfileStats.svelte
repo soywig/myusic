@@ -1,6 +1,8 @@
 <script lang="ts">
+  import type { Component } from "svelte";
+
   type ProfileStat = {
-    icon?: string;
+    icon?: Component<any>;
     lead?: string;
     main: string;
     trail?: string;
@@ -12,9 +14,10 @@
   class="items-center mt-8 px-8 py-4 border border-dashed border-current/30 rounded grid grid-cols-2 xl:flex gap-x-8 gap-y-6"
 >
   {#each stats as item}
+    {@const Icon = item.icon}
     <div class="flex items-center gap-3">
       {#if item.icon}
-        <span class="material-symbols-outlined">{item.icon}</span>
+        <Icon stroke={1.5} />
       {/if}
       <div class="flex flex-col font-label">
         {#if item.lead}

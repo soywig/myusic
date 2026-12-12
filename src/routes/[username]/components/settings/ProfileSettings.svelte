@@ -2,6 +2,7 @@
   import { authClient } from "#lib/auth.ts";
   import { defaultTheme, type UserTheme } from "#lib/theme.ts";
   import { invalidate } from "$app/navigation";
+  import { IconX } from "@tabler/icons-svelte-runes";
   import { onMount } from "svelte";
   import { fly } from "svelte/transition";
   import Button from "../Button.svelte";
@@ -154,7 +155,7 @@
 >
   <div class="w-full max-w-3xl mx-auto p-4 sm:px-6 relative">
     <Button
-    icon="close"
+    icon={IconX}
     variant="borderless"
     class="absolute top-4 right-4"
     onclick={close}

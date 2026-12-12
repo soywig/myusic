@@ -1,16 +1,16 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import type { Component, Snippet } from "svelte";
 
   const {
     title,
-    icon,
+    icon: Icon,
     opaque = false,
     shadow = true,
     class: className,
     children,
   }: {
     title: string;
-    icon?: string;
+    icon?: Component<any>;
     opaque?: boolean;
     shadow?: boolean;
     class?: string;
@@ -23,8 +23,8 @@
 >
   <div class="flex items-center justify-between">
     <span class="font-label case-label text-sm">{title}</span>
-    {#if icon}
-      <span class="material-symbols-outlined">{icon}</span>
+    {#if Icon}
+      <Icon stroke={1.5} />
     {/if}
   </div>
   {#if children}
