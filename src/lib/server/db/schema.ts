@@ -39,6 +39,7 @@ export const track = sqliteTable("track", {
   durationMs: integer("duration_ms"),
   isrc: text("isrc"),
   recordingMbid: text("recording_mbid"),
+  artUrl: text("art_url"),
   checkedAt: integer("checked_at", { mode: "timestamp" }), // bye metadata_lookup
 });
 
@@ -51,6 +52,7 @@ export const trackArtist = sqliteTable(
     artistId: integer("artist_id")
       .notNull()
       .references(() => artist.id),
+    position: integer("position").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.trackId, t.artistId] })],
 );

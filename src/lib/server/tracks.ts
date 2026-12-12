@@ -70,6 +70,7 @@ export function getOrCreateTrack(
           durationMs: scrobble.durationMs,
           isrc: scrobble.isrc,
           recordingMbid: scrobble.recordingMbid,
+          artUrl: scrobble.artUrl,
         })
         .returning()
         .get().id;
@@ -88,6 +89,9 @@ export function getOrCreateTrack(
       ...(existingTrack.recordingMbid === null && scrobble.recordingMbid
         ? { recordingMbid: scrobble.recordingMbid }
         : {}),
+      ...(existingTrack.artUrl === null && scrobble.artUrl
+        ? { artUrl: scrobble.artUrl }
+        : {}),
     };
     if (Object.keys(updates).length > 0) {
       transaction
@@ -98,12 +102,14 @@ export function getOrCreateTrack(
     }
   }
 
-  for (const artistId of artistIds) {
-    transaction
-      .insert(trackArtist)
-      .values({ trackId, artistId })
-      .onConflictDoNothing()
-      .run();
+  if (!existingTrack) {
+    for (const [position, artistId] of artistIds.entries()) {
+      transaction
+        .insert(trackArtist)
+        .values({ trackId, artistId, position })
+        .onConflictDoNothing()
+        .run();
+    }
   }
 
   return trackId;

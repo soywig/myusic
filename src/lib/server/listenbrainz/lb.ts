@@ -35,6 +35,7 @@ export function mapListenToListenBrainz(
   artists: Artist[],
   userName: string,
 ) {
+  const artUrl = albumItem?.artUrl ?? trackItem.artUrl;
   const artistMbids = artists.flatMap((artist) =>
     artist.mbid ? [artist.mbid] : [],
   );
@@ -50,7 +51,7 @@ export function mapListenToListenBrainz(
       ? {}
       : { durationMs: trackItem.durationMs }),
     ...(trackItem.isrc ? { isrc: trackItem.isrc } : {}),
-    ...(albumItem?.artUrl ? { artUrl: albumItem.artUrl } : {}),
+    ...(artUrl ? { artUrl } : {}),
     ...(albumItem?.releaseMbid
       ? { releaseMbid: albumItem.releaseMbid }
       : {}),

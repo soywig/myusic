@@ -38,6 +38,7 @@
     entry: (typeof data.recentListens)[number],
   ): ListenView {
     const { track, album, artists } = entry;
+    const artUrl = album?.artUrl ?? track.artUrl;
     return {
       listenedAt: entry.listen.listenedAt,
       scrobble: {
@@ -53,7 +54,7 @@
           ? { recordingMbid: track.recordingMbid }
           : {}),
       },
-      ...(album?.artUrl ? { artUrl: album.artUrl } : {}),
+      ...(artUrl ? { artUrl } : {}),
     };
   }
 
@@ -126,11 +127,10 @@
   let loadingListens = $state(false);
 
   async function loadMore() {
+    const oldest = data.recentListens.at(-1);
     const last =
       olderListens.at(-1) ??
-      (data.recentListens[0]
-        ? listenViewFromRow(data.recentListens[0])
-        : undefined);
+      (oldest && listenViewFromRow(oldest));
     if (loadingListens || doneScanningListens || !last) return;
     loadingListens = true;
 
@@ -374,7 +374,11 @@
               >
                 <div class="flex flex-col gap-4">
                   <Item
-                    artUrl={data.obsession.album?.artUrl ?? undefined}
+                    artUrl={
+                      data.obsession.album?.artUrl ??
+                      data.obsession.track.artUrl ??
+                      undefined
+                    }
                     title={data.obsession.track.title}
                     subtitle={data.obsession.track.artistCredit}
                     size="lg"
@@ -391,7 +395,9 @@
                 <div class="flex flex-col gap-4">
                   {#if track}
                     <Item
-                      artUrl={track.album?.artUrl ?? undefined}
+                      artUrl={
+                        track.album?.artUrl ?? track.track.artUrl ?? undefined
+                      }
                       title={track.track.title}
                       subtitle={track.track.artistCredit}
                       size="lg"
@@ -537,7 +543,11 @@
                   title={trackSummary.track.title}
                   subtitle="{trackSummary.track.artistCredit} · {listenCount} listens"
                   lead={(index + 1).toString()}
-                  artUrl={trackSummary.album?.artUrl ?? undefined}
+                  artUrl={
+                    trackSummary.album?.artUrl ??
+                    trackSummary.track.artUrl ??
+                    undefined
+                  }
                   size="lg"
                 ></Item>
               {/each}
@@ -546,7 +556,11 @@
                   title={trackSummary.track.title}
                   subtitle="{trackSummary.track.artistCredit} · {listenCount} listens"
                   lead={(index + 4).toString()}
-                  artUrl={trackSummary.album?.artUrl ?? undefined}
+                  artUrl={
+                    trackSummary.album?.artUrl ??
+                    trackSummary.track.artUrl ??
+                    undefined
+                  }
                 ></Item>
               {/each}
             {:else}

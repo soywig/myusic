@@ -14,6 +14,7 @@ import {
 import type { User } from "better-auth/types";
 import {
   and,
+  asc,
   count,
   desc,
   eq,
@@ -78,7 +79,8 @@ export async function getListenEntries(
     .select({ trackId: trackArtist.trackId, artist })
     .from(trackArtist)
     .innerJoin(artist, eq(trackArtist.artistId, artist.id))
-    .where(inArray(trackArtist.trackId, trackIds));
+    .where(inArray(trackArtist.trackId, trackIds))
+    .orderBy(asc(trackArtist.position));
   const artistsByTrack = new Map<number, Artist[]>();
   for (const row of artistRows) {
     const trackArtists = artistsByTrack.get(row.trackId) ?? [];

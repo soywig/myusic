@@ -43,6 +43,13 @@
       "when": 1797116932080,
       "tag": "0005_gifted_stick",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797117832507,
+      "tag": "0006_outstanding_nehzno",
+      "breakpoints": true
     }
   ]
 }

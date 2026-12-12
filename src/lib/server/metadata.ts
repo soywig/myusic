@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { db } from "./db/index.ts";
 import { album, artist, track, trackArtist } from "./db/schema.ts";
 import { normalizeKey } from "./tracks.ts";
@@ -46,12 +46,14 @@ export async function enrichTrack(trackId: number): Promise<void> {
     .select({ artist })
     .from(trackArtist)
     .innerJoin(artist, eq(trackArtist.artistId, artist.id))
-    .where(eq(trackArtist.trackId, trackId));
+    .where(eq(trackArtist.trackId, trackId))
+    .orderBy(asc(trackArtist.position));
+  const artUrl = row.album?.artUrl ?? row.track.artUrl;
   const scrobble: Scrobble = {
     artist: row.track.artistCredit,
     artists: artistRows.map(({ artist: artistItem }) => artistItem.name),
-    artistMbids: artistRows.flatMap(({ artist: artistItem }) =>
-      artistItem.mbid ? [artistItem.mbid] : [],
+    artistMbids: artistRows.map(
+      ({ artist: artistItem }) => artistItem.mbid ?? undefined,
     ),
     title: row.track.title,
     ...(row.album ? { album: row.album.title } : {}),
@@ -59,7 +61,7 @@ export async function enrichTrack(trackId: number): Promise<void> {
       ? {}
       : { durationMs: row.track.durationMs }),
     ...(row.track.isrc ? { isrc: row.track.isrc } : {}),
-    ...(row.album?.artUrl ? { artUrl: row.album.artUrl } : {}),
+    ...(artUrl ? { artUrl } : {}),
     ...(row.album?.releaseMbid
       ? { releaseMbid: row.album.releaseMbid }
       : {}),
@@ -88,6 +90,9 @@ export async function enrichTrack(trackId: number): Promise<void> {
       ...(enhanced?.recordingMbid === undefined
         ? {}
         : { recordingMbid: enhanced.recordingMbid }),
+      ...(enhanced?.artUrl && !row.track.artUrl
+        ? { artUrl: enhanced.artUrl }
+        : {}),
       checkedAt,
     })
     .where(eq(track.id, trackId));
