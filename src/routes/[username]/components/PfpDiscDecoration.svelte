@@ -12,7 +12,7 @@
   >
     <!-- By derex99 - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/Special:Redirect/page/3836116 -->
     <div
-      class="absolute w-full aspect-square translate-x-3/8 drop-shadow-lg drop-shadow-black/60 bg-(image:--disc-image-url) bg-no-repeat bg-cover animate-disc-wobble"
+      class="absolute w-full aspect-square translate-x-[40%] drop-shadow-lg drop-shadow-black/60 bg-(image:--disc-image-url) bg-no-repeat bg-cover animate-disc-wobble"
     ></div>
     <div
       aria-label="Cover"
