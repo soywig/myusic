@@ -1,0 +1,14 @@
+services:
+  myusic:
+    image: ghcr.io/soywig/myusic:main
+    restart: unless-stopped
+    ports:
+      - "8080:8080" # change the first one if 8080 is already used by another app
+    environment:
+      ORIGIN: "https://localhost:8080" # replace with where your server can be reached
+      BETTER_AUTH_SECRET: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" # generate one with `openssl rand -hex 32`
+    volumes:
+      - myusic-data:/data # optionally replace myusic-data with your location of preference
+
+volumes:
+  myusic-data:

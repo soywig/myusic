@@ -1,56 +1,87 @@
 # myusic
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+log your myusic.
 
-## Creating a project
+listenbrainz-compatible. pretty if you ask me. customizable. self-hostable. official instance available at [myusic.net](https://myusic.net).
 
-If you're seeing this, you've probably already done this step. Congrats!
+## host your instance
 
-```sh
-# create a new project
-npx sv create my-app
+the easiest way to run your myusic instance is Docker:
+
+using [docker compose](compose.yaml) is recommended:
+
+```yaml
+services:
+  myusic:
+    image: ghcr.io/soywig/myusic:main
+    restart: unless-stopped
+    ports:
+      - "8080:8080" # change the first one if 8080 is already used by another app
+    environment:
+      ORIGIN: "https://example.com" # replace with where your server can be reached
+      BETTER_AUTH_SECRET: "2d19efblablabla" # generate one with `openssl rand -hex 32`
+    volumes:
+      - myusic-data:/data # optionally replace myusic-data with your location of preference
+
+volumes:
+  myusic-data:
 ```
 
-To recreate this project with the same configuration:
+but you can of course, use docker run too if you'd rather do that:
 
 ```sh
-# recreate this project
-npx sv@1.7.1 create --template minimal --types ts --add tailwindcss="plugins:none" drizzle="database:sqlite+sqlite:better-sqlite3" better-auth="demo:password" --install npm ./
+docker run -d \
+  --name myusic \
+  -p 8080:8080 \
+  -v myusic-data:/data \
+  -e ORIGIN=https://example.com \
+  -e BETTER_AUTH_SECRET="$(openssl rand -hex 32)" \
+  ghcr.io/soywig/myusic:main
 ```
 
-## Adding features
+set `ORIGIN` to the public URL where the instance is reachable. a [reverse proxy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling#reverse_proxies) like [nginx](https://nginx.org/), [apache](https://httpd.apache.org/), [traefik](https://traefik.io/), etc. is recommended.
 
-Add features to your project with `sv add`:
+your instance is mostly managed through the web instance from the start, so if you are kinda allergic to the terminal, best case you won't have to touch it or environment variables after this unless you want to do backups, etc.
+
+## develop locally
+
+requirements:
+- node.js 22 or newer
+- `npm`
+
+1. create a local `.env` conforming `.env.example`, and set the proper values:
 
 ```sh
-npx sv add
+cp .env.example .env
 ```
 
-For example, to add Tailwind CSS:
+2. install dependencies and start the development server
 
 ```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+myusic will be available at Vite's default development port, `http://localhost:5173`.
 
-To create a production version of your app:
+## build
+
+> spoiler: just the usual vite and docker commands
+
+to build the production app locally:
 
 ```sh
 npm run build
 ```
 
-You can preview the production build with `npm run preview`.
+to preview the build:
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```sh
+npm run preview
+```
+
+or to build the container image:
+
+```sh
+docker build -t myusic .
+```
