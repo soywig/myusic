@@ -21,6 +21,7 @@
   --font-label: var(--user-font-label, --font-mono);
 
   --animate-disc-float: disc-float 20s ease-in-out infinite;
+  --animate-disc-wobble: disc-wobble 20s ease-in-out infinite;
 }
 
 @utility case-heading {
@@ -61,6 +62,16 @@
 
   50% {
     transform: perspective(900px) rotateX(11deg) rotateY(14deg) rotateZ(0deg) translate3d(0, -1rem, 18px);
+  }
+}
+
+@keyframes disc-wobble {
+  0%, 100% {
+    rotate: -5deg;
+  }
+
+  50% {
+    rotate: 5deg;
   }
 }
 
