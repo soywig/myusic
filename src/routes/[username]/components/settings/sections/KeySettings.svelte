@@ -21,7 +21,7 @@
       <div class="w-full min-h-32">
         {#each apiKeys as key}
           <div
-            class="group w-full text-sm hover:bg-gray-50 hover:dark:bg-gray-900 flex justify-between items-center cursor-pointer"
+            class="group w-full text-sm hover:bg-current/5 flex justify-between items-center cursor-pointer"
           >
             <p class="px-3 p-2 select-none flex items-center">
               <span class="material-symbols-outlined mr-3">key</span>
@@ -36,7 +36,7 @@
               </span>
             </p>
             <button
-              class="h-full mx-2 my-1 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer rounded"
+              class="h-full mx-2 my-1 flex items-center justify-center hover:bg-current/5 cursor-pointer rounded"
               onclick={() => onDelete(key.id)}
             >
               <span class="material-symbols-outlined m-auto">close_small</span>

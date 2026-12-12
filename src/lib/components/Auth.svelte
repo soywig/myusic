@@ -109,10 +109,15 @@
   );
 </script>
 
-<div class="bg-white text-black dark:bg-black dark:text-white p-4 rounded shadow-lg w-full max-w-sm relative">
-  <button class="absolute top-2 right-2 p-2 cursor-pointer" onclick={close}>
-    <span class="material-symbols-outlined opacity-50">close_small</span>
-  </button>
+<div
+  class="bg-white text-black dark:bg-black dark:text-white p-4 rounded shadow-lg w-full max-w-sm relative"
+>
+  <Button
+    icon="close_small"
+    variant="borderless"
+    class="absolute top-2 right-2"
+    onclick={close}
+  />
   <h1 class="text-3xl font-medium mb-2 font-stretch-expanded">
     {modalType === "signIn" ? "Sign In" : "Sign Up"}
   </h1>

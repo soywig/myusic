@@ -1,6 +1,7 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
   import { page } from "$app/state";
+  import Button from "./Button.svelte";
 
   const {
     isSignUpEnabled = true,
@@ -42,38 +43,33 @@
   <div class="flex gap-2 items-center">
     {#if username}
       {#if username == page.params.username}
-        <button
-          class="text-xs h-8 aspect-square flex items-center justify-center rounded cursor-pointer border border-current/30 hover:bg-current/5 transition-colors"
+        <Button
+          icon="edit"
+          variant="borderless"
           onclick={onOpenUserSettings}
-        >
-          <span class="material-symbols-outlined text-[1.25rem]!">edit</span>
-        </button>
+        />
       {/if}
       <a href={`/${username}`} class="hover:underline text-sm px-3 py-1.5">
         {username}
       </a>
-      <button
-        class="text-xs h-8 aspect-square flex items-center justify-center rounded cursor-pointer border border-current/30 hover:bg-current/5 transition-colors"
+      <Button
+        icon="logout"
+        variant="borderless"
         onclick={() => authClient.signOut()}
-      >
-        <span class="material-symbols-outlined text-[1.25rem]!">logout</span>
-      </button>
+      />
     {:else}
-      <button
-        class="text-xs px-3 py-1.5 rounded hover:underline cursor-pointer {!isSignUpEnabled
-          ? 'border border-white/60'
-          : ''}"
+      <Button
+        variant={isSignUpEnabled ? "borderless" : "secondary"}
+        link={isSignUpEnabled}
         onclick={() => onOpenAuth("signIn")}
+        class="text-xs"
       >
         sign in
-      </button>
+      </Button>
       {#if isSignUpEnabled}
-        <button
-          class="text-xs px-3 py-1.5 rounded hover:underline cursor-pointer border border-current/60"
-          onclick={() => onOpenAuth("signUp")}
-        >
+        <Button onclick={() => onOpenAuth("signUp")} class="text-xs">
           sign up
-        </button>
+        </Button>
       {/if}
     {/if}
   </div>
