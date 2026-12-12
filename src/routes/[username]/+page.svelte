@@ -1,5 +1,6 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
+  import { getReadableTextColor } from "#lib/color.ts";
   import Auth from "#lib/components/Auth.svelte";
   import Modal from "#lib/components/Modal.svelte";
   import type { Track } from "#lib/music-types.ts";
@@ -65,7 +66,7 @@
         new MediaQuery("(prefers-color-scheme: dark)").current),
   );
   const backgroundIsDark = $derived(
-    foreground === "#ffffff" || foreground === "#fff" || foreground === "white",
+    getReadableTextColor(data.theme.colors.primary) === "#ffffff"
   );
   const accent = $derived(accentFor(theme.colors.primary));
 
