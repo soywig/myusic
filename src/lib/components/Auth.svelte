@@ -44,7 +44,6 @@
   }
 
   async function signUp() {
-    console.log("signing up with", username, email, password, confirmPassword);
     if (password !== confirmPassword) {
       displayedErrors = { confirmPassword: "Passwords don't match." };
       return;

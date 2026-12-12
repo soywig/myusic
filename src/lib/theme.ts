@@ -113,7 +113,6 @@ export function textColorFor(
 
 export function accentFor(primary: string): string {
   const oklch = oklchFromHex(primary);
-  console.log("accentFor", primary, oklch);
   if (!oklch) return primary;
 
   let adjustedOklch = { ...oklch };

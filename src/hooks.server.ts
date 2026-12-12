@@ -8,16 +8,6 @@ import { db } from "./lib/server/db";
 migrate(db, { migrationsFolder: "./drizzle" });
 
 const handleLogging: Handle = async ({ event, resolve }) => {
-  if (event.url.pathname.startsWith("/1/")) {
-    console.log(
-      `Request to ${event.url.pathname} with method ${event.request.method}`,
-    );
-    console.log(
-      "Headers:",
-      Object.fromEntries(event.request.headers.entries()),
-    );
-    console.log(await event.request.clone().text());
-  }
   return await resolve(event);
 };
 
