@@ -2,7 +2,7 @@ import {
   artUrlFromReleaseGroupMbid,
   artUrlFromReleaseMbid,
 } from "#lib/cover-art.ts";
-import type { TrackAdditionalInfo } from "../listenbrainz/types";
+import type { Scrobble } from "#lib/scrobble.ts";
 import { validMbid } from "./search";
 
 export function isHttpsUrl(v: unknown): v is string {
@@ -27,19 +27,19 @@ async function coverArtExists(url: string): Promise<boolean> {
 }
 
 export async function findCoverArt(
-  info?: TrackAdditionalInfo,
+  scrobble?: Scrobble,
   alternateReleaseMbids: string[] = [],
 ): Promise<string | undefined> {
-  if (isHttpsUrl(info?.art_url)) return info.art_url;
+  if (isHttpsUrl(scrobble?.artUrl)) return scrobble.artUrl;
 
   // in priority order, deduped, capped so we don't spam the archive
   const candidates = [
     ...new Set([
-      validMbid(info?.release_group_mbid)
-        ? artUrlFromReleaseGroupMbid(info.release_group_mbid)
+      validMbid(scrobble?.releaseGroupMbid)
+        ? artUrlFromReleaseGroupMbid(scrobble.releaseGroupMbid)
         : undefined,
-      validMbid(info?.release_mbid)
-        ? artUrlFromReleaseMbid(info.release_mbid)
+      validMbid(scrobble?.releaseMbid)
+        ? artUrlFromReleaseMbid(scrobble.releaseMbid)
         : undefined,
       ...alternateReleaseMbids.filter(validMbid).map(artUrlFromReleaseMbid),
     ]),

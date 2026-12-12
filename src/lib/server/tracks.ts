@@ -1,84 +1,103 @@
 import { eq, sql } from "drizzle-orm";
-import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { album, artist, track, trackArtist } from "./db/schema.ts";
+import type { db } from "./db/index.ts";
+import type { Scrobble } from "#lib/scrobble.ts";
 
-type Transaction = BaseSQLiteDatabase<"sync", any, any, any>;
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-export type Scrobble = {
-  artist: string;
-  artists?: string[];
-  title: string;
-  album?: string;
-  durationMs?: number;
-  isrc?: string;
-  artUrl?: string;
-};
-
-const keyOf = (...p: string[]) =>
+export const normalizeKey = (...p: string[]) =>
   JSON.stringify(p.map((s) => s.trim().toLowerCase().normalize("NFKC")));
 
 export function getOrCreateTrack(
   transaction: Transaction,
   scrobble: Scrobble,
 ): number {
-  // check if that track is in the db already
-  const key = keyOf(scrobble.artist, scrobble.title, scrobble.album ?? "");
-  const found = transaction
-    .select()
-    .from(track)
-    .where(eq(track.key, key))
-    .get();
-  if (found) return found.id;
-
-  // if it's not we continue
-
-  // we must check that the artist(s) is/are in the db first
-  // and insert them if they are not
+  const key = normalizeKey(scrobble.artist, scrobble.title, scrobble.album ?? "");
   const names = scrobble.artists?.length ? scrobble.artists : [scrobble.artist];
-  const artistIds = names.map(
-    (name) =>
+  const artistIds = names.map((name, index) => {
+    const mbid = scrobble.artistMbids?.[index] ?? null;
+    return (
       transaction
         .insert(artist)
-        .values({ key: keyOf(name), name })
-        .onConflictDoUpdate({ target: artist.key, set: { key: keyOf(name) } })
+        .values({ key: normalizeKey(name), name, mbid })
+        .onConflictDoUpdate({
+          target: artist.key,
+          set: { mbid: sql`coalesce(${artist.mbid}, excluded.mbid)` },
+        })
         .returning()
-        .get().id,
-  );
+        .get().id
+    );
+  });
 
-  // album (not every scrobble has one)
   let albumId: number | null = null;
   if (scrobble.album) {
     albumId = transaction
       .insert(album)
       .values({
-        key: keyOf(names[0], scrobble.album),
+        key: normalizeKey(names[0], scrobble.album),
         title: scrobble.album,
         artistId: artistIds[0],
         artUrl: scrobble.artUrl,
+        releaseMbid: scrobble.releaseMbid,
+        releaseGroupMbid: scrobble.releaseGroupMbid,
       })
       .onConflictDoUpdate({
         target: album.key,
-        set: { artUrl: sql`coalesce(art_url, excluded.art_url)` }, // don't lose covers
+        set: {
+          artUrl: sql`coalesce(${album.artUrl}, excluded.art_url)`,
+          releaseMbid: sql`coalesce(${album.releaseMbid}, excluded.release_mbid)`,
+          releaseGroupMbid: sql`coalesce(${album.releaseGroupMbid}, excluded.release_group_mbid)`,
+        },
       })
       .returning()
       .get().id;
   }
 
-  // the track itself
-  const trackId = transaction
-    .insert(track)
-    .values({
-      key,
-      title: scrobble.title,
-      artistCredit: scrobble.artist,
-      albumId,
-      durationMs: scrobble.durationMs,
-      isrc: scrobble.isrc,
-    })
-    .returning()
-    .get().id;
+  const existingTrack = transaction
+    .select()
+    .from(track)
+    .where(eq(track.key, key))
+    .get();
+  const trackId = existingTrack
+    ? existingTrack.id
+    : transaction
+        .insert(track)
+        .values({
+          key,
+          title: scrobble.title,
+          artistCredit: scrobble.artist,
+          albumId,
+          durationMs: scrobble.durationMs,
+          isrc: scrobble.isrc,
+          recordingMbid: scrobble.recordingMbid,
+        })
+        .returning()
+        .get().id;
 
-  // link track <-> artists
+  if (existingTrack) {
+    const updates = {
+      ...(existingTrack.albumId === null && albumId !== null
+        ? { albumId }
+        : {}),
+      ...(existingTrack.durationMs === null && scrobble.durationMs !== undefined
+        ? { durationMs: scrobble.durationMs }
+        : {}),
+      ...(existingTrack.isrc === null && scrobble.isrc
+        ? { isrc: scrobble.isrc }
+        : {}),
+      ...(existingTrack.recordingMbid === null && scrobble.recordingMbid
+        ? { recordingMbid: scrobble.recordingMbid }
+        : {}),
+    };
+    if (Object.keys(updates).length > 0) {
+      transaction
+        .update(track)
+        .set(updates)
+        .where(eq(track.id, existingTrack.id))
+        .run();
+    }
+  }
+
   for (const artistId of artistIds) {
     transaction
       .insert(trackArtist)

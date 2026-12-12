@@ -1,78 +1,83 @@
-import type { listen } from "../db/schema.ts";
-import type { PlayingNow } from "../playing-now.ts";
-import type { ListenBrainzSubmissionItem } from "./types.ts";
+import type { Album, Artist, Listen, Track } from "../db/schema.ts";
+import type { NowListening } from "../playing-now.ts";
+import type { Scrobble } from "#lib/scrobble.ts";
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-export function mapListenBrainzToListen(
-  item: ListenBrainzSubmissionItem,
-  userId: string,
-) {
-  const metadata = item.track_metadata;
-  const info = isRecord(metadata.additional_info)
-    ? metadata.additional_info
-    : {};
-  const { duration, duration_ms, artist_names, ...rest } = info;
+function mapScrobbleToListenBrainzMetadata(scrobble: Scrobble) {
+  const additionalInfo: Record<string, unknown> = {};
+  if (scrobble.artists?.length) additionalInfo.artist_names = scrobble.artists;
+  if (scrobble.artistMbids?.length)
+    additionalInfo.artist_mbids = scrobble.artistMbids;
+  if (scrobble.durationMs !== undefined)
+    additionalInfo.duration_ms = scrobble.durationMs;
+  if (scrobble.isrc) additionalInfo.isrc = scrobble.isrc;
+  if (scrobble.artUrl) additionalInfo.art_url = scrobble.artUrl;
+  if (scrobble.releaseMbid)
+    additionalInfo.release_mbid = scrobble.releaseMbid;
+  if (scrobble.releaseGroupMbid)
+    additionalInfo.release_group_mbid = scrobble.releaseGroupMbid;
+  if (scrobble.recordingMbid)
+    additionalInfo.recording_mbid = scrobble.recordingMbid;
 
   return {
-    userId,
-    listenedAt: new Date(item.listened_at * 1000),
-    artistName: metadata.artist_name,
-    artistNames:
-      Array.isArray(artist_names) &&
-      artist_names.every((artistName) => typeof artistName === "string")
-        ? artist_names
-        : null,
-    trackName: metadata.track_name,
-    releaseName:
-      typeof metadata.release_name === "string" ? metadata.release_name : null,
-    durationMs:
-      typeof duration_ms === "number"
-        ? duration_ms
-        : typeof duration === "number" && duration
-          ? Math.round(duration * 1000)
-          : null,
-    additionalInfo: rest,
+    artist_name: scrobble.artist,
+    track_name: scrobble.title,
+    ...(scrobble.album ? { release_name: scrobble.album } : {}),
+    ...(Object.keys(additionalInfo).length > 0
+      ? { additional_info: additionalInfo }
+      : {}),
   };
 }
 
 export function mapListenToListenBrainz(
-  listenItem: typeof listen.$inferSelect,
+  listenItem: Listen,
+  trackItem: Track,
+  albumItem: Album | null,
+  artists: Artist[],
   userName: string,
 ) {
-  const additionalInfo: Record<string, unknown> = {
-    ...(listenItem.additionalInfo ?? {}),
+  const artistMbids = artists.flatMap((artist) =>
+    artist.mbid ? [artist.mbid] : [],
+  );
+  const scrobble: Scrobble = {
+    artist: trackItem.artistCredit,
+    artists: artists.map((artist) => artist.name),
+    ...(artistMbids.length === artists.length && artistMbids.length > 0
+      ? { artistMbids }
+      : {}),
+    title: trackItem.title,
+    ...(albumItem ? { album: albumItem.title } : {}),
+    ...(trackItem.durationMs === null
+      ? {}
+      : { durationMs: trackItem.durationMs }),
+    ...(trackItem.isrc ? { isrc: trackItem.isrc } : {}),
+    ...(albumItem?.artUrl ? { artUrl: albumItem.artUrl } : {}),
+    ...(albumItem?.releaseMbid
+      ? { releaseMbid: albumItem.releaseMbid }
+      : {}),
+    ...(albumItem?.releaseGroupMbid
+      ? { releaseGroupMbid: albumItem.releaseGroupMbid }
+      : {}),
+    ...(trackItem.recordingMbid
+      ? { recordingMbid: trackItem.recordingMbid }
+      : {}),
   };
-  if (listenItem.artistNames !== null) {
-    additionalInfo.artist_names = listenItem.artistNames;
-  }
-  if (listenItem.durationMs !== null) {
-    additionalInfo.duration_ms = listenItem.durationMs;
-  }
 
   return {
     listened_at: Math.floor(listenItem.listenedAt.getTime() / 1000),
     inserted_at: Math.floor(listenItem.createdAt.getTime() / 1000),
     user_name: userName,
-    track_metadata: {
-      artist_name: listenItem.artistName,
-      track_name: listenItem.trackName,
-      ...(listenItem.releaseName !== null && {
-        release_name: listenItem.releaseName,
-      }),
-      ...(Object.keys(additionalInfo).length > 0
-        ? { additional_info: additionalInfo }
-        : {}),
-    },
+    track_metadata: mapScrobbleToListenBrainzMetadata(scrobble),
   };
 }
 
 export function mapPlayingNowToListenBrainz(
-  track: PlayingNow,
+  track: NowListening,
   userName: string,
 ) {
-  const { started_at, ...metadata } = track; // started_at is internal
-  return { playing_now: true, track_metadata: metadata, user_name: userName };
+  const { startedAt: _startedAt, ...scrobble } = track;
+  return {
+    playing_now: true,
+    track_metadata: mapScrobbleToListenBrainzMetadata(scrobble),
+    user_name: userName,
+  };
 }

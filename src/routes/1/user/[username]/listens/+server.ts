@@ -1,8 +1,5 @@
-import { user } from "#lib/server/db/auth.schema.ts";
-import { db } from "#lib/server/db/index.ts";
-import { listen } from "#lib/server/db/schema.ts";
+import { getListenEntries, getUserByUsername } from "#lib/server/query-helpers.ts";
 import { mapListenToListenBrainz } from "#lib/server/listenbrainz/lb.ts";
-import { and, desc, eq, gt, lt } from "drizzle-orm";
 import type { RequestHandler } from "./$types";
 
 const DEFAULT_LISTEN_COUNT = 25;
@@ -23,12 +20,7 @@ function invalidRequest(error: string) {
 }
 
 export const GET: RequestHandler = async ({ params, url }) => {
-  const userItem: { id: string; name: string } = await db
-    .select({ id: user.id, name: user.username })
-    .from(user)
-    .where(eq(user.username, params.username))
-    .limit(1)
-    .then((userResult) => userResult[0] ?? null);
+  const userItem = await getUserByUsername(params.username);
 
   if (!userItem) {
     return Response.json({ error: "User not found." }, { status: 404 });
@@ -42,6 +34,9 @@ export const GET: RequestHandler = async ({ params, url }) => {
   const maxTs =
     maxTsParameter === null ? null : parseIntegerParameter(maxTsParameter);
 
+  if (minTs !== null && maxTs !== null) {
+    return invalidRequest("min_ts and max_ts cannot be used together.");
+  }
   if (
     (minTsParameter !== null && minTs === null) ||
     (maxTsParameter !== null && maxTs === null)
@@ -66,27 +61,27 @@ export const GET: RequestHandler = async ({ params, url }) => {
     return invalidRequest("count must be a non-negative integer.");
   }
 
-  const conditions = [eq(listen.userId, userItem.id)];
-  if (minTs !== null) {
-    conditions.push(gt(listen.listenedAt, new Date(minTs * 1000)));
-  }
-  if (maxTs !== null) {
-    conditions.push(lt(listen.listenedAt, new Date(maxTs * 1000)));
-  }
-
-  const listens = await db
-    .select()
-    .from(listen)
-    .where(and(...conditions))
-    .orderBy(desc(listen.listenedAt))
-    .limit(Math.min(requestedCount, MAX_LISTEN_COUNT));
+  const listens = await getListenEntries(
+    userItem.id,
+    [
+      minTs === null ? undefined : new Date(minTs * 1000),
+      maxTs === null ? undefined : new Date(maxTs * 1000),
+    ],
+    Math.min(requestedCount, MAX_LISTEN_COUNT),
+  );
 
   return Response.json({
     payload: {
       count: listens.length,
-      user_id: userItem.name,
-      listens: listens.map((listenItem) =>
-        mapListenToListenBrainz(listenItem, userItem.name),
+      user_id: userItem.username,
+      listens: listens.map(({ listen, track, album, artists }) =>
+        mapListenToListenBrainz(
+          listen,
+          track,
+          album,
+          artists,
+          userItem.username,
+        ),
       ),
     },
   });

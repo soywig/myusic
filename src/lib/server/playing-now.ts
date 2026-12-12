@@ -1,20 +1,18 @@
-import type { TrackMetadata } from "./listenbrainz/types";
+import type { Scrobble } from "#lib/scrobble.ts";
 
-export type PlayingNow = TrackMetadata & {
-  started_at: number; // Date.now()
-};
+export type NowListening = Scrobble & { startedAt: number };
 
-type Listener = (track: PlayingNow | null) => void;
+type Listener = (track: NowListening | null) => void;
 
-const currentState = new Map<string, PlayingNow>();
+const currentState = new Map<string, NowListening>();
 const listeners = new Map<string, Set<Listener>>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
-export function getPlayingNow(userId: string): PlayingNow | null {
+export function getPlayingNow(userId: string): NowListening | null {
   return currentState.get(userId) ?? null;
 }
 
-export function setPlayingNow(userId: string, track: PlayingNow | null) {
+export function setPlayingNow(userId: string, track: NowListening | null) {
   if (track) currentState.set(userId, track);
   else currentState.delete(userId);
 
@@ -28,13 +26,7 @@ export function setPlayingNow(userId: string, track: PlayingNow | null) {
 
   clearTimeout(timers.get(userId));
   if (track) {
-    const info = track.additional_info;
-    const durationMs =
-      typeof info?.duration_ms === "number"
-        ? info.duration_ms
-        : typeof info?.duration === "number"
-          ? info.duration * 1000
-          : 5 * 60 * 1000;
+    const durationMs = track.durationMs ?? 5 * 60 * 1000;
     timers.set(
       userId,
       setTimeout(() => {

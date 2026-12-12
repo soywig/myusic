@@ -1,8 +1,13 @@
-import type { Album, Artist, Track } from "#lib/music-types.ts";
-import { type Listen } from "#lib/server/db/schema.ts";
-import { pfpUrlByArtistName } from "#lib/server/deezer.ts";
-import { getPlayingNow, type PlayingNow } from "#lib/server/playing-now.ts";
 import {
+  type Album,
+  type Artist,
+} from "#lib/server/db/schema.ts";
+import { pfpUrlByArtistName } from "#lib/server/deezer.ts";
+import { getPlayingNow, type NowListening } from "#lib/server/playing-now.ts";
+import {
+  type AlbumSummary,
+  type ListenWithTrack,
+  type TrackSummary,
   countArtists,
   countListens,
   getActivity,
@@ -27,12 +32,12 @@ type ProfileData = {
   totalArtists: number;
   totalLoved: number;
   bio: string;
-  nowListening?: PlayingNow;
-  obsession?: Track;
-  recentListens: Listen[];
-  topArtists?: Map<Artist, Listen[]>;
-  topAlbums?: Map<Album, Listen[]>;
-  topTracks?: Map<Track, number>;
+  nowListening?: NowListening;
+  obsession?: TrackSummary;
+  recentListens: ListenWithTrack[];
+  topArtists?: Map<Artist, number>;
+  topAlbums?: Map<AlbumSummary, number>;
+  topTracks?: Map<TrackSummary, number>;
   activity: Map<number, number>;
   selectedDays: 1 | 7 | 30 | 90 | 365;
   theme: UserTheme;
@@ -90,7 +95,8 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
           [
             {
               ...artist,
-              pfpUrl: await pfpUrlByArtistName(artist.name),
+              pfpUrl:
+                (await pfpUrlByArtistName(artist.name)) ?? artist.pfpUrl,
             },
             artistListens,
           ] as const,

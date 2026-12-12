@@ -1,4 +1,4 @@
-import type { TrackMetadata } from "../listenbrainz/types";
+import type { Scrobble } from "#lib/scrobble.ts";
 import { queueMusicBrainzRequest } from "./client";
 import type { MbRecording, MbReleaseGroup } from "./types";
 
@@ -28,48 +28,48 @@ const normalizedName = (value: string) =>
     .replace(/[\p{P}\p{S}\s]/gu, "");
 
 export async function findRecording(
-  m: TrackMetadata,
+  m: Scrobble,
 ): Promise<MbRecording | null> {
-  const { recording_mbid, isrc } = m.additional_info ?? {};
+  const { recordingMbid, isrc } = m;
 
-  if (validMbid(recording_mbid)) {
+  if (validMbid(recordingMbid)) {
     const rec = await fetchMusicBrainzJson<MbRecording>(
-      `/recording/${recording_mbid}?inc=releases+release-groups+artist-credits&fmt=json`,
+      `/recording/${recordingMbid}?inc=releases+release-groups+artist-credits&fmt=json`,
       "Recording lookup",
     );
     if (rec) return rec;
   }
 
-  const artist = escapeLucene(m.artist_name);
+  const artist = escapeLucene(m.artist);
   const queries: string[] = [];
   if (typeof isrc === "string" && isrc.trim()) {
     queries.push(`isrc:${escapeLucene(isrc.trim())}`);
   }
-  for (const title of new Set([m.track_name, cleanTitle(m.track_name)])) {
+  for (const title of new Set([m.title, cleanTitle(m.title)])) {
     queries.push(`recording:"${escapeLucene(title)}" AND artist:"${artist}"`);
   }
 
   for (const query of queries) {
-    const rec = await searchRecording(query, m.release_name);
+    const rec = await searchRecording(query, m.album);
     if (rec) return rec;
   }
   return null;
 }
 
 export async function findReleaseGroupMbid(
-  m: TrackMetadata,
+  m: Scrobble,
 ): Promise<string | undefined> {
   // singles are often a release group named after the track, hence the last one
   const names = new Set(
     [
-      m.release_name,
-      m.release_name && cleanTitle(m.release_name),
-      cleanTitle(m.track_name),
+      m.album,
+      m.album && cleanTitle(m.album),
+      cleanTitle(m.title),
     ].filter((n): n is string => !!n),
   );
 
   for (const name of names) {
-    const query = `releasegroup:"${escapeLucene(name)}" AND artist:"${escapeLucene(m.artist_name)}"`;
+    const query = `releasegroup:"${escapeLucene(name)}" AND artist:"${escapeLucene(m.artist)}"`;
     const data = await fetchMusicBrainzJson<{
       "release-groups"?: MbReleaseGroup[];
     }>(

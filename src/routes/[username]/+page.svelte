@@ -4,7 +4,9 @@
   import AnimatedWaveform from "#lib/components/AnimatedWaveform.svelte";
   import Auth from "#lib/components/Auth.svelte";
   import Modal from "#lib/components/Modal.svelte";
-  import type { Track } from "#lib/music-types.ts";
+  import { mapListenBrainzToScrobble } from "#lib/listenbrainz.ts";
+  import type { ListenBrainzSubmissionItem } from "#lib/listenbrainz.ts";
+  import type { Scrobble } from "#lib/scrobble.ts";
   import { accentFor, secondaryColorFor, textColorFor } from "#lib/theme.ts";
   import { goto } from "$app/navigation";
   import { IconClock, IconDisc, IconHeart, IconHistory, IconLaurelWreath, IconLoader2, IconMicrophone2, IconMusic, IconSpiral } from "@tabler/icons-svelte-runes";
@@ -25,6 +27,35 @@
   let authModalType = $state<"signIn" | "signUp">("signIn");
   let userSettingsModal = $state(false);
   let nowListening = $state(untrack(() => data.nowListening ?? null));
+
+  type ListenView = {
+    listenedAt: Date;
+    scrobble: Scrobble;
+    artUrl?: string;
+  };
+
+  function listenViewFromRow(
+    entry: (typeof data.recentListens)[number],
+  ): ListenView {
+    const { track, album, artists } = entry;
+    return {
+      listenedAt: entry.listen.listenedAt,
+      scrobble: {
+        artist: track.artistCredit,
+        artists: artists.map((artist) => artist.name),
+        title: track.title,
+        ...(album ? { album: album.title } : {}),
+        ...(track.durationMs === null
+          ? {}
+          : { durationMs: track.durationMs }),
+        ...(track.isrc ? { isrc: track.isrc } : {}),
+        ...(track.recordingMbid
+          ? { recordingMbid: track.recordingMbid }
+          : {}),
+      },
+      ...(album?.artUrl ? { artUrl: album.artUrl } : {}),
+    };
+  }
 
   const session = authClient.useSession();
   const userIsPageOwner = $derived(
@@ -88,14 +119,18 @@
     document.documentElement.classList.toggle("dark", darkMode);
   });
 
-  let olderListens = $derived<typeof data.recentListens>(
+  let olderListens = $derived<ListenView[]>(
     (data.recentListens, []),
   );
   let doneScanningListens = $derived((data.recentListens, false));
   let loadingListens = $state(false);
 
   async function loadMore() {
-    const last = olderListens.at(-1) ?? data.recentListens.at(-1);
+    const last =
+      olderListens.at(-1) ??
+      (data.recentListens[0]
+        ? listenViewFromRow(data.recentListens[0])
+        : undefined);
     if (loadingListens || doneScanningListens || !last) return;
     loadingListens = true;
 
@@ -105,17 +140,33 @@
         `/1/user/${params.username}/listens?count=20&max_ts=${ts}`,
       );
       if (!res.ok) return;
-      const { payload } = await res.json();
+      const { payload }: {
+        payload: {
+          count: number;
+          listens: ListenBrainzSubmissionItem[];
+        };
+      } = await res.json();
 
       doneScanningListens = payload.count < 20;
       olderListens = [
         ...olderListens,
-        ...payload.listens.map((l: any) => ({
-          listenedAt: new Date(l.listened_at * 1000),
-          trackName: l.track_metadata.track_name,
-          artistName: l.track_metadata.artist_name,
-          additionalInfo: l.track_metadata.additional_info,
-        })),
+        ...payload.listens.flatMap((item) =>
+          typeof item.listened_at === "number"
+            ? [
+                {
+                  listenedAt: new Date(item.listened_at * 1000),
+                  scrobble: mapListenBrainzToScrobble(item),
+                  ...(typeof item.track_metadata.additional_info?.art_url ===
+                  "string"
+                    ? {
+                        artUrl:
+                          item.track_metadata.additional_info.art_url,
+                      }
+                    : {}),
+                },
+              ]
+            : [],
+        ),
       ];
     } finally {
       loadingListens = false;
@@ -134,7 +185,10 @@
   }
 
   const LIMIT = $session.data?.user ? 20000 : 200;
-  const allListens = $derived([...data.recentListens, ...olderListens]);
+  const allListens = $derived([
+    ...data.recentListens.map(listenViewFromRow),
+    ...olderListens,
+  ]);
   const shownListens = $derived(
     $session.data ? allListens : allListens.slice(0, LIMIT),
   );
@@ -276,9 +330,9 @@
                 class={backgroundIsDark ? "light" : "dark"}
               >
                 <Item
-                  artUrl={nowListening.additional_info?.art_url}
-                  title={nowListening.track_name}
-                  subtitle={nowListening.artist_name}
+                  artUrl={nowListening.artUrl}
+                  title={nowListening.title}
+                  subtitle={nowListening.artist}
                   size="lg"
                 />
               </ProfileCard>
@@ -289,10 +343,9 @@
                 icon={IconClock}
               >
                 <Item
-                  artUrl={data.recentListens[0].additionalInfo?.art_url as
-                    string | undefined}
-                  title={data.recentListens[0].trackName}
-                  subtitle={data.recentListens[0].artistName}
+                  artUrl={listenViewFromRow(data.recentListens[0]).artUrl}
+                  title={data.recentListens[0].track.title}
+                  subtitle={data.recentListens[0].track.artistCredit}
                   size="lg"
                 />
               </ProfileCard>
@@ -321,9 +374,9 @@
               >
                 <div class="flex flex-col gap-4">
                   <Item
-                    artUrl={data.obsession.artUrl}
-                    title={data.obsession.trackName}
-                    subtitle={data.obsession.artistName}
+                    artUrl={data.obsession.album?.artUrl ?? undefined}
+                    title={data.obsession.track.title}
+                    subtitle={data.obsession.track.artistCredit}
                     size="lg"
                   />
                 </div>
@@ -334,14 +387,13 @@
                 icon={IconLaurelWreath}
                 shadow={backgroundIsDark}
               >
-                {@const track = data.topTracks?.keys().next().value as
-                  Track | undefined}
+                {@const track = data.topTracks?.keys().next().value}
                 <div class="flex flex-col gap-4">
                   {#if track}
                     <Item
-                      artUrl={track?.artUrl}
-                      title={track?.trackName}
-                      subtitle={track?.artistName}
+                      artUrl={track.album?.artUrl ?? undefined}
+                      title={track.track.title}
+                      subtitle={track.track.artistCredit}
                       size="lg"
                     />
                   {:else}
@@ -410,20 +462,20 @@
         <ProfileCard title="Top Artists" icon={IconMicrophone2}>
           <div class="flex flex-col gap-4 min-h-64">
             {#if data.topArtists && data.topArtists.size > 0}
-              {#each [...data.topArtists].slice(0, 3) as [artist, aListens], index}
+              {#each [...data.topArtists].slice(0, 3) as [artist, listenCount], index}
                 <Item
-                  artUrl={artist.pfpUrl}
+                  artUrl={artist.pfpUrl ?? undefined}
                   title={artist.name}
-                  subtitle="{aListens.length} listens"
+                  subtitle="{listenCount} listens"
                   lead={(index + 1).toString()}
                   size="lg"
                 ></Item>
               {/each}
-              {#each [...data.topArtists].slice(3, 10) as [artist, aListens], index}
+              {#each [...data.topArtists].slice(3, 10) as [artist, listenCount], index}
                 <Item
-                  artUrl={artist.pfpUrl}
+                  artUrl={artist.pfpUrl ?? undefined}
                   title={artist.name}
-                  subtitle="{aListens.length} listens"
+                  subtitle="{listenCount} listens"
                   lead={(index + 4).toString()}
                 ></Item>
               {/each}
@@ -445,20 +497,20 @@
         <ProfileCard title="Top Albums" icon={IconDisc}>
           <div class="flex flex-col gap-4 min-h-64">
             {#if data.topAlbums && data.topAlbums.size > 0}
-              {#each [...data.topAlbums].slice(0, 3) as [album, aListens], index}
+              {#each [...data.topAlbums].slice(0, 3) as [albumSummary, listenCount], index}
                 <Item
-                  artUrl={album.artUrl}
-                  title={album.name}
-                  subtitle="{album.artist} · {aListens.length} listens"
+                  artUrl={albumSummary.album.artUrl ?? undefined}
+                  title={albumSummary.album.title}
+                  subtitle="{albumSummary.artist.name} · {listenCount} listens"
                   lead={(index + 1).toString()}
                   size="lg"
                 ></Item>
               {/each}
-              {#each [...data.topAlbums].slice(3, 10) as [album, aListens], index}
+              {#each [...data.topAlbums].slice(3, 10) as [albumSummary, listenCount], index}
                 <Item
-                  artUrl={album.artUrl}
-                  title={album.name}
-                  subtitle="{album.artist} · {aListens.length} listens"
+                  artUrl={albumSummary.album.artUrl ?? undefined}
+                  title={albumSummary.album.title}
+                  subtitle="{albumSummary.artist.name} · {listenCount} listens"
                   lead={(index + 4).toString()}
                 ></Item>
               {/each}
@@ -480,21 +532,21 @@
         <ProfileCard title="Top Tracks" icon={IconMusic}>
           <div class="flex flex-col gap-4 min-h-64">
             {#if data.topTracks && data.topTracks.size > 0}
-              {#each [...data.topTracks].slice(0, 3) as [track, tListens], index}
+              {#each [...data.topTracks].slice(0, 3) as [trackSummary, listenCount], index}
                 <Item
-                  title={track.trackName}
-                  subtitle="{track.artistName} · {tListens} listens"
+                  title={trackSummary.track.title}
+                  subtitle="{trackSummary.track.artistCredit} · {listenCount} listens"
                   lead={(index + 1).toString()}
-                  artUrl={track.artUrl}
+                  artUrl={trackSummary.album?.artUrl ?? undefined}
                   size="lg"
                 ></Item>
               {/each}
-              {#each [...data.topTracks].slice(3, 10) as [track, tListens], index}
+              {#each [...data.topTracks].slice(3, 10) as [trackSummary, listenCount], index}
                 <Item
-                  title={track.trackName}
-                  subtitle="{track.artistName} · {tListens} listens"
+                  title={trackSummary.track.title}
+                  subtitle="{trackSummary.track.artistCredit} · {listenCount} listens"
                   lead={(index + 4).toString()}
-                  artUrl={track.artUrl}
+                  artUrl={trackSummary.album?.artUrl ?? undefined}
                 ></Item>
               {/each}
             {:else}
@@ -534,12 +586,11 @@
                   {/if}
 
                   <Item
-                    title={listen.trackName}
-                    subtitle="{listen.artistName} · {new Date(
+                    title={listen.scrobble.title}
+                              subtitle="{listen.scrobble.artist} · {new Date(
                       listen.listenedAt,
                     ).toLocaleTimeString(undefined, { timeStyle: 'short' })}"
-                    artUrl={listen.additionalInfo?.art_url as
-                      string | undefined}
+                    artUrl={listen.artUrl}
                   />
                 {/each}
                 {#if !doneScanningListens}

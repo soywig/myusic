@@ -1,38 +1,23 @@
-import { eq } from "drizzle-orm";
-import { db } from "./db";
-import { metadataLookup } from "./db/schema";
-import type { TrackAdditionalInfo, TrackMetadata } from "./listenbrainz/types";
-import { findCoverArt, isHttpsUrl } from "./musicbrainz/artwork";
-import { findRecording, findReleaseGroupMbid } from "./musicbrainz/search";
-import type { MbRecording } from "./musicbrainz/types";
+import { eq, sql } from "drizzle-orm";
+import { db } from "./db/index.ts";
+import { album, artist, track, trackArtist } from "./db/schema.ts";
+import { normalizeKey } from "./tracks.ts";
+import type { Scrobble } from "#lib/scrobble.ts";
+import { findCoverArt } from "./musicbrainz/artwork.ts";
+import { findRecording, findReleaseGroupMbid } from "./musicbrainz/search.ts";
+import type { MbRecording } from "./musicbrainz/types.ts";
 
-const NO_ART_RETRY_MS = 1000 * 60 * 60 * 24; // 24 hours
+const LOOKUP_RETRY_MS = 1000 * 60 * 60 * 24;
+const inFlightLookups = new Map<string, Promise<Scrobble | null>>();
 
-const inFlightLookups = new Map<string, Promise<TrackMetadata | null>>();
-
-const withInfo = (
-  m: TrackMetadata,
-  info: TrackAdditionalInfo,
-  art?: string,
-): TrackMetadata => ({
-  ...m,
-  additional_info: art ? { ...info, art_url: art } : info,
-});
-
-export async function resolveTrack(
-  metadata: TrackMetadata,
-): Promise<TrackMetadata | null> {
-  const isrc =
-    typeof metadata.additional_info?.isrc === "string"
-      ? metadata.additional_info.isrc.trim()
-      : "";
+export async function resolveTrack(scrobble: Scrobble): Promise<Scrobble | null> {
   const key =
-    isrc ||
-    `${metadata.artist_name}|${metadata.track_name}|${metadata.release_name ?? ""}`;
+    scrobble.isrc?.trim() ||
+    `${scrobble.artist}|${scrobble.title}|${scrobble.album ?? ""}`;
   const pending = inFlightLookups.get(key);
   if (pending) return pending;
 
-  const lookup = resolveTrackForKey(metadata, key);
+  const lookup = enhanceScrobble(scrobble);
   inFlightLookups.set(key, lookup);
   try {
     return await lookup;
@@ -41,95 +26,193 @@ export async function resolveTrack(
   }
 }
 
-export async function enhanceTrackMetadata(
-  m: TrackMetadata,
-): Promise<TrackMetadata | null> {
-  // the scrobble might have enough information to get art
-  const art = await findCoverArt(m.additional_info);
-  if (art) return withInfo(m, m.additional_info ?? {}, art);
+export async function enrichTrack(trackId: number): Promise<void> {
+  const [row] = await db
+    .select({ track, album })
+    .from(track)
+    .leftJoin(album, eq(track.albumId, album.id))
+    .where(eq(track.id, trackId))
+    .limit(1);
+  if (!row) return;
 
-  // if not, find the recording on MusicBrainz
-  const rec = await findRecording(m);
-  if (rec) return fromRecording(m, rec);
+  if (
+    row.track.checkedAt &&
+    Date.now() - row.track.checkedAt.getTime() < LOOKUP_RETRY_MS
+  ) {
+    return;
+  }
 
-  // last resort: guess the release group
-  const releaseGroupMbid = await findReleaseGroupMbid(m);
+  const artistRows = await db
+    .select({ artist })
+    .from(trackArtist)
+    .innerJoin(artist, eq(trackArtist.artistId, artist.id))
+    .where(eq(trackArtist.trackId, trackId));
+  const scrobble: Scrobble = {
+    artist: row.track.artistCredit,
+    artists: artistRows.map(({ artist: artistItem }) => artistItem.name),
+    artistMbids: artistRows.flatMap(({ artist: artistItem }) =>
+      artistItem.mbid ? [artistItem.mbid] : [],
+    ),
+    title: row.track.title,
+    ...(row.album ? { album: row.album.title } : {}),
+    ...(row.track.durationMs === null
+      ? {}
+      : { durationMs: row.track.durationMs }),
+    ...(row.track.isrc ? { isrc: row.track.isrc } : {}),
+    ...(row.album?.artUrl ? { artUrl: row.album.artUrl } : {}),
+    ...(row.album?.releaseMbid
+      ? { releaseMbid: row.album.releaseMbid }
+      : {}),
+    ...(row.album?.releaseGroupMbid
+      ? { releaseGroupMbid: row.album.releaseGroupMbid }
+      : {}),
+    ...(row.track.recordingMbid
+      ? { recordingMbid: row.track.recordingMbid }
+      : {}),
+  };
+  const primaryArtistName = scrobble.artists?.[0] ?? scrobble.artist;
+  const primaryArtist =
+    artistRows.find(
+      ({ artist: artistItem }) =>
+        normalizeKey(artistItem.name) === normalizeKey(primaryArtistName),
+    ) ?? artistRows[0];
+  const enhanced = await resolveTrack(scrobble);
+  const checkedAt = new Date();
+  await db
+    .update(track)
+    .set({
+      ...(enhanced?.durationMs === undefined
+        ? {}
+        : { durationMs: enhanced.durationMs }),
+      ...(enhanced?.isrc === undefined ? {} : { isrc: enhanced.isrc }),
+      ...(enhanced?.recordingMbid === undefined
+        ? {}
+        : { recordingMbid: enhanced.recordingMbid }),
+      checkedAt,
+    })
+    .where(eq(track.id, trackId));
+
+  let resolvedAlbum = row.album;
+  if (!resolvedAlbum && enhanced?.album && primaryArtist) {
+    const albumRows = await db
+      .insert(album)
+      .values({
+        key: normalizeKey(primaryArtist.artist.name, enhanced.album),
+        title: enhanced.album,
+        artistId: primaryArtist.artist.id,
+        artUrl: enhanced.artUrl,
+        releaseMbid: enhanced.releaseMbid,
+        releaseGroupMbid: enhanced.releaseGroupMbid,
+      })
+      .onConflictDoUpdate({
+        target: album.key,
+        set: {
+          artUrl: sql`coalesce(${album.artUrl}, excluded.art_url)`,
+          releaseMbid: sql`coalesce(${album.releaseMbid}, excluded.release_mbid)`,
+          releaseGroupMbid: sql`coalesce(${album.releaseGroupMbid}, excluded.release_group_mbid)`,
+        },
+      })
+      .returning();
+    resolvedAlbum = albumRows[0] ?? null;
+    if (resolvedAlbum && enhanced) {
+      await db
+        .update(track)
+        .set({ albumId: resolvedAlbum.id })
+        .where(eq(track.id, trackId));
+    }
+  }
+
+  if (resolvedAlbum) {
+    await db
+      .update(album)
+      .set({
+        ...(enhanced?.artUrl === undefined ? {} : { artUrl: enhanced.artUrl }),
+        ...(enhanced?.releaseMbid === undefined
+          ? {}
+          : { releaseMbid: enhanced.releaseMbid }),
+        ...(enhanced?.releaseGroupMbid === undefined
+          ? {}
+          : { releaseGroupMbid: enhanced.releaseGroupMbid }),
+      })
+      .where(eq(album.id, resolvedAlbum.id));
+  }
+
+  if (enhanced?.artistMbids) {
+    for (const [index, artistItem] of artistRows.entries()) {
+      const mbid = enhanced.artistMbids[index];
+      if (mbid && !artistItem.artist.mbid) {
+        await db
+          .update(artist)
+          .set({ mbid })
+          .where(eq(artist.id, artistItem.artist.id));
+      }
+    }
+  }
+}
+
+async function enhanceScrobble(scrobble: Scrobble): Promise<Scrobble | null> {
+  const artUrl = await findCoverArt(scrobble);
+  if (artUrl) return { ...scrobble, artUrl };
+
+  const recording = await findRecording(scrobble);
+  if (recording) return fromRecording(scrobble, recording);
+
+  const releaseGroupMbid = await findReleaseGroupMbid(scrobble);
   if (!releaseGroupMbid) return null;
-  const info = { ...m.additional_info, release_group_mbid: releaseGroupMbid };
-  return withInfo(m, info, await findCoverArt(info));
+  const enhanced = { ...scrobble, releaseGroupMbid };
+  const fallbackArtUrl = await findCoverArt(enhanced);
+  return fallbackArtUrl ? { ...enhanced, artUrl: fallbackArtUrl } : enhanced;
 }
 
 async function fromRecording(
-  m: TrackMetadata,
-  rec: MbRecording,
-): Promise<TrackMetadata> {
-  const releases = rankReleases(rec, m.release_name);
+  scrobble: Scrobble,
+  recording: MbRecording,
+): Promise<Scrobble> {
+  const releases = rankReleases(recording, scrobble.album);
   const release = releases[0];
-  const old = m.additional_info;
-
-  const info: TrackAdditionalInfo = {
-    ...old,
-    artist_mbids:
-      old?.artist_mbids ??
-      rec["artist-credit"]?.flatMap((c) => (c.artist?.id ? [c.artist.id] : [])),
-    recording_mbid: old?.recording_mbid ?? rec.id,
-    release_group_mbid:
-      old?.release_group_mbid ?? release?.["release-group"]?.id,
-    release_mbid: old?.release_mbid ?? release?.id,
-    tracknumber: old?.tracknumber ?? release?.media?.[0]?.track?.[0]?.number,
+  const credits = recording["artist-credit"] ?? [];
+  const artistNames = scrobble.artists?.length
+    ? scrobble.artists
+    : [scrobble.artist];
+  const artistMbids = artistNames.map((name, index) => {
+    const submittedMbid = scrobble.artistMbids?.[index];
+    if (submittedMbid) return submittedMbid;
+    return credits.find((credit) => {
+      const creditedName = credit.name ?? credit.artist?.name;
+      return creditedName && normalizeKey(creditedName) === normalizeKey(name);
+    })?.artist?.id;
+  });
+  const enhanced: Scrobble = {
+    ...scrobble,
+    ...(artistMbids ? { artistMbids } : {}),
+    recordingMbid: scrobble.recordingMbid ?? recording.id,
+    ...(scrobble.releaseGroupMbid || release?.["release-group"]?.id
+      ? {
+          releaseGroupMbid:
+            scrobble.releaseGroupMbid ?? release?.["release-group"]?.id,
+        }
+      : {}),
+    ...(scrobble.releaseMbid || release?.id
+      ? { releaseMbid: scrobble.releaseMbid ?? release?.id }
+      : {}),
+    ...(scrobble.album || release?.title
+      ? { album: scrobble.album ?? release?.title }
+      : {}),
   };
-  const art = await findCoverArt(
-    info,
-    releases.map((r) => r.id),
+  const artUrl = await findCoverArt(
+    enhanced,
+    releases.map((releaseItem) => releaseItem.id),
   );
-  const releaseName = m.release_name ?? release?.title;
-  return {
-    ...withInfo(m, info, art),
-    ...(releaseName ? { release_name: releaseName } : {}),
-  };
+  return artUrl ? { ...enhanced, artUrl } : enhanced;
 }
 
-async function resolveTrackForKey(
-  m: TrackMetadata,
-  key: string,
-): Promise<TrackMetadata | null> {
-  const [row] = await db
-    .select()
-    .from(metadataLookup)
-    .where(eq(metadataLookup.key, key));
-  if (row) {
-    const cached = row.result as TrackMetadata | null;
-    const stillFresh = Date.now() - row.checkedAt.getTime() < NO_ART_RETRY_MS;
-    if (stillFresh || isHttpsUrl(cached?.additional_info?.art_url))
-      return cached ?? null;
-  }
-
-  let result: TrackMetadata | null;
-  try {
-    result = await enhanceTrackMetadata(m);
-  } catch (error) {
-    console.error("[Track Metadata Lookup Failed]", error);
-    return null; // don't cache a crash as "no art"
-  }
-
-  await db
-    .insert(metadataLookup)
-    .values({ key, result, checkedAt: new Date() })
-    .onConflictDoUpdate({
-      target: metadataLookup.key,
-      set: { result, checkedAt: new Date() },
-    });
-  return result;
-}
-
-// same-title releases first, then official ones, then the rest
-function rankReleases(rec: MbRecording, releaseName?: string) {
-  const all = rec.releases ?? [];
+function rankReleases(recording: MbRecording, albumTitle?: string) {
+  const releases = recording.releases ?? [];
   return [
     ...new Set([
-      ...all.filter((r) => r.title === releaseName),
-      ...all.filter((r) => r.status === "Official"),
-      ...all,
+      ...releases.filter((release) => release.title === albumTitle),
+      ...releases.filter((release) => release.status === "Official"),
+      ...releases,
     ]),
   ];
 }

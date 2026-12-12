@@ -10,7 +10,10 @@ export type MbRecording = {
   id: string;
   score?: number;
   releases?: MbRelease[];
-  "artist-credit"?: { artist?: { id: string } }[];
+  "artist-credit"?: {
+    name?: string;
+    artist?: { id: string; name?: string };
+  }[];
 };
 
 export type MbReleaseGroup = { id: string; title: string; score?: number };
