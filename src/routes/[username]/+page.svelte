@@ -1,12 +1,13 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
   import { getReadableTextColor } from "#lib/color.ts";
+  import AnimatedWaveform from "#lib/components/AnimatedWaveform.svelte";
   import Auth from "#lib/components/Auth.svelte";
   import Modal from "#lib/components/Modal.svelte";
   import type { Track } from "#lib/music-types.ts";
   import { accentFor, secondaryColorFor, textColorFor } from "#lib/theme.ts";
   import { goto } from "$app/navigation";
-  import { IconClock, IconDisc, IconHeart, IconHistory, IconLaurelWreath, IconLoader2, IconMicrophone2, IconMusic, IconSpiral, IconWaveform } from "@tabler/icons-svelte-runes";
+  import { IconClock, IconDisc, IconHeart, IconHistory, IconLaurelWreath, IconLoader2, IconMicrophone2, IconMusic, IconSpiral } from "@tabler/icons-svelte-runes";
   import { untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import type { PageProps } from "./$types";
@@ -271,7 +272,7 @@
                 title="Now Listening"
                 opaque
                 shadow={backgroundIsDark}
-                icon={IconWaveform}
+                icon={AnimatedWaveform}
                 class={backgroundIsDark ? "light" : "dark"}
               >
                 <Item
