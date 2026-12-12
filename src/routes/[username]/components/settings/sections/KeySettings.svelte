@@ -11,7 +11,7 @@
   >
     <h2 class="text-xl font-medium">Connect Your Scrobbler</h2>
     <div class="flex gap-2 flex-row-reverse sm:flex-row justify-end">
-      <Button icon={IconCopy} onclick={onCopy}>Copy API Key</Button>
+      <Button variant="borderless" icon={IconCopy} onclick={onCopy}>Copy New API Key</Button>
       <Button variant="primary" icon={IconLink} onclick={onConnect}>Connect</Button>
     </div>
   </header>
