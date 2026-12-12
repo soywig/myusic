@@ -28,6 +28,14 @@
     $session.data?.user.username === params.username,
   );
 
+  const pageTitle = $derived(
+    data.theme.fonts.body.case === "uppercase"
+      ? `${data.displayName}'S MYUSIC`
+      : data.theme.fonts.body.case === "lowercase"
+        ? `${data.displayName}'s myusic`
+        : `${data.displayName}'s Myusic`,
+  );
+
   const periodOptions = new Map([
     [1, "Last 24 hours"],
     [7, "Last 7 days"],
@@ -141,7 +149,7 @@
 </script>
 
 <svelte:head>
-  <title>{data.displayName} on Myusic</title>
+  <title>{pageTitle}</title>
 </svelte:head>
 
 <div
