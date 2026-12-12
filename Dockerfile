@@ -13,7 +13,7 @@ COPY . .
 RUN npm run build \
   && npm prune --omit=dev --ignore-scripts
 
-FROM node:22 AS runtime
+FROM node:22-slim AS runtime
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
@@ -28,6 +28,7 @@ COPY --from=build --chown=node:node /app/package.json ./package.json
 COPY --from=build --chown=node:node /app/drizzle ./drizzle
 
 RUN mkdir -p /data && chown node:node /data
+VOLUME /data
 
 USER node
 

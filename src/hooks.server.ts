@@ -5,7 +5,9 @@ import { svelteKitHandler } from "better-auth/svelte-kit";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { db } from "./lib/server/db";
 
-migrate(db, { migrationsFolder: "./drizzle" });
+if (!building) {
+  migrate(db, { migrationsFolder: "./drizzle" });
+}
 
 const handleLogging: Handle = async ({ event, resolve }) => {
   return await resolve(event);

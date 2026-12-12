@@ -1,4 +1,3 @@
-# flyctl launch added from .gitignore
 **/node_modules
 
 # Output
@@ -26,5 +25,5 @@ build
 
 # SQLite
 **/*.db
-fly.toml
+
 .git
