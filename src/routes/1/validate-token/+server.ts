@@ -12,7 +12,10 @@ export const GET: RequestHandler = async ({ request }) => {
     );
   }
 
-  const user = await getUserFromRequest(request);
+  const user = await getUserFromRequest(
+    request,
+    request.headers.get("User-Agent"),
+  );
   if (user) {
     return Response.json({
         code: 200,

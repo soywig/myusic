@@ -30,7 +30,7 @@
               </span>
               <span class="mx-2 opacity-80 font-black">·</span>
               <span class="italic opacity-75">
-                created {key.createdAt
+                connected {key.createdAt
                   ? new Date(key.createdAt).toLocaleString()
                   : "Unknown"}
               </span>
