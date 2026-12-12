@@ -365,7 +365,7 @@
       </div>
     </div>
   </div>
-  <div class="px-4 sm:px-6 bg-white dark:bg-neutral-950">
+  <div class="px-4 sm:px-6 bg-white dark:bg-neutral-950 shadow-[0_-1px_3px_rgb(0_0_0/0.1)]" style="<box-shadow-position>: 0 0;">
     <div class="w-full max-w-360 mx-auto">
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pt-6">
         <div
