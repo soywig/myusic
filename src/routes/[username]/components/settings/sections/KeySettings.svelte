@@ -23,18 +23,19 @@
           <div
             class="group w-full text-sm hover:bg-current/5 flex justify-between items-center cursor-pointer"
           >
-            <p class="px-3 p-2 select-none flex items-center">
+            <div class="px-3 p-2 select-none flex items-center">
               <span class="material-symbols-outlined mr-3">key</span>
-              <span class={[!key.name && "italic opacity-80 font-medium"]}>
+              <div class="flex flex-col">
+                <span class={[!key.name && "italic opacity-80 font-medium"]}>
                 {key.name ?? "Unused"}
               </span>
-              <span class="mx-2 opacity-80 font-black">·</span>
               <span class="italic opacity-75">
                 connected {key.createdAt
                   ? new Date(key.createdAt).toLocaleString()
                   : "Unknown"}
               </span>
-            </p>
+              </div>
+            </div>
             <button
               class="h-full mx-2 my-1 flex items-center justify-center hover:bg-current/5 cursor-pointer rounded"
               onclick={() => onDelete(key.id)}
