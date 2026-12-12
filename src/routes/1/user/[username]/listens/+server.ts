@@ -34,9 +34,6 @@ export const GET: RequestHandler = async ({ params, url }) => {
   const maxTs =
     maxTsParameter === null ? null : parseIntegerParameter(maxTsParameter);
 
-  if (minTs !== null && maxTs !== null) {
-    return invalidRequest("min_ts and max_ts cannot be used together.");
-  }
   if (
     (minTsParameter !== null && minTs === null) ||
     (maxTsParameter !== null && maxTs === null)
