@@ -140,6 +140,10 @@
   const dNameWeight = $derived(clamp((21 - displayNameLength) * 100, 100, 900));
 </script>
 
+<svelte:head>
+  <title>{data.displayName} on Myusic</title>
+</svelte:head>
+
 <div
   class={["w-full min-h-dvh"]}
   style={[
