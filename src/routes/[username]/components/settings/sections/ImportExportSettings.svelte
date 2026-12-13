@@ -34,7 +34,7 @@
       <div class="flex flex-col">
         <header class="flex justify-between items-center mb-3">
           <h3 class="font-mono text-sm uppercase">Import</h3>
-          <IconFileImport stroke={1.5} size={20} />
+          <IconFileImport stroke={1.8} size={20} />
         </header>
         <input
           bind:files
@@ -71,7 +71,7 @@
       <div class="flex flex-col h-full">
         <header class="flex justify-between items-center mb-3">
           <h3 class="font-mono text-sm uppercase">Export</h3>
-          <IconFileExport stroke={1.5} size={20} />
+          <IconFileExport stroke={1.8} size={20} />
         </header>
         <div class="grow"></div>
         <Button
