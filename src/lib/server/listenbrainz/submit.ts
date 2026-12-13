@@ -1,14 +1,12 @@
-import { db } from "../db/index.ts";
-import { listen } from "../db/schema.ts";
-import { getOrCreateTrack } from "../tracks.ts";
 import type { Scrobble } from "#lib/scrobble.ts";
 import {
   isRecord,
   mapListenBrainzToScrobble,
   parseListenBrainzSubmissionItem,
 } from "#lib/listenbrainz.ts";
-import { enrichTrack, resolveTrack } from "../metadata.ts";
+import { resolveTrack } from "../metadata.ts";
 import { getPlayingNow, setPlayingNow } from "../playing-now.ts";
+import { saveListens } from "../listens.ts";
 
 function invalidRequest(error: string) {
   return Response.json({ code: 400, error }, { status: 400 });
@@ -87,24 +85,7 @@ export async function submitListenBrainzPayload(
     });
   }
 
-  const rows = db.transaction((transaction) =>
-    parsedItems.map(({ listenedAt, scrobble }) => ({
-      userId,
-      trackId: getOrCreateTrack(transaction, scrobble),
-      listenedAt,
-    })),
-  );
-  for (let index = 0; index < rows.length; index += 100) {
-    await db
-      .insert(listen)
-      .values(rows.slice(index, index + 100))
-      .onConflictDoNothing();
-  }
-
-  const trackIds = [...new Set(rows.map((row) => row.trackId))];
-  Promise.all(trackIds.map((trackId) => enrichTrack(trackId))).catch((error) =>
-    console.error("[Track Metadata Lookup Failed]", error),
-  );
+  saveListens(userId, parsedItems);
 
   return Response.json({ status: "ok" });
 }

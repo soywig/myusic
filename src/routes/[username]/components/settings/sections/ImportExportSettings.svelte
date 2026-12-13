@@ -37,6 +37,7 @@
 
   let importPending = $state(false);
   let importError = $state<string | null>(null);
+  let importMessage = $state<string | null>(null);
 
   async function onImportClick() {
     if (!file) return;
@@ -56,6 +57,9 @@
       if (!response.ok) {
         const data = await response.json().catch(() => null);
         importError = data?.error ?? `Import failed (${response.status})`;
+      } else {
+        const { imported, skipped } = await response.json();
+        importMessage = `Import successful! Imported ${imported} listens, skipped ${skipped}.`;
       }
     } catch {
       importError = "Couldn't reach the server.";
@@ -86,6 +90,9 @@
         />
         {#if importError}
           <p class="text-xs text-red-500 mt-2">{importError}</p>
+        {/if}
+        {#if importMessage}
+          <p class="text-xs text-accent mt-2">{importMessage}</p>
         {/if}
         <p class="text-xs text-current/60 mt-2">Allowed Formats: Myusic</p>
         {#if fileFormat !== undefined}

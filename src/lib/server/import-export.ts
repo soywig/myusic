@@ -1,6 +1,8 @@
 import { detectFormat } from "#lib/import-export.ts";
+import type { Scrobble } from "#lib/scrobble.ts";
 import { z } from "zod";
 import type { User } from "./auth";
+import { saveListens } from "./listens";
 import { type ListenWithTrack, getListensByUser } from "./query-helpers";
 
 const myusicSchema = z.object({
@@ -29,12 +31,14 @@ const myusicSchema = z.object({
           releaseGroupMbid: z.string().nullable(),
         })
         .nullable(),
-      artists: z.array(
-        z.object({
-          name: z.string().min(1),
-          mbid: z.string().nullable(),
-        }),
-      ),
+      artists: z
+        .array(
+          z.object({
+            name: z.string().min(1),
+            mbid: z.string().nullable(),
+          }),
+        )
+        .min(1),
     }),
   ),
 });
@@ -61,9 +65,29 @@ export async function startExport(user: User): Promise<MyusicExportData> {
   };
 }
 
-export async function startImport(user: User, data: MyusicImportData) {
-  // TODO: Implement the logic to import listens into the database for the given user.
-  throw new Error("Import functionality is not yet implemented.");
+export function startImport(user: User, data: MyusicImportData) {
+  return saveListens(
+    user.id,
+    data.listens.map((item) => ({
+      listenedAt: item.listen.listenedAt,
+      scrobble: toScrobble(item),
+    })),
+  );
+}
+
+function toScrobble(item: MyusicImportData["listens"][number]): Scrobble {
+  return {
+    title: item.track.title,
+    artist: item.track.artistCredit,
+    album: item.album?.title,
+    durationMs: item.track.durationMs ?? undefined,
+    isrc: item.track.isrc ?? undefined,
+    recordingMbid: item.track.recordingMbid ?? undefined,
+    releaseMbid: item.album?.releaseMbid ?? undefined,
+    releaseGroupMbid: item.album?.releaseGroupMbid ?? undefined,
+    artists: item.artists.map((artist) => artist.name),
+    artistMbids: item.artists.map((artist) => artist.mbid ?? undefined),
+  };
 }
 
 export async function convertImport(

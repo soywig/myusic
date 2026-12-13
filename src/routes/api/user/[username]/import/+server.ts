@@ -17,13 +17,11 @@ export const POST = async ({ params, request, locals }) => {
       );
     }
 
-    await startImport(requestedUser, importData);
-    return Response.json({ message: "Import successful." }, { status: 200 });
+    const result = await startImport(requestedUser, importData);
+
+    return Response.json(result);
   } catch (error: unknown) {
     console.error("import failed", error);
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Import failed." },
-      { status: 500 },
-    );
+    return Response.json({ error: "Import failed." }, { status: 500 });
   }
 };
