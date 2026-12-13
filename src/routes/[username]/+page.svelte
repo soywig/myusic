@@ -123,6 +123,7 @@
     [90, "Last 90 days"],
     [180, "Last 180 days"],
     [365, "Last 365 days"],
+    ["all", "All time"],
   ]);
 
   let hoveredDays: ProfilePeriod | null = $state(null);

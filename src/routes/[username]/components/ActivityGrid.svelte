@@ -5,7 +5,7 @@
 
   type Props = {
     days: Map<number, number>;
-    hoveredDays?: number | null | undefined;
+    hoveredDays?: number | "all" | null | undefined;
   };
 
   let maxActivity: number = (() => {
@@ -47,7 +47,10 @@
       <div class="grid grid-flow-col grid-rows-7 gap-2 w-fit">
         {#each Array.from(days.entries()).reverse() as [day, tracksPlayed], index}
           {@const positionFromEnd = days.size - index}
-          {@const includedInHover = (hoveredDays ?? 0) >= positionFromEnd}
+          {@const includedInHover =
+            hoveredDays === "all" ||
+            (typeof hoveredDays === "number" &&
+              hoveredDays >= positionFromEnd)}
           {@const existanceOpc = tracksPlayed > 0 ? 1 : (1 / 8)}
           {@const activityOpc = Math.min(1, tracksPlayed / maxActivity)}
           {@const hoverOpc = hoveredDays ? (includedInHover ? 1 : 0.75) : 1}

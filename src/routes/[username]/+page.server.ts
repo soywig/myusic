@@ -70,13 +70,22 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
 
   const nowListening = getPlayingNow(user.id);
 
-  const n = Number(url.searchParams.get("days"));
-  const selectedDays = ([1, 7, 30, 90, 180, 365].find((d) => d === n) ?? 7) as
-    ProfilePeriod;
-  const period: [Date, Date] = [
-    new Date(Date.now() - selectedDays * 24 * 60 * 60 * 1000),
-    new Date(),
-  ];
+  const daysParameter = url.searchParams.get("days");
+  const n = Number(daysParameter);
+  const selectedDays =
+    daysParameter === "all"
+      ? ("all" as const)
+      : (([1, 7, 30, 90, 180, 365].find((d) => d === n) ?? 7) as
+          ProfilePeriod);
+  const period: [Date | undefined, Date | undefined] =
+    selectedDays === "all"
+      ? [undefined, undefined]
+      : [
+          new Date(
+            Date.now() - selectedDays * 24 * 60 * 60 * 1000,
+          ),
+          new Date(),
+        ];
 
   const pfpUrl = ["twitter", "github"].includes(user.pfpSource)
     ? `https://unavatar.io/${user.pfpSource}/${params.username}?fallback=https://avatar.vercel.sh/${params.username}?size=256`

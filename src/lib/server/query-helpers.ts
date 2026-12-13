@@ -127,7 +127,7 @@ export async function getListensByUser(
 export async function getTopTracksByUser(
   user: User,
   limit?: number,
-  period?: [Date, Date],
+  period?: [Date | undefined, Date | undefined],
 ): Promise<Map<TrackSummary, number>> {
   const query = db
     .select({ track, album, listenCount: count() })
@@ -150,7 +150,7 @@ export async function getTopTracksByUser(
 export async function getTopArtistsByUser(
   user: User,
   limit?: number,
-  period?: [Date, Date],
+  period?: [Date | undefined, Date | undefined],
 ): Promise<Map<Artist, number>> {
   const query = db
     .select({ artist, listenCount: count() })
@@ -167,7 +167,7 @@ export async function getTopArtistsByUser(
 export async function getTopAlbumsByUser(
   user: User,
   limit?: number,
-  period?: [Date, Date],
+  period?: [Date | undefined, Date | undefined],
 ): Promise<Map<AlbumSummary, number>> {
   const query = db
     .select({ album, artist, listenCount: count() })
