@@ -12,7 +12,6 @@ import {
   type Listen,
   type Track,
 } from "#lib/server/db/schema.ts";
-import type { User } from "better-auth/types";
 import {
   and,
   asc,
@@ -25,6 +24,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
+import type { User } from "./auth";
 
 export type ListenWithTrack = {
   listen: Listen;
@@ -58,6 +58,26 @@ export async function getUserByUsername(username: string) {
     .from(user)
     .where(eq(user.username, username))
     .then((result) => result[0]);
+}
+
+export async function getUserIfAuthorized(
+  username: string | null | undefined,
+  locals: App.Locals,
+): Promise<User | Response> {
+  const requestedUser = username && (await getUserByUsername(username));
+  if (!requestedUser) {
+    return new Response("User not found", { status: 404 });
+  }
+  if (!locals.user?.id) {
+    return Response.json(
+      { error: "Authentication required." },
+      { status: 401 },
+    );
+  }
+  if (requestedUser.id !== locals.user.id) {
+    return Response.json({ error: "Forbidden." }, { status: 403 });
+  }
+  return requestedUser;
 }
 
 export async function getListenEntries(

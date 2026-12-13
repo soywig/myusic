@@ -3,6 +3,7 @@ import { track } from "#lib/server/db/schema.ts";
 import {
   getLovedTracks,
   getUserByUsername,
+  getUserIfAuthorized,
   setLovedTrack,
 } from "#lib/server/query-helpers.ts";
 import { eq } from "drizzle-orm";
@@ -26,16 +27,8 @@ async function getAuthorizedTrackRequest(
   | { user: NonNullable<typeof event.locals.user>; trackId: number }
   | Response
 > {
-  const user = await getUserByUsername(event.params.username);
-  if (!user) {
-    return Response.json({ error: "User not found." }, { status: 404 });
-  }
-  if (!event.locals.user) {
-    return Response.json({ error: "Authentication required." }, { status: 401 });
-  }
-  if (event.locals.user.id !== user.id) {
-    return Response.json({ error: "Forbidden." }, { status: 403 });
-  }
+  const user = await getUserIfAuthorized(event.params.username, event.locals);
+  if (user instanceof Response) return user;
 
   let body: unknown;
   try {

@@ -9,6 +9,7 @@
   import ColorSettings from "./sections/ColorSettings.svelte";
   import DangerousSettings from "./sections/DangerousSettings.svelte";
   import FontSettings from "./sections/FontSettings.svelte";
+  import ImportExportSettings from "./sections/ImportExportSettings.svelte";
   import KeySettings from "./sections/KeySettings.svelte";
   import LoginSettings from "./sections/LoginSettings.svelte";
   import ProfileInfoSettings from "./sections/ProfileInfoSettings.svelte";
@@ -181,6 +182,9 @@
     />
     <FontSettings bind:fontPrefs />
     <LoginSettings />
+    {#if $session.data?.user?.username}
+      <ImportExportSettings username={$session.data.user.username} />
+    {/if}
     <DangerousSettings />
   </div>
   {#if areThereUnsavedChanges}

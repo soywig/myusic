@@ -42,3 +42,5 @@ export const auth = betterAuth({
     sveltekitCookies(getRequestEvent), // make sure this is the last plugin in the array
   ],
 });
+
+export type User = typeof auth.$Infer.Session.user;
