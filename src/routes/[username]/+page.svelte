@@ -19,6 +19,7 @@
     IconMusic,
     IconSpiral,
   } from "@tabler/icons-svelte-runes";
+  import { find as findLinks } from "linkifyjs";
   import { untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import type { PageProps } from "./$types";
@@ -36,6 +37,32 @@
   let authModalType = $state<"signIn" | "signUp">("signIn");
   let userSettingsModal = $state(false);
   let nowListening = $state(untrack(() => data.nowListening ?? null));
+
+  function linkifyBio(bio: string) {
+    const segments: { text: string; href?: string }[] = [];
+    let lastIndex = 0;
+
+    for (const link of findLinks(bio, "url", { defaultProtocol: "https" })) {
+      segments.push({ text: bio.slice(lastIndex, link.start) });
+      let href: string | undefined;
+
+      try {
+        const url = new URL(link.href);
+        if (url.protocol === "http:" || url.protocol === "https:") {
+          href = url.href;
+        }
+      } catch {}
+
+      segments.push({
+        text: link.value,
+        href,
+      });
+      lastIndex = link.end;
+    }
+
+    segments.push({ text: bio.slice(lastIndex) });
+    return segments;
+  }
 
   type ListenView = Omit<ListenHistoryItem, "listenedAt"> & {
     listenedAt: Date;
@@ -309,7 +336,18 @@
           </div>
           <div class="my-8 mx-4 sm:mx-8">
             <p class="font-body whitespace-pre-line">
-              {data.bio}
+              {#each linkifyBio(data.bio) as segment}
+                {#if segment.href}
+                  <a
+                    href={segment.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline"
+                  >{segment.text}</a>
+                {:else}
+                  {segment.text}
+                {/if}
+              {/each}
             </p>
           </div>
           <div

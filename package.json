@@ -41,6 +41,7 @@
     "@tabler/icons-svelte-runes": "^3.57.0",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
+    "linkifyjs": "^4.4.0",
     "p-queue": "^10.0.0",
     "p-retry": "^9.0.0"
   }
