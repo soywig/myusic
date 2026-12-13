@@ -65,5 +65,9 @@
           "opacity-0 group-hover:opacity-40 focus-visible:opacity-100 pointer-coarse:opacity-40",
       ]}
     />
+  {:else if loved}
+    <span class="ml-auto self-center p-1.5" role="img" aria-label="Loved track">
+      <IconHeartFilled size={20} aria-hidden="true" />
+    </span>
   {/if}
 </div>
