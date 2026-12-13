@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detectFormat, type ImportFormats } from "#lib/import-export.ts";
   import {
     IconFileExport,
     IconFileImport,
@@ -12,19 +13,55 @@
   let files = $state<FileList>();
   let file = $derived(files?.[0] ?? null);
 
-  let fileFormat = $derived(detectFormat(file));
+  let fileFormat = $state<ImportFormats | null | undefined>(undefined);
+  $effect(() => {
+    let stale = false;
+    fileFormat = undefined;
+    detectFormat(file)
+      .then((f) => {
+        if (!stale) fileFormat = f;
+      })
+      .catch(() => {
+        if (!stale) fileFormat = null;
+      });
+    return () => (stale = true);
+  });
+
+  const formatNames: Record<ImportFormats, string> = {
+    myusic: "Myusic (JSON)",
+    lastfm_json: "Last.fm (JSON)",
+    lastfm_csv: "Last.fm (CSV)",
+    listenbrainz: "ListenBrainz (ZIP)",
+    koito: "Koito (JSON)",
+  };
 
   let importPending = $state(false);
+  let importError = $state<string | null>(null);
 
-  function detectFormat(file: File | null): string | null {
-    if (!file) return null;
-    // TODO: implement format detection logic here
-    return "Myusic";
-  }
-
-  function onImportClick() {
+  async function onImportClick() {
     if (!file) return;
     importPending = true;
+    importError = null;
+
+    try {
+      const response = await fetch(
+        `/api/user/${encodeURIComponent(username)}/import`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: file,
+        },
+      );
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        importError = data?.error ?? `Import failed (${response.status})`;
+      }
+    } catch {
+      importError = "Couldn't reach the server.";
+    } finally {
+      importPending = false;
+    }
   }
 </script>
 
@@ -47,15 +84,21 @@
               : "file:cursor-pointer",
           ]}
         />
+        {#if importError}
+          <p class="text-xs text-red-500 mt-2">{importError}</p>
+        {/if}
         <p class="text-xs text-current/60 mt-2">Allowed Formats: Myusic</p>
-        {#if fileFormat}
+        {#if fileFormat !== undefined}
           <p class="text-xs text-current/60 mt-1">
-            Detected Format: {fileFormat}
+            Detected Format: {fileFormat ? formatNames[fileFormat] : "Unknown"}
           </p>
         {/if}
         <Button
           variant="primary"
-          disabled={file === null || importPending}
+          disabled={file === null ||
+            fileFormat === null ||
+            fileFormat === undefined ||
+            importPending}
           class="self-end"
           onclick={onImportClick}
         >
