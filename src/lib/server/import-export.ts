@@ -45,6 +45,21 @@ const myusicSchema = z.object({
 
 export type MyusicImportData = z.infer<typeof myusicSchema>;
 
+const tag = z.object({ "#text": z.string(), mbid: z.string() });
+
+const lastfmSchema = z.array(
+  z.object({
+    track: z.array(
+      z.object({
+        name: z.string().min(1),
+        artist: tag.extend({ "#text": z.string().min(1) }),
+        album: tag,
+        date: z.object({ uts: z.coerce.number().int().positive() }).optional(),
+      }),
+    ),
+  }),
+);
+
 type MyusicExportData = {
   version: number;
   user?: {
@@ -98,7 +113,47 @@ export async function convertImport(
       const result = myusicSchema.safeParse(JSON.parse(await file.text()));
       return result.success ? result.data : null;
     }
+    case "lastfm_json": {
+      const result = lastfmSchema.safeParse(JSON.parse(await file.text()));
+      return result.success ? parseLastfm(result.data) : null;
+    }
     default:
       return null;
   }
+}
+
+function parseLastfm(json: unknown): MyusicImportData | null {
+  const result = lastfmSchema.safeParse(json);
+  if (!result.success) return null;
+
+  const listens: MyusicImportData["listens"] = result.data
+    .flatMap((page) => page.track)
+    .flatMap(({ name, artist, album, date }) => {
+      if (!date) return [];
+      return [
+        {
+          listen: { listenedAt: new Date(date.uts * 1000) },
+          track: {
+            title: name,
+            artistCredit: artist["#text"],
+            durationMs: null,
+            isrc: null,
+            recordingMbid: null,
+          },
+          album: album["#text"]
+            ? {
+                title: album["#text"],
+                releaseMbid: album.mbid || null,
+                releaseGroupMbid: null,
+              }
+            : null,
+          artists: [{ name: artist["#text"], mbid: artist.mbid || null }],
+        },
+      ];
+    });
+
+  return {
+    version: 1,
+    listens,
+  };
 }

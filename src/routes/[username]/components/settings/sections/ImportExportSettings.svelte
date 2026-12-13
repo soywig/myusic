@@ -94,7 +94,7 @@
         {#if importMessage}
           <p class="text-xs text-accent mt-2">{importMessage}</p>
         {/if}
-        <p class="text-xs text-current/60 mt-2">Allowed Formats: Myusic</p>
+        <p class="text-xs text-current/60 mt-2">Allowed Formats: Myusic, <a href="https://lastfm.ghan.nl/export/index.html" class="underline decoration-dotted underline-offset-4">Last.fm (JSON)</a></p>
         {#if fileFormat !== undefined}
           <p class="text-xs text-current/60 mt-1">
             Detected Format: {fileFormat ? formatNames[fileFormat] : "Unknown"}
