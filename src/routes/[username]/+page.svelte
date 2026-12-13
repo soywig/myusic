@@ -4,12 +4,20 @@
   import AnimatedWaveform from "#lib/components/AnimatedWaveform.svelte";
   import Auth from "#lib/components/Auth.svelte";
   import Modal from "#lib/components/Modal.svelte";
-  import { mapListenBrainzToScrobble } from "#lib/listenbrainz.ts";
-  import type { ListenBrainzSubmissionItem } from "#lib/listenbrainz.ts";
-  import type { Scrobble } from "#lib/scrobble.ts";
+  import type { ListenHistoryItem } from "#lib/listen-history.ts";
   import { accentFor, secondaryColorFor, textColorFor } from "#lib/theme.ts";
   import { goto } from "$app/navigation";
-  import { IconClock, IconDisc, IconHeart, IconHistory, IconLaurelWreath, IconLoader2, IconMicrophone2, IconMusic, IconSpiral } from "@tabler/icons-svelte-runes";
+  import {
+    IconClock,
+    IconDisc,
+    IconHeart,
+    IconHistory,
+    IconLaurelWreath,
+    IconLoader2,
+    IconMicrophone2,
+    IconMusic,
+    IconSpiral,
+  } from "@tabler/icons-svelte-runes";
   import { untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import type { PageProps } from "./$types";
@@ -28,34 +36,43 @@
   let userSettingsModal = $state(false);
   let nowListening = $state(untrack(() => data.nowListening ?? null));
 
-  type ListenView = {
+  type ListenView = Omit<ListenHistoryItem, "listenedAt"> & {
     listenedAt: Date;
-    scrobble: Scrobble;
-    artUrl?: string;
   };
 
-  function listenViewFromRow(
-    entry: (typeof data.recentListens)[number],
-  ): ListenView {
-    const { track, album, artists } = entry;
-    const artUrl = album?.artUrl ?? track.artUrl;
-    return {
-      listenedAt: entry.listen.listenedAt,
-      scrobble: {
-        artist: track.artistCredit,
-        artists: artists.map((artist) => artist.name),
-        title: track.title,
-        ...(album ? { album: album.title } : {}),
-        ...(track.durationMs === null
-          ? {}
-          : { durationMs: track.durationMs }),
-        ...(track.isrc ? { isrc: track.isrc } : {}),
-        ...(track.recordingMbid
-          ? { recordingMbid: track.recordingMbid }
-          : {}),
-      },
-      ...(artUrl ? { artUrl } : {}),
-    };
+  let lovedTrackIds = $derived(data.lovedTracks);
+
+  const recentListens = $derived(
+    data.recentListens.map(({ listenedAt, ...item }) => ({
+      ...item,
+      listenedAt: new Date(listenedAt),
+    })),
+  );
+
+  async function toggleLovedTrack(trackId: number) {
+    const wasLoved = lovedTrackIds.includes(trackId);
+
+    try {
+      const response = await fetch(
+        `/api/user/${encodeURIComponent(params.username)}/loved-tracks`,
+        {
+          method: wasLoved ? "DELETE" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trackId }),
+        },
+      );
+      if (!response.ok) {
+        return;
+      }
+
+      if (wasLoved) {
+        lovedTrackIds = lovedTrackIds.filter((id) => id !== trackId);
+      } else {
+        lovedTrackIds = [...new Set([...lovedTrackIds, trackId])];
+      }
+    } catch (error) {
+      console.error("Error toggling loved track:", error);
+    }
   }
 
   const session = authClient.useSession();
@@ -100,7 +117,7 @@
         new MediaQuery("(prefers-color-scheme: dark)").current),
   );
   const backgroundIsDark = $derived(
-    getReadableTextColor(data.theme.colors.primary) === "#ffffff"
+    getReadableTextColor(data.theme.colors.primary) === "#ffffff",
   );
   const accent = $derived(accentFor(theme.colors.primary));
 
@@ -120,53 +137,32 @@
     document.documentElement.classList.toggle("dark", darkMode);
   });
 
-  let olderListens = $derived<ListenView[]>(
-    (data.recentListens, []),
-  );
+  let olderListens = $derived<ListenView[]>((data.recentListens, []));
   let doneScanningListens = $derived((data.recentListens, false));
   let loadingListens = $state(false);
 
   async function loadMore() {
-    const oldest = data.recentListens.at(-1);
-    const last =
-      olderListens.at(-1) ??
-      (oldest && listenViewFromRow(oldest));
+    const oldest = recentListens.at(-1);
+    const last = olderListens.at(-1) ?? oldest;
     if (loadingListens || doneScanningListens || !last) return;
     loadingListens = true;
 
     try {
-      const ts = Math.floor(new Date(last.listenedAt).getTime() / 1000);
+      const ts = Math.floor(last.listenedAt.getTime() / 1000);
       const res = await fetch(
-        `/1/user/${params.username}/listens?count=20&max_ts=${ts}`,
+        `/api/user/${encodeURIComponent(params.username)}/listens?count=20&max_ts=${ts}`,
       );
       if (!res.ok) return;
-      const { payload }: {
-        payload: {
-          count: number;
-          listens: ListenBrainzSubmissionItem[];
-        };
-      } = await res.json();
+      const { count, listens }: { count: number; listens: ListenHistoryItem[] } =
+        await res.json();
 
-      doneScanningListens = payload.count < 20;
+      doneScanningListens = count < 20;
       olderListens = [
         ...olderListens,
-        ...payload.listens.flatMap((item) =>
-          typeof item.listened_at === "number"
-            ? [
-                {
-                  listenedAt: new Date(item.listened_at * 1000),
-                  scrobble: mapListenBrainzToScrobble(item),
-                  ...(typeof item.track_metadata.additional_info?.art_url ===
-                  "string"
-                    ? {
-                        artUrl:
-                          item.track_metadata.additional_info.art_url,
-                      }
-                    : {}),
-                },
-              ]
-            : [],
-        ),
+        ...listens.map(({ listenedAt, ...item }) => ({
+          ...item,
+          listenedAt: new Date(listenedAt),
+        })),
       ];
     } finally {
       loadingListens = false;
@@ -186,7 +182,7 @@
 
   const LIMIT = $session.data?.user ? 20000 : 200;
   const allListens = $derived([
-    ...data.recentListens.map(listenViewFromRow),
+    ...recentListens,
     ...olderListens,
   ]);
   const shownListens = $derived(
@@ -223,8 +219,9 @@
   });
 
   const oobColor = $derived(
-    /^#([0-9a-f]{3}){1,2}$/i.test(secondaryColorFor(theme.colors.primary, theme.colors.secondary)[0]) &&
+    /^#([0-9a-f]{3}){1,2}$/i.test(
       secondaryColorFor(theme.colors.primary, theme.colors.secondary)[0],
+    ) && secondaryColorFor(theme.colors.primary, theme.colors.secondary)[0],
   );
 </script>
 
@@ -302,16 +299,14 @@
                 },
                 {
                   icon: IconHeart,
-                  main: data.totalLoved.toLocaleString(),
+                  main: lovedTrackIds.length.toLocaleString(),
                   trail: "loved tracks",
                 },
               ]}
             />
           </div>
           <div class="my-8 mx-4 sm:mx-8">
-            <p
-              class="font-body whitespace-pre-line"
-            >
+            <p class="font-body whitespace-pre-line">
               {data.bio}
             </p>
           </div>
@@ -336,16 +331,19 @@
                   size="lg"
                 />
               </ProfileCard>
-            {:else if data.recentListens.length > 0}
+            {:else if recentListens.length > 0}
               <ProfileCard
                 title="Most Recent Listen"
                 shadow={backgroundIsDark}
                 icon={IconClock}
               >
                 <Item
-                  artUrl={listenViewFromRow(data.recentListens[0]).artUrl}
-                  title={data.recentListens[0].track.title}
-                  subtitle={data.recentListens[0].track.artistCredit}
+                  artUrl={recentListens[0].artUrl}
+                  title={recentListens[0].scrobble.title}
+                  subtitle={recentListens[0].scrobble.artist}
+                  trackId={recentListens[0].trackId}
+                  loved={lovedTrackIds.includes(recentListens[0].trackId)}
+                  onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
                   size="lg"
                 />
               </ProfileCard>
@@ -374,11 +372,9 @@
               >
                 <div class="flex flex-col gap-4">
                   <Item
-                    artUrl={
-                      data.obsession.album?.artUrl ??
+                    artUrl={data.obsession.album?.artUrl ??
                       data.obsession.track.artUrl ??
-                      undefined
-                    }
+                      undefined}
                     title={data.obsession.track.title}
                     subtitle={data.obsession.track.artistCredit}
                     size="lg"
@@ -395,11 +391,14 @@
                 <div class="flex flex-col gap-4">
                   {#if track}
                     <Item
-                      artUrl={
-                        track.album?.artUrl ?? track.track.artUrl ?? undefined
-                      }
+                      artUrl={track.album?.artUrl ??
+                        track.track.artUrl ??
+                        undefined}
                       title={track.track.title}
                       subtitle={track.track.artistCredit}
+                      trackId={track.track.id}
+                      loved={lovedTrackIds.includes(track.track.id)}
+                      onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
                       size="lg"
                     />
                   {:else}
@@ -423,7 +422,10 @@
       </div>
     </div>
   </div>
-  <div class="px-4 sm:px-6 bg-white dark:bg-neutral-950 shadow-[0_-1px_3px_rgb(0_0_0/0.1)]" style="<box-shadow-position>: 0 0;">
+  <div
+    class="px-4 sm:px-6 bg-white dark:bg-neutral-950 shadow-[0_-1px_3px_rgb(0_0_0/0.1)]"
+    style="<box-shadow-position>: 0 0;"
+  >
     <div class="w-full max-w-360 mx-auto">
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pt-6">
         <div
@@ -541,26 +543,30 @@
               {#each [...data.topTracks].slice(0, 3) as [trackSummary, listenCount], index}
                 <Item
                   title={trackSummary.track.title}
-                  subtitle="{trackSummary.track.artistCredit} · {listenCount} listens"
+                  subtitle="{trackSummary.track
+                    .artistCredit} · {listenCount} listens"
                   lead={(index + 1).toString()}
-                  artUrl={
-                    trackSummary.album?.artUrl ??
+                  artUrl={trackSummary.album?.artUrl ??
                     trackSummary.track.artUrl ??
-                    undefined
-                  }
+                    undefined}
+                  trackId={trackSummary.track.id}
+                  loved={lovedTrackIds.includes(trackSummary.track.id)}
+                  onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
                   size="lg"
                 ></Item>
               {/each}
               {#each [...data.topTracks].slice(3, 10) as [trackSummary, listenCount], index}
                 <Item
                   title={trackSummary.track.title}
-                  subtitle="{trackSummary.track.artistCredit} · {listenCount} listens"
+                  subtitle="{trackSummary.track
+                    .artistCredit} · {listenCount} listens"
                   lead={(index + 4).toString()}
-                  artUrl={
-                    trackSummary.album?.artUrl ??
+                  artUrl={trackSummary.album?.artUrl ??
                     trackSummary.track.artUrl ??
-                    undefined
-                  }
+                    undefined}
+                  trackId={trackSummary.track.id}
+                  loved={lovedTrackIds.includes(trackSummary.track.id)}
+                  onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
                 ></Item>
               {/each}
             {:else}
@@ -587,7 +593,7 @@
             class="rounded-b-none border-b-0"
           >
             <div class="flex flex-col gap-4 min-h-96">
-              {#if data.recentListens.length > 0}
+              {#if recentListens.length > 0}
                 {#each shownListens as listen, i}
                   {@const day = dayOf(listen.listenedAt)}
 
@@ -601,10 +607,13 @@
 
                   <Item
                     title={listen.scrobble.title}
-                              subtitle="{listen.scrobble.artist} · {new Date(
+                    subtitle="{listen.scrobble.artist} · {new Date(
                       listen.listenedAt,
                     ).toLocaleTimeString(undefined, { timeStyle: 'short' })}"
                     artUrl={listen.artUrl}
+                    trackId={listen.trackId}
+                    loved={lovedTrackIds.includes(listen.trackId)}
+                    onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
                   />
                 {/each}
                 {#if !doneScanningListens}

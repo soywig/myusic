@@ -1,22 +1,21 @@
-import {
-  type Album,
-  type Artist,
-} from "#lib/server/db/schema.ts";
+import { type Artist } from "#lib/server/db/schema.ts";
 import { pfpUrlByArtistName } from "#lib/server/deezer.ts";
 import { getPlayingNow, type NowListening } from "#lib/server/playing-now.ts";
+import { mapListenEntry } from "#lib/server/listen-history.ts";
 import {
-  type AlbumSummary,
-  type ListenWithTrack,
-  type TrackSummary,
   countArtists,
   countListens,
   getActivity,
+  getLovedTracks,
   getRecentListens,
   getTopAlbumsByUser,
   getTopArtistsByUser,
   getTopTracksByUser,
   getUserByUsername,
+  type AlbumSummary,
+  type TrackSummary,
 } from "#lib/server/query-helpers.ts";
+import type { ListenHistoryItem } from "#lib/listen-history.ts";
 import { defaultTheme, type UserTheme } from "#lib/theme.js";
 import { error } from "@sveltejs/kit";
 import { createHash } from "node:crypto";
@@ -30,11 +29,11 @@ type ProfileData = {
   joined: Date;
   totalListens: number;
   totalArtists: number;
-  totalLoved: number;
+  lovedTracks: number[];
   bio: string;
   nowListening?: NowListening;
   obsession?: TrackSummary;
-  recentListens: ListenWithTrack[];
+  recentListens: ListenHistoryItem[];
   topArtists?: Map<Artist, number>;
   topAlbums?: Map<AlbumSummary, number>;
   topTracks?: Map<TrackSummary, number>;
@@ -59,14 +58,14 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     error(404, "User not found");
   }
 
-  const [recentListens, totalListens, totalArtists, counts] = await Promise.all(
-    [
+  const [recentListens, totalListens, totalArtists, lovedTracks, counts] =
+    await Promise.all([
       getRecentListens(user.id),
       countListens(user.id),
       countArtists(user.id),
+      getLovedTracks(user.id),
       getActivity(user.id),
-    ],
-  );
+    ]);
 
   const nowListening = getPlayingNow(user.id);
 
@@ -126,11 +125,11 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     joined: user.createdAt,
     totalListens: totalListens,
     totalArtists: totalArtists,
-    totalLoved: 1_234,
+    lovedTracks,
     bio: user.bio,
     nowListening: nowListening ?? undefined,
     obsession: undefined,
-    recentListens: recentListens,
+    recentListens: recentListens.map(mapListenEntry),
     topArtists: topArtistsWithPictures,
     topAlbums: topAlbums,
     topTracks: topTracks,

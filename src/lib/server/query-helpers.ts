@@ -3,6 +3,7 @@ import {
   album,
   artist,
   listen,
+  lovedTracks,
   track,
   trackArtist,
   user,
@@ -172,6 +173,34 @@ export function getRecentListens(userId: string, limit = 20) {
 
 export function countListens(userId: string) {
   return db.$count(listen, eq(listen.userId, userId));
+}
+
+export async function getLovedTracks(userId: string): Promise<number[]> {
+  return db
+    .select({ trackId: lovedTracks.trackId })
+    .from(lovedTracks)
+    .where(eq(lovedTracks.userId, userId))
+    .then((rows) => rows.map((row) => row.trackId));
+}
+
+export async function setLovedTrack(
+  userId: string,
+  trackId: number,
+  loved: boolean,
+) {
+  if (loved) {
+    await db
+      .insert(lovedTracks)
+      .values({ userId, trackId, lovedAt: new Date() })
+      .onConflictDoNothing();
+    return;
+  }
+
+  await db
+    .delete(lovedTracks)
+    .where(
+      and(eq(lovedTracks.userId, userId), eq(lovedTracks.trackId, trackId)),
+    );
 }
 
 export async function countArtists(userId: string) {

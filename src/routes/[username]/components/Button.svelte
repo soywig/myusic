@@ -5,6 +5,7 @@
   let {
     variant = "secondary",
     icon: Icon,
+    iconSize = 24,
     children,
     link = false,
     class: className,
@@ -12,6 +13,7 @@
   }: {
     variant?: "primary" | "secondary" | "danger" | "borderless";
     icon?: Component<any>;
+    iconSize?: number;
     link?: boolean;
     children?: Snippet;
   } & HTMLButtonAttributes = $props();
@@ -35,7 +37,7 @@
   ]}
 >
   {#if Icon}
-    <Icon class={[children && "mr-2"]} stroke={1.5} size={24} />
+    <Icon class={[children && "mr-2"]} stroke={1.5} size={iconSize} />
   {/if}
   {#if children}
     {@render children()}

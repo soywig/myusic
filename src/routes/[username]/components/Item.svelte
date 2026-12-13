@@ -1,20 +1,29 @@
 <script lang="ts">
+  import { IconHeart, IconHeartFilled } from "@tabler/icons-svelte-runes";
+  import Button from "./Button.svelte";
+
   const {
     artUrl,
     lead,
     title,
     subtitle,
     size = "md",
+    trackId,
+    loved = false,
+    onToggleLove,
   }: {
     artUrl?: string;
     lead?: string;
     title: string;
     subtitle: string;
     size?: "md" | "lg" | "xl";
+    trackId?: number;
+    loved?: boolean;
+    onToggleLove?: (trackId: number) => void;
   } = $props();
 </script>
 
-<div class="flex">
+<div class="flex group relative">
   {#if lead}
     <p class="font-label w-[2ch] text-sm flex-none mr-4 my-auto text-right opacity-50">{lead}</p>
   {/if}
@@ -42,4 +51,19 @@
     </h3>
     <p class="text-sm font-body line-clamp-2">{subtitle}</p>
   </div>
+  {#if trackId !== undefined && onToggleLove}
+    <Button
+      variant="borderless"
+      icon={loved ? IconHeartFilled : IconHeart}
+      iconSize={20}
+      aria-label={loved ? "Unlove track" : "Love track"}
+      aria-pressed={loved}
+      onclick={() => onToggleLove(trackId)}
+      class={[
+        "ml-auto self-center p-1.5",
+        !loved &&
+          "opacity-0 group-hover:opacity-40 focus-visible:opacity-100 pointer-coarse:opacity-40",
+      ]}
+    />
+  {/if}
 </div>
