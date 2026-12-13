@@ -27,7 +27,7 @@
   usesTitleCase: boolean = false,
 )}
   <div
-    class="@container border border-gray-300 dark:border-gray-700 rounded py-4 {className}"
+    class="@container border border-current/30 rounded py-4 {className}"
   >
     <div class="flex justify-between items-center mb-4 mx-4">
       <h3 class="font-mono text-sm uppercase">{title}</h3>
@@ -48,7 +48,7 @@
           <button
             data-option
             class={[
-              "rounded border border-gray-300 whitespace-nowrap dark:border-gray-700 text-center flex justify-center items-center text-2xl cursor-pointer inset-ring-accent transition-colors",
+              "rounded border border-current/30 whitespace-nowrap text-center flex justify-center items-center text-2xl cursor-pointer inset-ring-accent transition-colors",
               option ? "px-6 py-4 grow" : "p-4 aspect-square",
               option,
               option === fontPrefs[id].font ? "inset-ring-2" : "",

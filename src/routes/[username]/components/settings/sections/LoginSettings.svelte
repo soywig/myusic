@@ -87,10 +87,10 @@
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 my-4">
     <form
       onsubmit={changeEmail}
-      class="flex w-full flex-col p-4 rounded border border-gray-300 dark:border-gray-700"
+      class="flex w-full flex-col p-4 rounded border border-current/30"
     >
       <h4 class="text-sm font-medium">Current email</h4>
-      <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+      <p class="text-sm text-current/60 mb-3">
         {$session.data?.user.email ?? ""}
       </p>
       <TextField
@@ -102,7 +102,7 @@
         required
       />
 
-      <p class="text-xs text-gray-600 dark:text-gray-400 mt-2">
+      <p class="text-xs text-current/60 mt-2">
         Email changes take effect immediately and are not verified.
       </p>
       {#if emailError}
@@ -124,7 +124,7 @@
 
     <form
       onsubmit={changePassword}
-      class="flex w-full flex-col gap-3 p-4 rounded border border-gray-300 dark:border-gray-700"
+      class="flex w-full flex-col gap-3 p-4 rounded border border-current/30"
     >
       <TextField
         label="Current password"

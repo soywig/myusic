@@ -150,7 +150,7 @@
 </script>
 
 <div
-  class="w-full h-[calc(100%-2rem)] overflow-y-auto bg-white dark:bg-black text-black dark:text-gray-50 rounded-t-lg mt-8"
+  class="w-full h-[calc(100%-2rem)] overflow-y-auto bg-white dark:bg-black text-black dark:text-white/95 rounded-t-lg mt-8"
   style=""
 >
   <div class="w-full max-w-3xl mx-auto p-4 sm:px-6 relative">
@@ -187,9 +187,9 @@
     <div
       in:fly={{ y: 16, duration: 150 }}
       out:fly={{ y: 16, duration: 100 }}
-      class="fixed flex flex-col sm:flex-row items-center justify-between bg-gray-200 dark:bg-neutral-900 shadow p-2 rounded bottom-4 left-4 right-4 mx-auto w-[calc(100%-2rem)] max-w-3xl"
+      class="fixed flex flex-col sm:flex-row items-center justify-between bg-neutral-200 dark:bg-neutral-900 shadow p-2 rounded bottom-4 left-4 right-4 mx-auto w-[calc(100%-2rem)] max-w-3xl"
     >
-      <p class="m-2 text-sm text-gray-500 dark:text-gray-400">
+      <p class="m-2 text-sm text-neutral-500 dark:text-neutral-400">
         You have unsaved changes.
       </p>
       <div class="flex gap-2 w-full sm:w-auto">

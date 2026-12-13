@@ -92,7 +92,7 @@
       {#if gradients.length > 1}
         <div
           class={[
-            "border border-gray-300 dark:border-gray-700 rounded-md flex overflow-hidden transition-[flex-grow] duration-300 ease-in-out sm:basis-0 sm:min-w-8",
+            "border border-current/30 rounded-md flex overflow-hidden transition-[flex-grow] duration-300 ease-in-out sm:basis-0 sm:min-w-8",
             showGradients ? "grow" : "grow-0",
           ]}
         >

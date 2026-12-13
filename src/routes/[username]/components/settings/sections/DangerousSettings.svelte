@@ -47,7 +47,7 @@
     class="my-4 rounded-md border border-red-300 p-4 pt-3.5 dark:border-red-900"
   >
     <h3 class="font-medium text-red-700 dark:text-red-400">Delete account</h3>
-    <p class="mt-1 mb-3 text-sm text-gray-700 dark:text-gray-300">
+    <p class="mt-1 mb-3 text-sm text-current/75">
       This permanently deletes your account, listens, and API keys. This cannot
       be undone.
     </p>
