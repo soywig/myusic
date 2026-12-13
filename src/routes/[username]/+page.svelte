@@ -5,6 +5,7 @@
   import Auth from "#lib/components/Auth.svelte";
   import Modal from "#lib/components/Modal.svelte";
   import type { ListenHistoryItem } from "#lib/listen-history.ts";
+  import type { ProfilePeriod } from "#lib/profile.ts";
   import { accentFor, secondaryColorFor, textColorFor } from "#lib/theme.ts";
   import { goto } from "$app/navigation";
   import {
@@ -88,15 +89,16 @@
         : `${data.displayName}'s Myusic`,
   );
 
-  const periodOptions = new Map([
+  const periodOptions = new Map<ProfilePeriod, string>([
     [1, "Last 24 hours"],
     [7, "Last 7 days"],
     [30, "Last 30 days"],
     [90, "Last 90 days"],
+    [180, "Last 180 days"],
     [365, "Last 365 days"],
   ]);
 
-  let hoveredDays: 1 | 7 | 30 | 90 | 365 | null = $state(null);
+  let hoveredDays: ProfilePeriod | null = $state(null);
 
   const theme = $derived(data.theme);
   const secondary = $derived(
@@ -436,13 +438,13 @@
               value={data.selectedDays}
               onchange={(e) =>
                 goto(`?days=${e.currentTarget.value}`, { reset: false })}
-              class="sm:hidden"
+              class="lg:hidden"
             >
               {#each periodOptions as option}
                 <option value={option[0]}>{option[1]}</option>
               {/each}
             </select>
-            <ul class="hidden sm:flex flex-row-reverse gap-4">
+            <ul class="hidden lg:flex flex-row-reverse gap-4">
               {#each periodOptions as option}
                 <a
                   href="?days={option[0]}"
@@ -451,7 +453,7 @@
                     hoveredDays = null;
                   }}
                   onmouseenter={() => {
-                    hoveredDays = option[0] as 1 | 7 | 30 | 90 | 365;
+                    hoveredDays = option[0];
                   }}
                   onmouseleave={() => {
                     hoveredDays = null;

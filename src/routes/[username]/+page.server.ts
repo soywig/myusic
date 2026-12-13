@@ -21,6 +21,7 @@ import { error } from "@sveltejs/kit";
 import { createHash } from "node:crypto";
 import { getFaviconForTheme } from "./favicon";
 import { hydrateTheme } from "./theme";
+import type { ProfilePeriod } from "#lib/profile.ts";
 
 type ProfileData = {
   displayName: string;
@@ -38,7 +39,7 @@ type ProfileData = {
   topAlbums?: Map<AlbumSummary, number>;
   topTracks?: Map<TrackSummary, number>;
   activity: Map<number, number>;
-  selectedDays: 1 | 7 | 30 | 90 | 365;
+  selectedDays: ProfilePeriod;
   theme: UserTheme;
 };
 
@@ -70,8 +71,8 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
   const nowListening = getPlayingNow(user.id);
 
   const n = Number(url.searchParams.get("days"));
-  const selectedDays = ([1, 7, 30, 90, 365].find((d) => d === n) ?? 7) as
-    1 | 7 | 30 | 90 | 365;
+  const selectedDays = ([1, 7, 30, 90, 180, 365].find((d) => d === n) ?? 7) as
+    ProfilePeriod;
   const period: [Date, Date] = [
     new Date(Date.now() - selectedDays * 24 * 60 * 60 * 1000),
     new Date(),
