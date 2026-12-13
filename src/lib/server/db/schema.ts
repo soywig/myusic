@@ -75,6 +75,20 @@ export const listen = sqliteTable(
   (t) => [uniqueIndex("listen_dedupe").on(t.userId, t.listenedAt, t.trackId)],
 );
 
+export const lovedTracks = sqliteTable(
+  "loved_tracks",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    trackId: integer("track_id")
+      .notNull()
+      .references(() => track.id),
+    lovedAt: integer("loved_at", { mode: "timestamp" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.trackId] })],
+);
+
 export type Listen = typeof listen.$inferSelect;
 export type Track = typeof track.$inferSelect;
 export type Album = typeof album.$inferSelect;
