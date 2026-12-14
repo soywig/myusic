@@ -10,7 +10,7 @@ import { sveltekitCookies } from "better-auth/svelte-kit";
 import { eq } from "drizzle-orm";
 
 export const auth = betterAuth({
-  baseUrl: ORIGIN,
+  baseURL: ORIGIN,
   trustedOrigins: [ORIGIN],
   secret: BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "sqlite" }),
