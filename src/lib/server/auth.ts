@@ -1,5 +1,6 @@
 import { db } from "#lib/server/db/index.ts";
 import { apikey, listen } from "#lib/server/db/schema.ts";
+import { defaultTheme, type UserTheme } from "#lib/theme.ts";
 import { BETTER_AUTH_SECRET, ORIGIN } from "$app/env/private";
 import { getRequestEvent } from "$app/server";
 import { apiKey } from "@better-auth/api-key";
@@ -8,6 +9,18 @@ import { betterAuth } from "better-auth/minimal";
 import { username } from "better-auth/plugins";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { eq } from "drizzle-orm";
+import { randomColorChances } from "./random-colors";
+
+const defaultRandomTheme: () => UserTheme = () => {
+  const randomIndex = Math.floor(Math.random() * randomColorChances.length);
+  return {
+    ...defaultTheme,
+    colors: {
+      ...defaultTheme.colors,
+      primary: randomColorChances[randomIndex],
+    },
+  };
+};
 
 export const auth = betterAuth({
   baseURL: ORIGIN,
@@ -18,7 +31,11 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       bio: { type: "string", required: true, defaultValue: "" },
-      theme: { type: "string", required: true, defaultValue: "" },
+      theme: {
+        type: "string",
+        required: false,
+        defaultValue: () => JSON.stringify(defaultRandomTheme()),
+      },
       pfpSource: { type: "string", required: true, defaultValue: "gravatar" },
     },
     changeEmail: {
