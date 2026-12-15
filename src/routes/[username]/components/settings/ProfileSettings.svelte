@@ -1,7 +1,7 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
   import { defaultTheme, type UserTheme } from "#lib/theme.ts";
-  import { invalidate } from "$app/navigation";
+  import { goto, invalidate } from "$app/navigation";
   import { IconX } from "@tabler/icons-svelte-runes";
   import { onMount } from "svelte";
   import { fly } from "svelte/transition";
@@ -41,23 +41,23 @@
   });
 
   async function applyChanges() {
-  if (!$session.data?.user) return;
+    if (!$session.data?.user) return;
 
-  const { error } = await authClient.updateUser({
-    name: displayName || username,
-    theme: JSON.stringify(theme),
-    bio,
-    pfpSource,
-  });
+    const { error } = await authClient.updateUser({
+      name: displayName || username,
+      theme: JSON.stringify(theme),
+      bio,
+      pfpSource,
+    });
 
-  if (error) {
-    console.error("Failed to update profile", error);
-    return;
+    if (error) {
+      console.error("Failed to update profile", error);
+      return;
+    }
+
+    await invalidate("app:user");
+    close();
   }
-
-  await invalidate("app:user");
-  close();
-}
 
   let apiKeys: {
     id: string;
@@ -89,9 +89,10 @@
 
   let areThereUnsavedChanges = $derived.by(() => {
     return (
-      displayName !== ($session.data?.user?.name === $session.data?.user?.username
-        ? ""
-        : $session.data?.user?.name) ||
+      displayName !==
+        ($session.data?.user?.name === $session.data?.user?.username
+          ? ""
+          : $session.data?.user?.name) ||
       bio !== $session.data?.user?.bio ||
       pfpSource !== ($session.data?.user?.pfpSource ?? "gravatar") ||
       JSON.stringify(theme) !==
@@ -132,7 +133,7 @@
   }
 
   async function connectScrobbler() {
-    // TODO: Implement scrobbler connection logic
+    goto("/i/connect");
   }
 
   async function deleteApiKey(id: string) {
@@ -156,11 +157,11 @@
 >
   <div class="w-full max-w-3xl mx-auto p-4 sm:px-6 relative">
     <Button
-    icon={IconX}
-    variant="borderless"
-    class="absolute top-4 right-4"
-    onclick={close}
-  />
+      icon={IconX}
+      variant="borderless"
+      class="absolute top-4 right-4"
+      onclick={close}
+    />
     <h1 class="text-4xl font-medium mt-12 mb-2 font-stretch-expanded">
       Edit Profile
     </h1>
@@ -209,10 +210,7 @@
         <Button
           variant="primary"
           class="w-full sm:w-auto text-center"
-          onclick={() => {
-            applyChanges();
-            close();
-          }}
+          onclick={applyChanges}
         >
           Apply Changes
         </Button>

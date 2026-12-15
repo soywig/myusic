@@ -1,12 +1,20 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+Pro&display=swap');
-@import 'tailwindcss';
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+Pro&display=swap");
+@import "tailwindcss";
 
 @theme {
-    --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, "Noto Sans", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    --font-serif: 'Source Serif Pro', Georgia, Cambria, "Times New Roman", Times, serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --font-mono-serif: 'Courier New', Courier, monospace, serif;
-    --font-comic: 'Comic Sans MS', "Comic Sans", 'Chalkboard SE', 'Chalkboard', 'Segoe Print', 'Bradley Hand', 'Marker Felt', cursive, sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial,
+    "Noto Sans", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif:
+    "Source Serif Pro", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  --font-mono-serif: "Courier New", Courier, monospace, serif;
+  --font-comic:
+    "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Chalkboard", "Segoe Print",
+    "Bradley Hand", "Marker Felt", cursive, sans-serif;
 }
 
 @theme inline {
@@ -36,11 +44,13 @@
 
 @utility cover-lightened {
   background-blend-mode: soft-light, normal;
-  background-image: radial-gradient(
-    62.5% 62.5% at 75% 25%,
-    rgba(255, 255, 255, 0.6) 0%,
-    rgba(0, 0, 0, 0.6) 100%
-  ), var(--cover-image-url);
+  background-image:
+    radial-gradient(
+      62.5% 62.5% at 75% 25%,
+      rgba(255, 255, 255, 0.6) 0%,
+      rgba(0, 0, 0, 0.6) 100%
+    ),
+    var(--cover-image-url);
 }
 
 @custom-variant dark {
@@ -56,21 +66,45 @@
 }
 
 @keyframes disc-float {
-  0%, 100% {
-    transform: perspective(900px) rotateX(8deg) rotateY(18deg) rotateZ(-1deg) translate3d(0, 0, 0);
+  0%,
+  100% {
+    transform: perspective(900px) rotateX(8deg) rotateY(18deg) rotateZ(-1deg)
+      translate3d(0, 0, 0);
   }
 
   50% {
-    transform: perspective(900px) rotateX(11deg) rotateY(14deg) rotateZ(0deg) translate3d(0, -1rem, 18px);
+    transform: perspective(900px) rotateX(11deg) rotateY(14deg) rotateZ(0deg)
+      translate3d(0, -1rem, 18px);
   }
 }
 
 @keyframes disc-wobble {
-  0%, 100% {
+  0%,
+  100% {
     rotate: -5deg;
   }
 
   50% {
     rotate: 5deg;
+  }
+}
+@keyframes fly-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+[data-transition="pop"]::view-transition-new(root) {
+  animation: fly-in 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-transition="fade"]::view-transition-new(root) {
+  animation: fade-in 200ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
