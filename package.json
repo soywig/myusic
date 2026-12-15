@@ -38,6 +38,9 @@
   },
   "dependencies": {
     "@better-auth/api-key": "^1.7.28",
+    "@expo-google-fonts/ibm-plex-mono": "^0.4.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@resvg/resvg-js": "^2.6.2",
     "@tabler/icons-svelte-runes": "^3.57.0",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",

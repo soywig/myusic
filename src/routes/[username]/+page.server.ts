@@ -1,7 +1,9 @@
+import type { ListenHistoryItem } from "#lib/listen-history.ts";
+import type { ProfilePeriod } from "#lib/profile.ts";
 import { type Artist } from "#lib/server/db/schema.ts";
 import { pfpUrlByArtistName } from "#lib/server/deezer.ts";
-import { getPlayingNow, type NowListening } from "#lib/server/playing-now.ts";
 import { mapListenEntry } from "#lib/server/listen-history.ts";
+import { getPlayingNow, type NowListening } from "#lib/server/playing-now.ts";
 import {
   countArtists,
   countListens,
@@ -15,13 +17,11 @@ import {
   type AlbumSummary,
   type TrackSummary,
 } from "#lib/server/query-helpers.ts";
-import type { ListenHistoryItem } from "#lib/listen-history.ts";
 import { defaultTheme, type UserTheme } from "#lib/theme.js";
 import { error } from "@sveltejs/kit";
-import { createHash } from "node:crypto";
 import { getFaviconForTheme } from "./favicon";
+import { pfpUrl } from "./pfp";
 import { hydrateTheme } from "./theme";
-import type { ProfilePeriod } from "#lib/profile.ts";
 
 type ProfileData = {
   displayName: string;
@@ -42,14 +42,6 @@ type ProfileData = {
   selectedDays: ProfilePeriod;
   theme: UserTheme;
 };
-
-function getGravatarUrl(email: string): string {
-  const emailHash = createHash("sha256")
-    .update(email.trim().toLowerCase())
-    .digest("hex");
-
-  return `https://gravatar.com/avatar/${emailHash}?s=1024&d=identicon`;
-}
 
 export async function load({ params, url, depends }): Promise<ProfileData> {
   depends("app:user");
@@ -75,25 +67,11 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
   const selectedDays =
     daysParameter === "all"
       ? ("all" as const)
-      : (([1, 7, 30, 90, 180, 365].find((d) => d === n) ?? 7) as
-          ProfilePeriod);
+      : (([1, 7, 30, 90, 180, 365].find((d) => d === n) ?? 7) as ProfilePeriod);
   const period: [Date | undefined, Date | undefined] =
     selectedDays === "all"
       ? [undefined, undefined]
-      : [
-          new Date(
-            Date.now() - selectedDays * 24 * 60 * 60 * 1000,
-          ),
-          new Date(),
-        ];
-
-  const pfpUrl = ["twitter", "github"].includes(user.pfpSource)
-    ? `https://unavatar.io/${user.pfpSource}/${params.username}?fallback=https://avatar.vercel.sh/${params.username}?size=256`
-    : "steam" === user.pfpSource
-      ? `https://unavatar.io/steam/id/${params.username}?fallback=https://avatar.vercel.sh/${params.username}?size=256`
-      : "gravatar" === user.pfpSource
-        ? getGravatarUrl(user.email)
-        : `https://avatar.vercel.sh/${params.username}?size=256`;
+      : [new Date(Date.now() - selectedDays * 24 * 60 * 60 * 1000), new Date()];
 
   const topTracks = await getTopTracksByUser(user, 10, period);
   const topArtists = await getTopArtistsByUser(user, 10, period);
@@ -104,8 +82,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
           [
             {
               ...artist,
-              pfpUrl:
-                (await pfpUrlByArtistName(artist.name)) ?? artist.pfpUrl,
+              pfpUrl: (await pfpUrlByArtistName(artist.name)) ?? artist.pfpUrl,
             },
             artistListens,
           ] as const,
@@ -131,7 +108,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
   return {
     displayName: user.name,
     favicon: getFaviconForTheme(theme),
-    pfpUrl: pfpUrl,
+    pfpUrl: pfpUrl(user),
     joined: user.createdAt,
     totalListens: totalListens,
     totalArtists: totalArtists,

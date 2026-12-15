@@ -8,6 +8,7 @@
   import type { ProfilePeriod } from "#lib/profile.ts";
   import { accentFor, secondaryColorFor, textColorFor } from "#lib/theme.ts";
   import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   import {
     IconClock,
     IconDisc,
@@ -183,8 +184,10 @@
         `/api/user/${encodeURIComponent(params.username)}/listens?count=20&max_ts=${ts}`,
       );
       if (!res.ok) return;
-      const { count, listens }: { count: number; listens: ListenHistoryItem[] } =
-        await res.json();
+      const {
+        count,
+        listens,
+      }: { count: number; listens: ListenHistoryItem[] } = await res.json();
 
       doneScanningListens = count < 20;
       olderListens = [
@@ -211,10 +214,7 @@
   }
 
   const LIMIT = $session.data?.user ? 20000 : 200;
-  const allListens = $derived([
-    ...recentListens,
-    ...olderListens,
-  ]);
+  const allListens = $derived([...recentListens, ...olderListens]);
   const shownListens = $derived(
     $session.data ? allListens : allListens.slice(0, LIMIT),
   );
@@ -257,9 +257,45 @@
 
 <svelte:head>
   <title>{pageTitle}</title>
+  <meta
+    name="description"
+    content="{data.totalListens} listens since {data.joined.toLocaleDateString("en-US", { month: "long", year: "numeric" })} • {data.bio}"
+  />
   {#if oobColor}
     {@html `<style>html { --oob-color: ${oobColor}; }</style>`}
   {/if}
+  <meta
+    property="og:url"
+    content={`${page.url.origin}/${encodeURIComponent(params.username)}`}
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={pageTitle} />
+  <meta
+    property="og:description"
+    content="{data.totalListens} listens since {data.joined.toLocaleDateString("en-US", { month: "long", year: "numeric" })} • {data.bio}"
+  />
+  <meta
+    property="og:image"
+    content={`${page.url.origin}/${encodeURIComponent(params.username)}/og.png`}
+  />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="twitter:domain" content={page.url.hostname} />
+  <meta
+    property="twitter:url"
+    content={`${page.url.origin}/${encodeURIComponent(params.username)}`}
+  />
+  <meta name="twitter:title" content={pageTitle} />
+  <meta
+    name="twitter:description"
+    content="{data.totalListens} listens since {data.joined.toLocaleDateString("en-US", { month: "long", year: "numeric" })} • {data.bio}"
+  />
+  <meta
+    name="twitter:image"
+    content={`http://${page.url.hostname}/${encodeURIComponent(params.username)}/og.png`}
+  />
 </svelte:head>
 
 <div
@@ -344,7 +380,9 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     class="underline"
-                  >{segment.text}</a>
+                  >
+                    {segment.text}
+                  </a>
                 {:else}
                   {segment.text}
                 {/if}
@@ -439,7 +477,9 @@
                       subtitle={track.track.artistCredit}
                       trackId={track.track.id}
                       loved={lovedTrackIds.includes(track.track.id)}
-                      onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
+                      onToggleLove={userIsPageOwner
+                        ? toggleLovedTrack
+                        : undefined}
                       size="lg"
                     />
                   {:else}
@@ -654,7 +694,9 @@
                     artUrl={listen.artUrl}
                     trackId={listen.trackId}
                     loved={lovedTrackIds.includes(listen.trackId)}
-                    onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
+                    onToggleLove={userIsPageOwner
+                      ? toggleLovedTrack
+                      : undefined}
                   />
                 {/each}
                 {#if !doneScanningListens}
