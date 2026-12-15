@@ -9,7 +9,7 @@
 
   const transitions: Record<string, string> = {
     "/i/connect": "pop",
-    "/[username]": "fade",
+    "/[username]": "pop",
   };
 
   onNavigate((navigation) => {

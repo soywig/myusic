@@ -60,7 +60,7 @@
       return;
     }
     close();
-    goto(`/${data.user.username}`, { reset: true });
+    goto(`/i/connect`, { reset: true });
   }
 
   function submit() {

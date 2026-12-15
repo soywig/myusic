@@ -216,7 +216,14 @@
   <button
     class="group text-start bg-neutral-200 dark:bg-neutral-800 hover:not-disabled:bg-neutral-300 dark:hover:not-disabled:bg-neutral-700 px-4 py-2 rounded border border-current/5 overflow-hidden font-mono relative not-disabled:cursor-pointer transition-all active:not-disabled:scale-99 active:not-disabled:bg-green-200 active:not-disabled:dark:bg-green-800 disabled:opacity-50"
     onclick={() => {
-      if (text) navigator.clipboard.writeText(text);
+      if (text) {
+        try {
+          navigator.clipboard.writeText(text);
+        } catch (error) {
+          console.error("Failed to copy API key", error);
+          window.prompt("Copy your new API key:", text);
+        }
+      }
     }}
     disabled={text === null}
   >
@@ -242,5 +249,12 @@
 <style>
   :root {
     --user-accent: var(--color-indigo-600);
+    --oob-color: var(--color-neutral-50);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --oob-color: var(--color-neutral-950);
+    }
   }
 </style>

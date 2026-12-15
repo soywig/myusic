@@ -48,7 +48,7 @@
       </div>
     {:else}
       <div
-        class="text-center p-8 py-8 text-sm text-current/75 text-pretty"
+        class="text-center p-8 py-8 text-sm text-current/75 text-pretty flex flex-col items-center"
       >
         <IconMusic stroke={1.5} />
         <p class="my-3">
