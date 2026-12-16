@@ -6,7 +6,7 @@ import { getRequestEvent } from "$app/server";
 import { apiKey } from "@better-auth/api-key";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { betterAuth } from "better-auth/minimal";
-import { username } from "better-auth/plugins";
+import { admin, username } from "better-auth/plugins";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { eq } from "drizzle-orm";
 import { randomColorChances } from "./random-colors";
@@ -51,6 +51,7 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    admin(),
     username({
       usernameNormalization: (username) => username.toLowerCase(),
       displayUsername: false,
