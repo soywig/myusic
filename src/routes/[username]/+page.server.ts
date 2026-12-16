@@ -1,7 +1,6 @@
 import type { ListenHistoryItem } from "#lib/listen-history.ts";
 import type { ProfilePeriod } from "#lib/profile.ts";
 import { type Artist } from "#lib/server/db/schema.ts";
-import { pfpUrlByArtistName } from "#lib/server/deezer.ts";
 import { mapListenEntry } from "#lib/server/listen-history.ts";
 import { getPlayingNow, type NowListening } from "#lib/server/playing-now.ts";
 import {
@@ -82,7 +81,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
           [
             {
               ...artist,
-              pfpUrl: (await pfpUrlByArtistName(artist.name)) ?? artist.pfpUrl,
+              pfpUrl: `/api/assets/artists/${encodeURIComponent(artist.id)}/image`,
             },
             artistListens,
           ] as const,
