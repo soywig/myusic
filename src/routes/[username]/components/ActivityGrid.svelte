@@ -49,24 +49,42 @@
           {@const positionFromEnd = days.size - index}
           {@const includedInHover =
             hoveredDays === "all" ||
-            (typeof hoveredDays === "number" &&
-              hoveredDays >= positionFromEnd)}
-          {@const existanceOpc = tracksPlayed > 0 ? 1 : (1 / 8)}
+            (typeof hoveredDays === "number" && hoveredDays >= positionFromEnd)}
+          {@const existanceOpc = tracksPlayed > 0 ? 1 : 1 / 8}
           {@const activityOpc = Math.min(1, tracksPlayed / maxActivity)}
           {@const hoverOpc = hoveredDays ? (includedInHover ? 1 : 0.75) : 1}
           {@const opacity = (activityOpc * 0.8 + existanceOpc * 0.2) * hoverOpc}
-          <i
+          <div
             class={[
-              "size-4 rounded-xs select-none transition-opacity",
+              "group size-4 rounded-xs select-none transition-colors relative hover:z-10",
               hoveredDays
                 ? includedInHover
                   ? "scale-105"
                   : "scale-90"
                 : "scale-100",
-              tracksPlayed > 0 ? "bg-accent" : "bg-current",
+              tracksPlayed > 0 ? "bg-accent/(--opacity)" : "bg-current/2.5",
             ]}
-            style={`opacity: ${opacity};`}
-          ></i>
+            style={`--opacity: ${opacity * 100}%;`}
+          >
+            <div
+              class={[
+                "hidden group-hover:block absolute bg-neutral-200 dark:bg-neutral-800 text-current/90 px-2 py-1 text-xs rounded border border-current/5 shadow-xs opacity-90 text-nowrap",
+                (index) % 7 <= 2 ? "translate-y-full -bottom-2" : "-translate-y-full -top-2",
+                index < 14 ? "left-0" : index > 692 ? "right-0" : "-translate-x-1/2 left-1/2"
+              ]}
+            >
+              <p>
+                {new Date(
+                  day * 24 * 60 * 60 * 1000,
+                ).toLocaleDateString(navigator.language, {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </p>
+              <p>{tracksPlayed} listens</p>
+            </div>
+          </div>
         {/each}
       </div>
     </div>
