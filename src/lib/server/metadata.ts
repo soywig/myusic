@@ -1,7 +1,7 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "./db/index.ts";
-import { album, artist, track, trackArtist } from "./db/schema.ts";
-import { normalizeKey } from "./tracks.ts";
+import { album, artist, track } from "./db/schema.ts";
+import { getTrackScrobble, normalizeKey } from "./tracks.ts";
 import type { Scrobble } from "#lib/scrobble.ts";
 import { findCoverArt } from "./musicbrainz/artwork.ts";
 import { findRecording, findReleaseGroupMbid } from "./musicbrainz/search.ts";
@@ -26,58 +26,26 @@ export async function resolveTrack(scrobble: Scrobble): Promise<Scrobble | null>
   }
 }
 
-export async function enrichTrack(trackId: number): Promise<void> {
-  const [row] = await db
-    .select({ track, album })
-    .from(track)
-    .leftJoin(album, eq(track.albumId, album.id))
-    .where(eq(track.id, trackId))
-    .limit(1);
-  if (!row) return;
+export async function enrichTrack(
+  trackId: number,
+): Promise<Scrobble | null> {
+  const stored = await getTrackScrobble(trackId);
+  if (!stored) return null;
+  const { track: trackRow, album: albumRow, artists, scrobble } = stored;
 
   if (
-    row.track.checkedAt &&
-    Date.now() - row.track.checkedAt.getTime() < LOOKUP_RETRY_MS
+    trackRow.checkedAt &&
+    Date.now() - trackRow.checkedAt.getTime() < LOOKUP_RETRY_MS
   ) {
-    return;
+    return scrobble;
   }
 
-  const artistRows = await db
-    .select({ artist })
-    .from(trackArtist)
-    .innerJoin(artist, eq(trackArtist.artistId, artist.id))
-    .where(eq(trackArtist.trackId, trackId))
-    .orderBy(asc(trackArtist.position));
-  const artUrl = row.album?.artUrl ?? row.track.artUrl;
-  const scrobble: Scrobble = {
-    artist: row.track.artistCredit,
-    artists: artistRows.map(({ artist: artistItem }) => artistItem.name),
-    artistMbids: artistRows.map(
-      ({ artist: artistItem }) => artistItem.mbid ?? undefined,
-    ),
-    title: row.track.title,
-    ...(row.album ? { album: row.album.title } : {}),
-    ...(row.track.durationMs === null
-      ? {}
-      : { durationMs: row.track.durationMs }),
-    ...(row.track.isrc ? { isrc: row.track.isrc } : {}),
-    ...(artUrl ? { artUrl } : {}),
-    ...(row.album?.releaseMbid
-      ? { releaseMbid: row.album.releaseMbid }
-      : {}),
-    ...(row.album?.releaseGroupMbid
-      ? { releaseGroupMbid: row.album.releaseGroupMbid }
-      : {}),
-    ...(row.track.recordingMbid
-      ? { recordingMbid: row.track.recordingMbid }
-      : {}),
-  };
   const primaryArtistName = scrobble.artists?.[0] ?? scrobble.artist;
   const primaryArtist =
-    artistRows.find(
-      ({ artist: artistItem }) =>
+    artists.find(
+      (artistItem) =>
         normalizeKey(artistItem.name) === normalizeKey(primaryArtistName),
-    ) ?? artistRows[0];
+    ) ?? artists[0];
   const enhanced = await resolveTrack(scrobble);
   const checkedAt = new Date();
   await db
@@ -90,21 +58,21 @@ export async function enrichTrack(trackId: number): Promise<void> {
       ...(enhanced?.recordingMbid === undefined
         ? {}
         : { recordingMbid: enhanced.recordingMbid }),
-      ...(enhanced?.artUrl && !row.track.artUrl
+      ...(enhanced?.artUrl && !trackRow.artUrl
         ? { artUrl: enhanced.artUrl }
         : {}),
       checkedAt,
     })
-    .where(eq(track.id, trackId));
+    .where(eq(track.id, trackRow.id));
 
-  let resolvedAlbum = row.album;
+  let resolvedAlbum = albumRow;
   if (!resolvedAlbum && enhanced?.album && primaryArtist) {
     const albumRows = await db
       .insert(album)
       .values({
-        key: normalizeKey(primaryArtist.artist.name, enhanced.album),
+        key: normalizeKey(primaryArtist.name, enhanced.album),
         title: enhanced.album,
-        artistId: primaryArtist.artist.id,
+        artistId: primaryArtist.id,
         artUrl: enhanced.artUrl,
         releaseMbid: enhanced.releaseMbid,
         releaseGroupMbid: enhanced.releaseGroupMbid,
@@ -143,16 +111,18 @@ export async function enrichTrack(trackId: number): Promise<void> {
   }
 
   if (enhanced?.artistMbids) {
-    for (const [index, artistItem] of artistRows.entries()) {
+    for (const [index, artistItem] of artists.entries()) {
       const mbid = enhanced.artistMbids[index];
-      if (mbid && !artistItem.artist.mbid) {
+      if (mbid && !artistItem.mbid) {
         await db
           .update(artist)
           .set({ mbid })
-          .where(eq(artist.id, artistItem.artist.id));
+          .where(eq(artist.id, artistItem.id));
       }
     }
   }
+
+  return enhanced ?? scrobble;
 }
 
 async function enhanceScrobble(scrobble: Scrobble): Promise<Scrobble | null> {

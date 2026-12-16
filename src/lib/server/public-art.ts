@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { NowListening } from "./playing-now.ts";
+import type { NowListeningMetadata } from "./playing-now.ts";
 
 type HasArt = { id: number; artUrl: string | null };
 
@@ -23,16 +23,24 @@ export const artHash = (url: string) =>
   createHash("sha256").update(url).digest("hex").slice(0, 16);
 
 export const publicNowPlaying = (
-  track: NowListening,
-  username: string,
+  track: NowListeningMetadata,
   origin?: string,
 ) => {
-  const imagePath = track.artUrl
-    ? `/api/assets/now-playing/${encodeURIComponent(username)}/image?v=${artHash(track.artUrl)}`
-    : undefined;
+  const imagePath =
+    track.albumArtUrl && track.albumId
+      ? `/api/assets/albums/${track.albumId}/image`
+      : track.artUrl
+        ? `/api/assets/tracks/${track.trackId}/image`
+        : undefined;
+  const {
+    trackId: _trackId,
+    albumId: _albumId,
+    albumArtUrl: _albumArtUrl,
+    ...rest
+  } = track;
 
   return {
-    ...track,
+    ...rest,
     artUrl: imagePath
       ? origin
         ? new URL(imagePath, origin).toString()

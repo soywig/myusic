@@ -4,9 +4,12 @@ import {
   mapListenBrainzToScrobble,
   parseListenBrainzSubmissionItem,
 } from "#lib/listenbrainz.ts";
-import { resolveTrack } from "../metadata.ts";
-import { getPlayingNow, setPlayingNow } from "../playing-now.ts";
-import { saveListens } from "../listens.ts";
+import { enrichTrack } from "../metadata.ts";
+import {
+  getPlayingNow,
+  setPlayingNow,
+} from "../playing-now.ts";
+import { saveListens, saveTrackMetadata } from "../listens.ts";
 
 function invalidRequest(error: string) {
   return Response.json({ code: 400, error }, { status: 400 });
@@ -59,12 +62,16 @@ export async function submitListenBrainzPayload(
 
     const scrobble = mapListenBrainzToScrobble(item);
     const startedAt = Date.now();
-    setPlayingNow(userId, { ...scrobble, startedAt });
-    resolveTrack(scrobble)
-      .then((enhanced) => {
-        if (enhanced && getPlayingNow(userId)?.startedAt === startedAt) {
-          setPlayingNow(userId, { ...enhanced, startedAt });
-        }
+    const trackId = saveTrackMetadata(scrobble);
+    const nowListening = { trackId, startedAt };
+    setPlayingNow(userId, nowListening, scrobble.durationMs);
+    enrichTrack(trackId)
+      .then((meta) => {
+        if (getPlayingNow(userId) !== nowListening) return;
+        const remaining = meta?.durationMs
+          ? meta.durationMs - (Date.now() - startedAt)
+          : undefined;
+        setPlayingNow(userId, nowListening, remaining);
       })
       .catch((error) => console.error("[Track Metadata Lookup Failed]", error));
 

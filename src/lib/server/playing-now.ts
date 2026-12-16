@@ -1,6 +1,9 @@
+import { getTrackScrobble } from "./tracks.ts";
 import type { Scrobble } from "#lib/scrobble.ts";
 
-export type NowListening = Scrobble & { startedAt: number };
+export type NowListening = { trackId: number; startedAt: number };
+export type NowListeningMetadata = Scrobble &
+  NowListening & { albumId: number | null; albumArtUrl?: string };
 
 type Listener = (track: NowListening | null) => void;
 
@@ -12,10 +15,26 @@ export function getPlayingNow(userId: string): NowListening | null {
   return currentState.get(userId) ?? null;
 }
 
-export function setPlayingNow(userId: string, track: NowListening | null) {
-  if (track) currentState.set(userId, track);
-  else currentState.delete(userId);
+export async function getPlayingNowMetadata(
+  userId: string,
+  playingNow = getPlayingNow(userId),
+): Promise<NowListeningMetadata | null> {
+  if (!playingNow) return null;
 
+  const stored = await getTrackScrobble(playingNow.trackId);
+  if (!stored || getPlayingNow(userId) !== playingNow) return null;
+
+  return {
+    ...stored.scrobble,
+    ...playingNow,
+    albumId: stored.album?.id ?? null,
+    ...(stored.album?.artUrl
+      ? { albumArtUrl: stored.album.artUrl }
+      : {}),
+  };
+}
+
+function notifyListeners(userId: string) {
   listeners.get(userId)?.forEach((listener) => {
     try {
       listener(currentState.get(userId) ?? null);
@@ -23,16 +42,26 @@ export function setPlayingNow(userId: string, track: NowListening | null) {
       console.error("Playing-now listener failed", error);
     }
   });
+}
+
+export function setPlayingNow(
+  userId: string,
+  nowListening: NowListening | null,
+  durationMs?: number,
+) {
+  if (nowListening) currentState.set(userId, nowListening);
+  else currentState.delete(userId);
+
+  notifyListeners(userId);
 
   clearTimeout(timers.get(userId));
-  if (track) {
-    const durationMs = track.durationMs ?? 5 * 60 * 1000;
+  if (nowListening) {
     timers.set(
       userId,
       setTimeout(() => {
         timers.delete(userId);
         setPlayingNow(userId, null);
-      }, durationMs + 5000),
+      }, (durationMs ?? 5 * 60 * 1000) + 5000),
     );
   } else {
     timers.delete(userId);

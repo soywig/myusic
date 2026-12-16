@@ -1,7 +1,7 @@
 import { ORIGIN } from "$app/env/private";
 import type { Album, Artist, Listen, Track } from "../db/schema.ts";
 import { publicAlbum, publicNowPlaying, publicTrack } from "../public-art.ts";
-import type { NowListening } from "../playing-now.ts";
+import type { NowListeningMetadata } from "../playing-now.ts";
 import type { Scrobble } from "#lib/scrobble.ts";
 
 function mapScrobbleToListenBrainzMetadata(scrobble: Scrobble) {
@@ -76,14 +76,10 @@ export function mapListenToListenBrainz(
 }
 
 export function mapPlayingNowToListenBrainz(
-  track: NowListening,
+  track: NowListeningMetadata,
   userName: string,
 ) {
-  const { startedAt: _startedAt, ...scrobble } = publicNowPlaying(
-    track,
-    userName,
-    ORIGIN,
-  );
+  const { startedAt: _startedAt, ...scrobble } = publicNowPlaying(track, ORIGIN);
   return {
     playing_now: true,
     track_metadata: mapScrobbleToListenBrainzMetadata(scrobble),

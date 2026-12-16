@@ -5,6 +5,10 @@ import { listen } from "./db/schema";
 import { enrichTrack } from "./metadata";
 import { getOrCreateTrack } from "./tracks";
 
+export function saveTrackMetadata(scrobble: Scrobble) {
+  return db.transaction((tx) => getOrCreateTrack(tx, scrobble));
+}
+
 export function saveListens(
   userId: string,
   items: { listenedAt: Date; scrobble: Scrobble }[],

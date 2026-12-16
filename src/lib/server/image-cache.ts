@@ -1,5 +1,12 @@
 // src/lib/server/image-cache.ts
-import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  readFile,
+  rename,
+  rm,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const DIR = process.env.IMAGE_CACHE_DIR ?? ".cache/images";
@@ -43,6 +50,10 @@ function isAllowedUrl(value: string) {
 
 function isMissingFile(error: unknown) {
   return error instanceof Error && "code" in error && error.code === "ENOENT";
+}
+
+function isDirectory(error: unknown) {
+  return error instanceof Error && "code" in error && error.code === "EISDIR";
 }
 
 async function cancelBody(body: ReadableStream<Uint8Array> | null) {
@@ -96,7 +107,11 @@ export async function cachedImage(
     if (imageType(cached)) return cached;
     await unlink(path);
   } catch (error) {
-    if (!isMissingFile(error)) throw error;
+    if (isDirectory(error) && /^album\/\d+$/.test(key)) {
+      await rm(path, { recursive: true, force: true });
+    } else if (!isMissingFile(error)) {
+      throw error;
+    }
   }
 
   const url = await getUrl();

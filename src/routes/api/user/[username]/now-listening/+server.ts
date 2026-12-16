@@ -1,6 +1,10 @@
 import { getUserByUsername } from "#lib/server/query-helpers.ts";
 import { publicNowPlaying } from "#lib/server/public-art.ts";
-import { getPlayingNow, subscribe } from "#lib/server/playing-now.ts";
+import {
+  getPlayingNow,
+  getPlayingNowMetadata,
+  subscribe,
+} from "#lib/server/playing-now.ts";
 import { error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 
@@ -25,12 +29,21 @@ export const GET: RequestHandler = async ({ params, request }) => {
 
   const stream = new ReadableStream({
     start(controller) {
-      const send = (track: ReturnType<typeof getPlayingNow>) => {
+      const send = async (track: ReturnType<typeof getPlayingNow>) => {
         try {
+          const metadata = track
+            ? await getPlayingNowMetadata(user.id, track)
+            : null;
+          if (
+            (track && (!metadata || getPlayingNow(user.id) !== track)) ||
+            (!track && getPlayingNow(user.id))
+          ) {
+            return;
+          }
           controller.enqueue(
             encoder.encode(
               `data: ${JSON.stringify(
-                track && publicNowPlaying(track, params.username),
+                metadata && publicNowPlaying(metadata),
               )}\n\n`,
             ),
           );

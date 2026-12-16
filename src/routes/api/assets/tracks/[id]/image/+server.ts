@@ -1,6 +1,7 @@
 import { db } from "#lib/server/db/index.js";
 import { track } from "#lib/server/db/schema.js";
 import { cachedImage, imageResponse } from "#lib/server/image-cache.ts";
+import { artHash } from "#lib/server/public-art.ts";
 import { eq } from "drizzle-orm";
 import type { RequestHandler } from "./$types";
 
@@ -10,13 +11,13 @@ export const GET: RequestHandler = async ({ params }) => {
     return new Response(null, { status: 404 });
   }
 
-  const image = await cachedImage(`track/${id}`, async () => {
-    const [row] = await db
-      .select({ artUrl: track.artUrl })
-      .from(track)
-      .where(eq(track.id, id));
-    return row?.artUrl;
-  });
+  const [row] = await db
+    .select({ artUrl: track.artUrl })
+    .from(track)
+    .where(eq(track.id, id));
+  const image = row?.artUrl
+    ? await cachedImage(`track/${id}/${artHash(row.artUrl)}`, async () => row.artUrl)
+    : null;
 
   return imageResponse(image, 604800);
 };

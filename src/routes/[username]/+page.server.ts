@@ -8,7 +8,7 @@ import {
   publicNowPlaying,
   publicTrack,
 } from "#lib/server/public-art.ts";
-import { getPlayingNow, type NowListening } from "#lib/server/playing-now.ts";
+import { getPlayingNowMetadata } from "#lib/server/playing-now.ts";
 import {
   countArtists,
   countListens,
@@ -37,7 +37,7 @@ type ProfileData = {
   totalArtists: number;
   lovedTracks: number[];
   bio: string;
-  nowListening?: NowListening;
+  nowListening?: ReturnType<typeof publicNowPlaying>;
   obsession?: TrackSummary;
   recentListens: ListenHistoryItem[];
   topArtists?: Map<Artist, number>;
@@ -64,8 +64,6 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
       getLovedTracks(user.id),
       getActivity(user.id),
     ]);
-
-  const nowListening = getPlayingNow(user.id);
 
   const daysParameter = url.searchParams.get("days");
   const n = Number(daysParameter);
@@ -110,6 +108,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
         ] as const,
     ),
   );
+  const nowListening = await getPlayingNowMetadata(user.id);
 
   const days: number[] = Array.from(
     { length: 700 + new Date().getDay() },
@@ -135,7 +134,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     lovedTracks,
     bio: user.bio,
     nowListening: nowListening
-      ? publicNowPlaying(nowListening, params.username)
+      ? publicNowPlaying(nowListening)
       : undefined,
     obsession: undefined,
     recentListens: recentListens.map(mapListenEntry),
