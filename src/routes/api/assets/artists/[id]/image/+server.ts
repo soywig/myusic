@@ -1,15 +1,21 @@
 import { db } from "#lib/server/db/index.js";
 import { artist } from "#lib/server/db/schema.js";
 import { pfpUrlByArtistName } from "#lib/server/deezer.js";
+import { cachedImage } from "#lib/server/image-cache.ts";
 import { eq } from "drizzle-orm";
 
 export const GET = async ({ params }) => {
   const id = Number(params.id);
-  const name = (await db.select().from(artist).where(eq(artist.id, id)))[0]
-    .name;
-  if (!name) return new Response(null, { status: 404 });
-  const pfpUrl = await pfpUrlByArtistName(name);
-  if (!pfpUrl) return new Response(null, { status: 404 });
-  const pfpResponse = await fetch(pfpUrl);
-  return new Response(pfpResponse.body);
+  const image = await cachedImage(`artist/${id}`, async () => {
+    const [row] = await db.select().from(artist).where(eq(artist.id, id));
+    return row ? pfpUrlByArtistName(row.name) : null;
+  });
+  if (!image) return new Response(null, { status: 404 });
+
+  return new Response(new Uint8Array(image), {
+    headers: {
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=604800", // 1 week
+    },
+  });
 };

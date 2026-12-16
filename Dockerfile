@@ -18,7 +18,8 @@ FROM node:22-slim AS runtime
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8080 \
-    DATABASE_URL=/data/myusic.db
+    DATABASE_URL=/data/myusic.db \
+    IMAGE_CACHE_DIR=/data/images
 
 WORKDIR /app
 
