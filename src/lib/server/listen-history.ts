@@ -1,5 +1,6 @@
 import type { ListenHistoryItem } from "#lib/listen-history.ts";
 import type { Scrobble } from "#lib/scrobble.ts";
+import { publicAlbum, publicTrack } from "./public-art.ts";
 import type { ListenWithTrack } from "./query-helpers.ts";
 
 export function mapListenEntry({
@@ -8,7 +9,8 @@ export function mapListenEntry({
   album,
   artists,
 }: ListenWithTrack): ListenHistoryItem {
-  const artUrl = album?.artUrl ?? track.artUrl;
+  const artUrl =
+    (album && publicAlbum(album).artUrl) ?? publicTrack(track).artUrl;
   const artistMbids = artists.flatMap((artist) =>
     artist.mbid ? [artist.mbid] : [],
   );

@@ -2,6 +2,12 @@ import type { ListenHistoryItem } from "#lib/listen-history.ts";
 import type { ProfilePeriod } from "#lib/profile.ts";
 import { type Artist } from "#lib/server/db/schema.ts";
 import { mapListenEntry } from "#lib/server/listen-history.ts";
+import {
+  publicAlbum,
+  publicArtist,
+  publicNowPlaying,
+  publicTrack,
+} from "#lib/server/public-art.ts";
 import { getPlayingNow, type NowListening } from "#lib/server/playing-now.ts";
 import {
   countArtists,
@@ -75,20 +81,35 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
   const topTracks = await getTopTracksByUser(user, 10, period);
   const topArtists = await getTopArtistsByUser(user, 10, period);
   const topArtistsWithPictures = new Map(
-    await Promise.all(
-      [...topArtists].map(
-        async ([artist, artistListens]) =>
-          [
-            {
-              ...artist,
-              pfpUrl: `/api/assets/artists/${encodeURIComponent(artist.id)}/image`,
-            },
-            artistListens,
-          ] as const,
-      ),
-    ),
+    [...topArtists].map(([artist, count]) => [publicArtist(artist), count] as const),
   );
   const topAlbums = await getTopAlbumsByUser(user, 10, period);
+  const publicTopAlbums = new Map(
+    [...topAlbums].map(
+      ([summary, count]) =>
+        [
+          {
+            ...summary,
+            album: publicAlbum(summary.album),
+            artist: publicArtist(summary.artist),
+          },
+          count,
+        ] as const,
+    ),
+  );
+  const publicTopTracks = new Map(
+    [...topTracks].map(
+      ([summary, count]) =>
+        [
+          {
+            ...summary,
+            track: publicTrack(summary.track),
+            album: summary.album && publicAlbum(summary.album),
+          },
+          count,
+        ] as const,
+    ),
+  );
 
   const days: number[] = Array.from(
     { length: 700 + new Date().getDay() },
@@ -113,12 +134,14 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     totalArtists: totalArtists,
     lovedTracks,
     bio: user.bio,
-    nowListening: nowListening ?? undefined,
+    nowListening: nowListening
+      ? publicNowPlaying(nowListening, params.username)
+      : undefined,
     obsession: undefined,
     recentListens: recentListens.map(mapListenEntry),
     topArtists: topArtistsWithPictures,
-    topAlbums: topAlbums,
-    topTracks: topTracks,
+    topAlbums: publicTopAlbums,
+    topTracks: publicTopTracks,
     activity: activity,
     selectedDays: selectedDays,
     theme: theme,

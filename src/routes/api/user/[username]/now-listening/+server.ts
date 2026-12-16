@@ -1,4 +1,5 @@
 import { getUserByUsername } from "#lib/server/query-helpers.ts";
+import { publicNowPlaying } from "#lib/server/public-art.ts";
 import { getPlayingNow, subscribe } from "#lib/server/playing-now.ts";
 import { error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
@@ -24,10 +25,14 @@ export const GET: RequestHandler = async ({ params, request }) => {
 
   const stream = new ReadableStream({
     start(controller) {
-      const send = (track: unknown) => {
+      const send = (track: ReturnType<typeof getPlayingNow>) => {
         try {
           controller.enqueue(
-            encoder.encode(`data: ${JSON.stringify(track)}\n\n`),
+            encoder.encode(
+              `data: ${JSON.stringify(
+                track && publicNowPlaying(track, params.username),
+              )}\n\n`,
+            ),
           );
         } catch (error) {
           console.error("Failed to send now-listening update", error);

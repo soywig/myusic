@@ -1,4 +1,6 @@
+import { ORIGIN } from "$app/env/private";
 import type { Album, Artist, Listen, Track } from "../db/schema.ts";
+import { publicAlbum, publicNowPlaying, publicTrack } from "../public-art.ts";
 import type { NowListening } from "../playing-now.ts";
 import type { Scrobble } from "#lib/scrobble.ts";
 
@@ -35,7 +37,9 @@ export function mapListenToListenBrainz(
   artists: Artist[],
   userName: string,
 ) {
-  const artUrl = albumItem?.artUrl ?? trackItem.artUrl;
+  const localArtUrl =
+    (albumItem && publicAlbum(albumItem).artUrl) ??
+    publicTrack(trackItem).artUrl;
   const artistMbids = artists.flatMap((artist) =>
     artist.mbid ? [artist.mbid] : [],
   );
@@ -51,7 +55,7 @@ export function mapListenToListenBrainz(
       ? {}
       : { durationMs: trackItem.durationMs }),
     ...(trackItem.isrc ? { isrc: trackItem.isrc } : {}),
-    ...(artUrl ? { artUrl } : {}),
+    ...(localArtUrl ? { artUrl: new URL(localArtUrl, ORIGIN).toString() } : {}),
     ...(albumItem?.releaseMbid
       ? { releaseMbid: albumItem.releaseMbid }
       : {}),
@@ -75,7 +79,11 @@ export function mapPlayingNowToListenBrainz(
   track: NowListening,
   userName: string,
 ) {
-  const { startedAt: _startedAt, ...scrobble } = track;
+  const { startedAt: _startedAt, ...scrobble } = publicNowPlaying(
+    track,
+    userName,
+    ORIGIN,
+  );
   return {
     playing_now: true,
     track_metadata: mapScrobbleToListenBrainzMetadata(scrobble),

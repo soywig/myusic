@@ -1,5 +1,10 @@
 import { detectFormat } from "#lib/import-export.ts";
 import type { Scrobble } from "#lib/scrobble.ts";
+import {
+  publicAlbum,
+  publicArtist,
+  publicTrack,
+} from "./public-art.ts";
 import { z } from "zod";
 import type { User } from "./auth";
 import { saveListens } from "./listens";
@@ -76,7 +81,12 @@ export async function startExport(user: User): Promise<MyusicExportData> {
     user: {
       username: user.username ?? undefined,
     },
-    listens,
+    listens: listens.map((entry) => ({
+      ...entry,
+      track: publicTrack(entry.track),
+      album: entry.album && publicAlbum(entry.album),
+      artists: entry.artists.map(publicArtist),
+    })),
   };
 }
 
