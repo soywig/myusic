@@ -1,7 +1,7 @@
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import { error } from "@sveltejs/kit";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 
 const plexMonoMediumFont = join(
   dirname(
@@ -27,7 +27,6 @@ export const GET = async ({ params, url }) => {
     font: {
       fontFiles: [plexMonoMediumFont],
       loadSystemFonts: false,
-      defaultFontFamily: "IBM Plex Mono",
     },
   })
     .render()
@@ -36,7 +35,7 @@ export const GET = async ({ params, url }) => {
   return new Response(new Uint8Array(png), {
     headers: {
       "Content-Type": "image/png",
-      "Cache-Control": "public, max-age=0",
+      "Cache-Control": "public, max-age=3600",
     },
   });
 };
