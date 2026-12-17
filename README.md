@@ -20,11 +20,14 @@ services:
     environment:
       ORIGIN: "https://example.com" # replace with where your server can be reached
       BETTER_AUTH_SECRET: "2d19efblablabla" # generate one with `openssl rand -hex 32`
+      IMAGE_CACHE_DIR: "/data/cache/images"
     volumes:
       - myusic-data:/data # optionally replace myusic-data with your location of preference
+      # - myusic-cache:/data/cache # uncomment if you want to store cache separately
 
 volumes:
   myusic-data:
+  # myusic-cache: # uncomment if you uncommented the cache volume above
 ```
 
 but you can of course, use docker run too if you'd rather do that:
@@ -34,8 +37,10 @@ docker run -d \
   --name myusic \
   -p 8080:8080 \
   -v myusic-data:/data \
+  # -v myusic-cache:/data/cache \ # uncomment if you want to store cache separately
   -e ORIGIN=https://example.com \
   -e BETTER_AUTH_SECRET="$(openssl rand -hex 32)" \
+  -e IMAGE_CACHE_DIR=/data/cache/images \
   ghcr.io/soywig/myusic:main
 ```
 
