@@ -320,6 +320,9 @@
   >
     <Header
       {isSignUpEnabled}
+      onOpenAdmin={() => {
+        goto("/i/admin");
+      }}
       onOpenAuth={(modalType) => {
         authModalType = modalType;
         authModal = true;
