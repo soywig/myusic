@@ -57,6 +57,20 @@
       "when": 1797121060559,
       "tag": "0007_cool_proemial_gods",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797451704652,
+      "tag": "0008_nervous_scourge",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797509031391,
+      "tag": "0009_red_emma_frost",
+      "breakpoints": true
     }
   ]
 }

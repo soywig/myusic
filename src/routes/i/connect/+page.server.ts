@@ -1,4 +1,5 @@
 import { auth } from "#lib/server/auth.ts";
+import { getGlobals } from "#lib/server/global-settings.ts";
 import { ORIGIN } from "$app/env/private";
 import { redirect } from "@sveltejs/kit";
 
@@ -46,7 +47,7 @@ export async function load({ request }) {
       name: "Spotify (API Key)",
       description:
         "Available soon. Requires Spotify Premium. Connect your Spotify account using your own API key.",
-      available: false,
+      available: getGlobals().byokSpotifyEnabled,
       learnWhy: "example",
       icon: "spotify" as const,
     },

@@ -1,15 +1,17 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
   import { page } from "$app/state";
-  import { IconLogout, IconPencil } from "@tabler/icons-svelte-runes";
+  import { IconLogout, IconPencil, IconUserCog } from "@tabler/icons-svelte-runes";
   import Button from "./Button.svelte";
 
   const {
     isSignUpEnabled = true,
+    onOpenAdmin,
     onOpenAuth,
     onOpenUserSettings,
   }: {
     isSignUpEnabled?: boolean;
+    onOpenAdmin?: () => void;
     onOpenAuth: (modalType: "signIn" | "signUp") => void;
     onOpenUserSettings?: () => void;
   } = $props();
@@ -17,6 +19,7 @@
   const session = authClient.useSession();
 
   let username = $derived($session.data?.user?.username ?? undefined);
+  let viewerIsAdmin = $derived($session.data?.user?.role === "admin");
 </script>
 
 <header class="flex justify-between p-4">
@@ -43,6 +46,13 @@
   </div>
   <div class="flex gap-2 items-center">
     {#if username}
+      {#if viewerIsAdmin}
+      <Button
+        icon={IconUserCog}
+        variant="borderless"
+        onclick={onOpenAdmin}
+      />
+      {/if}
       {#if username == page.params.username}
         <Button
           icon={IconPencil}

@@ -89,6 +89,26 @@ export const lovedTracks = sqliteTable(
   (t) => [primaryKey({ columns: [t.userId, t.trackId] })],
 );
 
+export const globalSettings = sqliteTable("global_settings", {
+  id: integer("id").primaryKey(), // always 1
+  defaultPage: text("default_page", { enum: ["user", "about"] })
+    .notNull()
+    .default("user"),
+  defaultUserPage: text("default_user_page"),
+  signUpsEnabled: integer("sign_ups_enabled", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  byokSpotifyEnabled: integer("byok_spotify_enabled", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  imageCacheEnabled: integer("image_cache_enabled", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  userPfpsEnabled: integer("user_pfps_enabled", { mode: "boolean" })
+    .notNull()
+    .default(true),
+});
+
 export type Listen = typeof listen.$inferSelect;
 export type Track = typeof track.$inferSelect;
 export type Album = typeof album.$inferSelect;
