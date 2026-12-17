@@ -5,10 +5,12 @@ import { BETTER_AUTH_SECRET, ORIGIN } from "$app/env/private";
 import { getRequestEvent } from "$app/server";
 import { apiKey } from "@better-auth/api-key";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { admin, username } from "better-auth/plugins";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { eq } from "drizzle-orm";
+import { getGlobals } from "./global-settings";
 import { randomColorChances } from "./random-colors";
 
 const defaultRandomTheme: () => UserTheme = () => {
@@ -28,6 +30,13 @@ export const auth = betterAuth({
   secret: BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "sqlite" }),
   emailAndPassword: { enabled: true },
+  hooks: {
+    before: createAuthMiddleware(async (context) => {
+      if (context.path === "/sign-up/email" && !getGlobals().signUpsEnabled) {
+        throw new APIError("FORBIDDEN");
+      }
+    }),
+  },
   user: {
     additionalFields: {
       bio: { type: "string", required: true, defaultValue: "" },
