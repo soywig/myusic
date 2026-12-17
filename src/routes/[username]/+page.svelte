@@ -32,7 +32,7 @@
   import ProfileStats from "./components/ProfileStats.svelte";
   import ProfileSettings from "./components/settings/ProfileSettings.svelte";
   const { params, data }: PageProps = $props();
-  const isSignUpEnabled = true; // TODO: Make this configurable
+  const isSignUpEnabled = $derived(data.publicGlobals.signUpsEnabled);
 
   let authModal = $state(false);
   let authModalType = $state<"signIn" | "signUp">("signIn");
