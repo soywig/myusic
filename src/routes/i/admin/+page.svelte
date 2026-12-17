@@ -39,7 +39,7 @@
           bind:value={defaultPage}
         >
           <option value="user">User Page</option>
-          <option value="about">About Page</option>
+          <option value="about" disabled>About Page</option>
         </select>
       </div>
       {#if defaultPage === "user"}
@@ -73,6 +73,7 @@
           name="byokSpotifyEnabled"
           id="byokSpotifyEnabled"
           class="accent-accent"
+          disabled
           bind:checked={data.settings.byokSpotifyEnabled}
         />
       </div>
@@ -85,6 +86,7 @@
           name="imageCacheEnabled"
           id="imageCacheEnabled"
           class="accent-accent"
+          disabled
           bind:checked={data.settings.imageCacheEnabled}
         />
       </div>
@@ -97,6 +99,7 @@
           name="userPfpsEnabled"
           id="userPfpsEnabled"
           class="accent-accent"
+          disabled
           bind:checked={data.settings.userPfpsEnabled}
         />
       </div>
