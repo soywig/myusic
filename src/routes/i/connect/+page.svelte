@@ -1,5 +1,6 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
+  import Pager from "#lib/components/Pager.svelte";
   import { goto } from "$app/navigation";
   import {
     IconBrandLastfm,
@@ -8,9 +9,7 @@
     IconCopy,
     IconLoader2,
   } from "@tabler/icons-svelte-runes";
-  import { prefersReducedMotion } from "svelte/motion";
   import { MediaQuery } from "svelte/reactivity";
-  import { fly } from "svelte/transition";
   import Button from "../../[username]/components/Button.svelte";
   import type { PageProps } from "./$types";
 
@@ -31,8 +30,6 @@
   let selectedMethod = $state<(typeof data.methods)[number]["id"] | null>(null);
   let apiKey = $state<string | null>(null);
   let requestedApiKey = $state(false);
-
-  let direction = $state(1);
 
   $effect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
@@ -84,34 +81,14 @@
         </a>. Choose a connection method.
       </p>
     </header>
-    <main class="grid overflow-x-clip">
-      {#key currentStep}
-        <div
-          class="col-start-1 row-start-1 min-w-0"
-          in:fly={{
-            x: 24 * direction,
-            duration: prefersReducedMotion.current ? 0 : 200,
-          }}
-          out:fly={{
-            x: -24 * direction,
-            duration: prefersReducedMotion.current ? 0 : 200,
-          }}
-        >
-          {#if currentStep === "method"}
-            {@render methodStep()}
-          {:else}
-            {@render keyStep(
-              selectedMethod === "listenbrainz" ? "ListenBrainz" : "Last.fm",
-            )}
-          {/if}
-        </div>
-      {/key}
-    </main>
+    <Pager
+      current={currentStep === "method" ? 0 : 1}
+      pages={new Map([[0, methodStep], [1, keyStep]])}
+    />
     <footer class="flex flex-row justify-between mt-4">
       <Button
         onclick={() => {
           if (prevStep) {
-            direction = -1;
             currentStep = prevStep;
           } else {
             history.back();
@@ -125,7 +102,6 @@
         disabled={selectedMethod === null}
         onclick={() => {
           if (nextStep) {
-            direction = 1;
             currentStep = nextStep;
           } else {
             goto(`/${data.username}`);
@@ -165,7 +141,7 @@
   </div>
 {/snippet}
 
-{#snippet keyStep(platform: string)}
+{#snippet keyStep()}
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm p-4">
     <div class="flex flex-col">
       <h4
@@ -174,7 +150,8 @@
         1
       </h4>
       <p class="text-current/90">
-        In your client, look for the option to connect {platform} or compatible services.
+        In your client, look for the option to connect
+        {selectedMethod === "listenbrainz" ? "ListenBrainz" : "Last.fm"} or compatible services.
       </p>
     </div>
     <div class="flex flex-col">

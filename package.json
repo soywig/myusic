@@ -49,6 +49,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@tabler/icons-svelte-runes": "^3.57.0",
     "better-sqlite3": "^13.2.0",
+    "bits-ui": "^2.24.1",
     "culori": "^4.0.2",
     "drizzle-orm": "^0.45.4",
     "fontkit": "^3.1.1",
