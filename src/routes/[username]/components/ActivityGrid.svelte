@@ -68,7 +68,7 @@
           >
             <div
               class={[
-                "hidden group-hover:block absolute bg-neutral-200 dark:bg-neutral-800 text-current/90 px-2 py-1 text-xs rounded border border-current/5 shadow-xs opacity-90 text-nowrap",
+                "hidden group-hover:block absolute bg-neutral-100/80 dark:bg-neutral-900/80 text-current/75 px-2 py-1 text-xs rounded border border-current/5 shadow-xs text-nowrap backdrop-blur-xs",
                 (index) % 7 <= 2 ? "translate-y-full -bottom-2" : "-translate-y-full -top-2",
                 index < 14 ? "left-0" : index > 692 ? "right-0" : "-translate-x-1/2 left-1/2"
               ]}
