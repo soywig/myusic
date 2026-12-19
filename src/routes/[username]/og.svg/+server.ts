@@ -15,8 +15,7 @@ import {
 import comic from "@fontsource/comic-neue/files/comic-neue-latin-700-normal.woff?inline";
 import courier from "@fontsource/cousine/files/cousine-latin-700-normal.woff?inline";
 import serif from "@fontsource/gelasio/files/gelasio-latin-700-normal.woff?inline";
-import plexMonoFont from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?inline";
-import mono from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff?inline";
+import mono from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?inline";
 import { error } from "@sveltejs/kit";
 import { clampChroma, formatHex, interpolate } from "culori";
 import * as fontkit from "fontkit";
@@ -72,7 +71,7 @@ export const GET = async ({ params }) => {
     .replace("%template.pfp%", pfp)
     .replace("%template.disc%", disc)
     .replace("%template.title%", title)
-    .replace("%template.plexMonoFont%", plexMonoFont)
+    .replace("%template.plexMonoFont%", mono)
     .replace("%template.since%", since.toISOString().slice(0, 10))
     .replace("%template.listens%", listens.toLocaleString("en-US"))
     .replace("%template.artists%", artists.toLocaleString("en-US"))

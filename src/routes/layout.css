@@ -1,20 +1,42 @@
 @import url("https://fonts.googleapis.com/css2?family=Source+Serif+Pro&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght@1..144,-10..0,25..151,1..1000&display=swap');
+@font-face {
+  font-family: 'Mona Sans VF';
+  src:
+    url('#lib/assets/fonts/MonaSansVF[wdth,wght,opsz,ital].woff2') format('woff2 supports variations'),
+    url('#lib/assets/fonts/MonaSansVF[wdth,wght,opsz,ital].woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-optical-sizing: auto;
+}
+@font-face {
+  font-family: 'Mona Sans Mono VF';
+  src:
+    url('#lib/assets/fonts/MonaSansMonoVF[wdth,wght].woff2') format('woff2 supports variations'),
+    url('#lib/assets/fonts/MonaSansMonoVF[wdth,wght].woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+}
 @import "tailwindcss";
 
 @theme {
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial,
+    "Mona Sans VF", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial,
     "Noto Sans", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
     "Segoe UI Symbol", "Noto Color Emoji";
   --font-serif:
     "Source Serif Pro", Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Mona Sans Mono VF", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
   --font-mono-serif: "Courier New", Courier, monospace, serif;
   --font-comic:
     "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Chalkboard", "Segoe Print",
     "Bradley Hand", "Marker Felt", cursive, sans-serif;
+}
+
+.font-heading[style*="font-stretch"] {
+  font-family: "Google Sans Flex", var(--font-sans);
 }
 
 @theme inline {
@@ -24,9 +46,9 @@
   --color-foreground: var(--user-foreground);
   --color-accent: var(--user-accent);
 
-  --font-heading: var(--user-font-heading, --font-sans);
-  --font-body: var(--user-font-body, --font-sans);
-  --font-label: var(--user-font-label, --font-mono);
+  --font-heading: var(--user-font-heading, var(--font-sans));
+  --font-body: var(--user-font-body, var(--font-sans));
+  --font-label: var(--user-font-label, var(--font-mono));
 
   --animate-disc-float: disc-float 20s ease-in-out infinite;
   --animate-disc-wobble: disc-wobble 20s ease-in-out infinite;

@@ -1,5 +1,7 @@
 <script lang="ts">
   import favicon from "#lib/assets/favicon.svg";
+  import monaSansMono from "#lib/assets/fonts/MonaSansMonoVF[wdth,wght].woff2?url";
+  import monaSans from "#lib/assets/fonts/MonaSansVF[wdth,wght,opsz,ital].woff2?url";
   import { onNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import type { LayoutProps } from "./$types";
@@ -32,6 +34,8 @@
 
 <svelte:head>
   <link rel="icon" href={page.data.favicon ?? favicon} />
+  <link rel="preload" href={monaSans} as="font" type="font/woff2" crossorigin="anonymous" />
+  <link rel="preload" href={monaSansMono} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
 
 {@render children()}

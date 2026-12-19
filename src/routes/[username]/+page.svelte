@@ -226,11 +226,11 @@
   const clamp = (n: number, min: number, max: number) =>
     Math.min(max, Math.max(min, n));
 
-  const displayNameLength = $derived([...data.displayName].length);
-  const dNameWidth = $derived(
-    clamp(125 - (displayNameLength - 8) * 12.5, 50, 150),
-  );
-  const dNameWeight = $derived(clamp((21 - displayNameLength) * 100, 100, 900));
+  const len = $derived([...data.displayName].length);
+  const t = $derived(clamp((20 - len) / 16, 0, 1)); // 1 = short name, 0 = long
+
+  const dNameWidth = $derived(45 + t * 90); // 45 -> 135
+  const dNameWeight = $derived(100 + t * 700); // 100 -> 800
 
   let hero: Element;
 
@@ -259,7 +259,10 @@
   <title>{pageTitle}</title>
   <meta
     name="description"
-    content="{data.totalListens} listens since {data.joined.toLocaleDateString("en-US", { month: "long", year: "numeric" })} • {data.bio}"
+    content="{data.totalListens} listens since {data.joined.toLocaleDateString(
+      'en-US',
+      { month: 'long', year: 'numeric' },
+    )} • {data.bio}"
   />
   {#if oobColor}
     {@html `<style>html { --oob-color: ${oobColor}; }</style>`}
@@ -272,7 +275,10 @@
   <meta property="og:title" content={pageTitle} />
   <meta
     property="og:description"
-    content="{data.totalListens} listens since {data.joined.toLocaleDateString("en-US", { month: "long", year: "numeric" })} • {data.bio}"
+    content="{data.totalListens} listens since {data.joined.toLocaleDateString(
+      'en-US',
+      { month: 'long', year: 'numeric' },
+    )} • {data.bio}"
   />
   <meta
     property="og:image"
@@ -290,7 +296,10 @@
   <meta name="twitter:title" content={pageTitle} />
   <meta
     name="twitter:description"
-    content="{data.totalListens} listens since {data.joined.toLocaleDateString("en-US", { month: "long", year: "numeric" })} • {data.bio}"
+    content="{data.totalListens} listens since {data.joined.toLocaleDateString(
+      'en-US',
+      { month: 'long', year: 'numeric' },
+    )} • {data.bio}"
   />
   <meta
     name="twitter:image"
