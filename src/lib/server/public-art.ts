@@ -32,15 +32,9 @@ export const publicNowPlaying = (
       : track.artUrl
         ? `/api/assets/tracks/${track.trackId}/image`
         : undefined;
-  const {
-    trackId: _trackId,
-    albumId: _albumId,
-    albumArtUrl: _albumArtUrl,
-    ...rest
-  } = track;
 
   return {
-    ...rest,
+    ...track,
     artUrl: imagePath
       ? origin
         ? new URL(imagePath, origin).toString()

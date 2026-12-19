@@ -419,6 +419,9 @@
                   artUrl={nowListening.artUrl}
                   title={nowListening.title}
                   subtitle={nowListening.artist}
+                  trackId={nowListening.trackId}
+                  loved={lovedTrackIds.includes(nowListening.trackId)}
+                  onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
                   size="lg"
                 />
               </ProfileCard>
