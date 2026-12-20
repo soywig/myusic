@@ -22,27 +22,22 @@
       <div class="w-full min-h-32">
         {#each apiKeys as key}
           <div
-            class="group w-full text-sm hover:bg-current/5 flex justify-between items-center cursor-pointer"
+            class="group w-full text-sm flex justify-between items-center"
           >
             <div class="px-3 p-2 select-none flex items-center">
-              <IconKey class="mr-3" stroke={1.5} />
+              <IconKey class="mr-3" stroke={1.8} size={20} />
               <div class="flex flex-col">
                 <span class={[!key.name && "italic opacity-80 font-medium"]}>
                 {key.name ?? "Unused"}
               </span>
-              <span class="italic opacity-75">
+              <span class="text-xs opacity-80">
                 connected {key.createdAt
                   ? new Date(key.createdAt).toLocaleString()
                   : "Unknown"}
               </span>
               </div>
             </div>
-            <button
-              class="h-full mx-2 my-1 flex items-center justify-center hover:bg-current/5 cursor-pointer rounded"
-              onclick={() => onDelete(key.id)}
-            >
-              <IconX class="m-auto" stroke={1.5} />
-            </button>
+            <Button variant="borderless" class="mr-2 opacity-90" icon={IconX} onclick={() => onDelete(key.id)} />
           </div>
         {/each}
       </div>

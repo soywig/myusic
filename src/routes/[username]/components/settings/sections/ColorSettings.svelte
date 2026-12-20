@@ -104,9 +104,9 @@
             onclick={() => (showGradients = !showGradients)}
           >
             {#if showGradients}
-              <IconChevronRight stroke={1.5} />
+              <IconChevronRight stroke={1.8} size={20} class="opacity-90" />
               {:else}
-              <IconChevronLeft stroke={1.5} />
+              <IconChevronLeft stroke={1.8} size={20} class="opacity-90" />
             {/if}
           </button>
           <div
