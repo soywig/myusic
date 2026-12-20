@@ -43,8 +43,11 @@
   async function applyChanges() {
     if (!$session.data?.user) return;
 
+    const isUsernameBeingChanged = unsavedChanges.username;
+
     const { error } = await authClient.updateUser({
       name: displayName || username,
+      username: username,
       theme: JSON.stringify(theme),
       bio,
       pfpSource,
@@ -55,8 +58,11 @@
       return;
     }
 
-    await invalidate("app:user");
-    close();
+    if (isUsernameBeingChanged) {
+      goto(`/${username}`);
+    } else {
+      await invalidate("app:user");
+    }
   }
 
   let apiKeys: {
@@ -87,22 +93,26 @@
     }
   }
 
-  let areThereUnsavedChanges = $derived.by(() => {
-    return (
+  let unsavedChanges = $derived({
+    displayName:
       displayName !==
-        ($session.data?.user?.name === $session.data?.user?.username
-          ? ""
-          : $session.data?.user?.name) ||
-      bio !== $session.data?.user?.bio ||
-      pfpSource !== ($session.data?.user?.pfpSource ?? "gravatar") ||
+      ($session.data?.user?.name === $session.data?.user?.username
+        ? ""
+        : $session.data?.user?.name),
+    username: username !== $session.data?.user?.username,
+    bio: bio !== $session.data?.user?.bio,
+    pfpSource: pfpSource !== ($session.data?.user?.pfpSource ?? "gravatar"),
+    theme:
       JSON.stringify(theme) !==
-        JSON.stringify(
-          $session.data?.user?.theme
-            ? JSON.parse($session.data.user.theme)
-            : defaultTheme,
-        )
-    );
+      JSON.stringify(
+        $session.data?.user?.theme
+          ? JSON.parse($session.data.user.theme)
+          : defaultTheme,
+      ),
   });
+  let areThereUnsavedChanges = $derived(
+    Object.values(unsavedChanges).some((value) => value),
+  );
 
   async function generateAndCopyApiKey() {
     try {
