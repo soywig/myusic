@@ -1,7 +1,7 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
   import { page } from "$app/state";
-  import { IconLogout, IconPencil, IconUserCog } from "@tabler/icons-svelte-runes";
+  import { IconLoader2, IconLogout, IconPencil, IconUserCog } from "@tabler/icons-svelte-runes";
   import Button from "./Button.svelte";
 
   const {
@@ -45,7 +45,11 @@
     </a>
   </div>
   <div class="flex gap-2 items-center">
-    {#if username}
+    {#if $session.isPending}
+      <div class="p-1.5 opacity-80">
+        <IconLoader2 class="animate-spin" stroke={1.8} size={20} />
+      </div>
+    {:else if username}
       {#if viewerIsAdmin}
       <Button
         icon={IconUserCog}
