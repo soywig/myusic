@@ -9,13 +9,24 @@
 
   let { children }: LayoutProps = $props();
 
-  const transitions: Record<string, string> = {
-    "/i/connect": "pop",
-    "/[username]": "pop",
-  };
+  const transitions = [
+    { from: "/[username]", to: "/i/admin", name: "pop" },
+    { to: "/[username]", name: "pop" },
+    { to: "/i/connect", name: "pop" },
+  ];
+
+  const matches = (
+    p: string | RegExp | undefined,
+    id: string | null | undefined,
+  ) => p === undefined || (typeof p === "string" ? p === id : p.test(id ?? ""));
 
   onNavigate((navigation) => {
-    const name = transitions[navigation.to?.route.id ?? ""];
+    const name = transitions.find(
+      (r) =>
+        matches(r.from, navigation.from?.route.id) &&
+        matches(r.to, navigation.to?.route.id),
+    )?.name;
+
     if (!name || !document.startViewTransition) return;
 
     document.documentElement.dataset.transition = name;
@@ -34,8 +45,20 @@
 
 <svelte:head>
   <link rel="icon" href={page.data.favicon ?? favicon} />
-  <link rel="preload" href={monaSans} as="font" type="font/woff2" crossorigin="anonymous" />
-  <link rel="preload" href={monaSansMono} as="font" type="font/woff2" crossorigin="anonymous" />
+  <link
+    rel="preload"
+    href={monaSans}
+    as="font"
+    type="font/woff2"
+    crossorigin="anonymous"
+  />
+  <link
+    rel="preload"
+    href={monaSansMono}
+    as="font"
+    type="font/woff2"
+    crossorigin="anonymous"
+  />
 </svelte:head>
 
 {@render children()}

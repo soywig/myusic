@@ -9,13 +9,13 @@
 
 <form
   method="POST"
-  class="max-w-3xl mx-auto p-6"
+  class="w-full max-w-3xl mx-auto p-6"
   use:enhance={() =>
     ({ update }) =>
       update({ reset: false })}
 >
   <header class="flex justify-between items-end mt-6">
-    <h1 class="text-4xl font-stretch-expanded font-medium">Admin</h1>
+    <h1 class="text-4xl font-stretch-expanded font-medium">General</h1>
     <Button variant="primary" type="submit">Apply Changes</Button>
   </header>
   <main class="mt-4">
