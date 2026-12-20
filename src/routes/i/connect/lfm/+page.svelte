@@ -21,6 +21,10 @@
   });
 </script>
 
+<svelte:head>
+  <title>Grant Access to Your Myusic Account</title>
+</svelte:head>
+
 <div
   class="flex justify-center items-center w-full min-h-dvh h-fit p-6 pt-12 bg-neutral-50 dark:bg-neutral-950"
 >
@@ -38,7 +42,7 @@
     <header>
       <IconLink size={48} stroke={1.5} class="ms-1 mb-2" />
       <h1 class="text-4xl font-stretch-expanded font-medium wrap-anywhere">
-        Grant access to your Myusic account
+        Grant Access to Your Myusic Account?
       </h1>
     </header>
     <div class="px-2 py-6">

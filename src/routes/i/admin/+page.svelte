@@ -15,6 +15,10 @@
   let defaultPage = $derived(data.settings.defaultPage);
 </script>
 
+<svelte:head>
+  <title>Admin</title>
+</svelte:head>
+
 <div class="bg-white min-h-dvh dark:bg-neutral-950">
   <form
     method="POST"

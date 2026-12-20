@@ -62,6 +62,10 @@
   }
 </script>
 
+<svelte:head>
+  <title>Connect Your Client</title>
+</svelte:head>
+
 <div
   class="flex justify-center items-center w-full min-h-dvh h-fit p-6 pt-12 bg-neutral-50 dark:bg-neutral-950"
 >

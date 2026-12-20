@@ -16,6 +16,10 @@
   });
 </script>
 
+<svelte:head>
+  <title>It works!</title>
+</svelte:head>
+
 <div
   class="bg-neutral-50 dark:bg-neutral-950 text-black dark:text-neutral-50 flex items-center justify-center w-full min-h-dvh"
 >
