@@ -33,6 +33,8 @@
   --font-comic:
     "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Chalkboard", "Segoe Print",
     "Bradley Hand", "Marker Felt", cursive, sans-serif;
+
+    --breakpoint-xs: 22em;
 }
 
 .font-heading[style*="font-stretch"] {

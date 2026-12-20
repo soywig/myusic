@@ -67,7 +67,7 @@
 </svelte:head>
 
 <div
-  class="flex justify-center items-center w-full min-h-dvh h-fit p-6 pt-12 bg-neutral-50 dark:bg-neutral-950"
+  class="flex justify-center items-center w-full min-h-dvh h-fit p-4 pt-12 bg-neutral-50 dark:bg-neutral-950"
 >
   <div
     class="flex flex-col w-full max-w-5xl p-4 bg-neutral-100 dark:bg-neutral-900 rounded border border-current/5 shadow-xs"

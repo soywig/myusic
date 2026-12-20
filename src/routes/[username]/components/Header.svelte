@@ -1,7 +1,7 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
   import { page } from "$app/state";
-  import { IconLoader2, IconLogout, IconPencil, IconUserCog } from "@tabler/icons-svelte-runes";
+  import { IconLoader2, IconLogout, IconPencil, IconUser, IconUserCog } from "@tabler/icons-svelte-runes";
   import Button from "./Button.svelte";
 
   const {
@@ -25,11 +25,11 @@
 <header class="flex justify-between p-4">
   <div class="flex items-center">
     <a href="/" class="text-xs font-semibold px-3 py-1.5">myusic</a>
-    <span
-      class="border border-current/40 select-none rounded-full text-[0.625rem] font-mono font-medium uppercase px-1.5 py-0.75 m-1 mr-2"
+    <div
+      class="hidden xs:block border border-current/40 select-none rounded-full text-[0.625rem] font-mono font-medium case-label px-1.5 py-0.75 m-1 mr-2"
     >
       Alpha
-    </span>
+  </div>
     <a href="https://github.com/soywig/myusic" class="px-2 py-1">
       <svg
         role="img"
@@ -64,9 +64,10 @@
           onclick={onOpenUserSettings}
         />
       {/if}
-      <a href={`/${username}`} class="hover:underline text-sm px-3 py-1.5">
+      <Button href={`/${username}`} variant="borderless" link icon={IconUser} class="sm:hidden" />
+      <Button href={`/${username}`} variant="borderless" link class="hidden sm:flex">
         {username}
-      </a>
+      </Button>
       <Button
         icon={IconLogout}
         variant="borderless"

@@ -11,13 +11,13 @@
 </script>
 
 <div
-  class="items-center mt-8 px-8 py-4 border border-dashed border-current/30 rounded grid grid-cols-2 xl:flex gap-x-8 gap-y-6"
+  class="items-center mt-8 px-8 py-4 border border-dashed border-current/30 rounded grid grid-cols-1 xs:grid-cols-2 xl:flex gap-x-8 gap-y-6"
 >
   {#each stats as item}
     {@const Icon = item.icon}
     <div class="flex items-center gap-3">
       {#if item.icon}
-        <Icon stroke={1.5} />
+        <Icon stroke={1.5} class="shrink-0" />
       {/if}
       <div class="flex flex-col font-label">
         {#if item.lead}
