@@ -1,25 +1,10 @@
-import { auth } from "#lib/server/auth.js";
 import {
-  getGlobals,
   globalSettingsSchema,
   setGlobals,
   type GlobalSettings,
 } from "#lib/server/global-settings.ts";
-import { error, fail } from "@sveltejs/kit";
-
-async function checkPermissionFor(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers });
-  if (session?.user.role !== "admin") {
-    error(401, "Unauthorized");
-  }
-}
-
-export const load = async ({ request }) => {
-  await checkPermissionFor(request);
-  return {
-    settings: getGlobals(),
-  };
-};
+import { fail } from "@sveltejs/kit";
+import { checkPermissionFor } from "./utils";
 
 export const actions = {
   default: async ({ request }) => {
