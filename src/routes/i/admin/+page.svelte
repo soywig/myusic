@@ -30,7 +30,7 @@
         bind:value={defaultPage}
       >
         <option value="user">User Page</option>
-        <option value="about" disabled>About Page</option>
+        <option value="about">About Page</option>
       </select>
     </div>
     {#if defaultPage === "user"}
