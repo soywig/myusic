@@ -26,8 +26,6 @@ export const load = async ({ request, route, params, depends, url }) => {
     }
   }
 
-  console.log("url", url);
-
   if (url.pathname === "/") {
     if (loggedInUser) {
       redirect(302, `/${loggedInUser.username}`);
