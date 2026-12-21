@@ -1,8 +1,13 @@
 <script lang="ts">
+  import desktopScreenshot from "#lib/assets/desktop-screenshot.webp";
   import { authClient } from "#lib/auth.ts";
   import Button from "#lib/components/Button.svelte";
   import { goto } from "$app/navigation";
-  import { IconDice5, IconExternalLink, IconServer } from "@tabler/icons-svelte-runes";
+  import {
+    IconDice5,
+    IconExternalLink,
+    IconServer,
+  } from "@tabler/icons-svelte-runes";
   import { getContext } from "svelte";
   import Header from "../[username]/components/Header.svelte";
 
@@ -10,8 +15,8 @@
     onOpenAuth: (modalType: "signIn" | "signUp") => void;
   }>("header");
 
-  const session = authClient.useSession()
-  const signedInUser = $derived($session.data?.user)
+  const session = authClient.useSession();
+  const signedInUser = $derived($session.data?.user);
 
   async function onLucky() {
     const response = await fetch("/api/random-profile");
@@ -40,16 +45,20 @@
           track your tracks, own your stats, share your myusic.
         </h1>
         <div class="flex gap-4 mt-8">
-        {#if signedInUser?.username}
-        <Button href={`/${signedInUser.username}`} icon={IconExternalLink} variant="primary">
-            Go to your page
-          </Button>
-        {:else}
-        <Button variant="primary" onclick={() => onOpenAuth("signUp")}>
-            Sign up on myusic.net
-          </Button>
-        {/if}
-          
+          {#if signedInUser?.username}
+            <Button
+              href={`/${signedInUser.username}`}
+              icon={IconExternalLink}
+              variant="primary"
+            >
+              Go to your page
+            </Button>
+          {:else}
+            <Button variant="primary" onclick={() => onOpenAuth("signUp")}>
+              Sign up on myusic.net
+            </Button>
+          {/if}
+
           <Button
             href="https://github.com/soywig/myusic#host-your-instance"
             icon={IconServer}
@@ -58,6 +67,13 @@
           </Button>
           <Button icon={IconDice5} onclick={onLucky}>I'm Feeling Lucky</Button>
         </div>
+      </div>
+      <div class="screenshot-container perspective-midrange w-full flex justify-center">
+        <img
+          src={desktopScreenshot}
+          alt="Screenshot of Myusic"
+          class="rotate-x-12 w-3/4"
+        />
       </div>
     </div>
   </div>
