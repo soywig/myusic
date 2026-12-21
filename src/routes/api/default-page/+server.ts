@@ -5,7 +5,7 @@ export function GET() {
   const path =
     defaultPage === "user" && defaultUserPage
       ? `/${defaultUserPage}`
-      : "/about";
+      : "/myusic";
 
   return new Response(path);
 }

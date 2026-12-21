@@ -1,35 +1,50 @@
 <script lang="ts">
+  import logo from "#lib/assets/logo.svg?raw";
   import { authClient } from "#lib/auth.ts";
   import Button from "#lib/components/Button.svelte";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { IconLoader2, IconLogout, IconPencil, IconUser, IconUserCog } from "@tabler/icons-svelte-runes";
+  import {
+    IconLoader2,
+    IconLogout,
+    IconPencil,
+    IconUser,
+    IconUserCog,
+  } from "@tabler/icons-svelte-runes";
+  import { getContext } from "svelte";
 
-  const {
-    isSignUpEnabled = true,
-    onOpenAdmin,
-    onOpenAuth,
-    onOpenUserSettings,
-  }: {
-    isSignUpEnabled?: boolean;
-    onOpenAdmin?: () => void;
+  const { onOpenAuth, onOpenUserSettings } = getContext<{
     onOpenAuth: (modalType: "signIn" | "signUp") => void;
-    onOpenUserSettings?: () => void;
-  } = $props();
+    onOpenUserSettings: () => void;
+  }>("header");
+
+  const isSignUpEnabled = $derived(page.data.publicGlobals.signUpsEnabled);
+  const onOpenAdmin = () => {
+    goto("/i/admin");
+  };
 
   const session = authClient.useSession();
 
   let username = $derived($session.data?.user?.username ?? undefined);
   let viewerIsAdmin = $derived($session.data?.user?.role === "admin");
+
 </script>
 
 <header class="flex justify-between p-4">
   <div class="flex items-center">
-  <Button href="/" variant="borderless" class="text-xs font-semibold px-3 py-1.5" link>myusic</Button>
+    <Button
+      href="/"
+      variant="borderless"
+      class="text-xs font-semibold px-3 py-1.5"
+      link
+    >
+      <span class="*:scale-150 mr-2" aria-hidden="true">{@html logo}</span>
+    </Button>
     <div
       class="hidden xs:block border border-current/40 select-none rounded-full text-[0.625rem] font-mono font-medium case-label px-1.5 py-0.75 mx-1"
     >
       Alpha
-  </div>
+    </div>
     <Button
       href="https://github.com/soywig/myusic"
       variant="borderless"
@@ -56,11 +71,7 @@
       </div>
     {:else if username}
       {#if viewerIsAdmin}
-      <Button
-        icon={IconUserCog}
-        variant="borderless"
-        onclick={onOpenAdmin}
-      />
+        <Button icon={IconUserCog} variant="borderless" onclick={onOpenAdmin} />
       {/if}
       {#if username == page.params.username}
         <Button
@@ -69,8 +80,19 @@
           onclick={onOpenUserSettings}
         />
       {/if}
-      <Button href={`/${username}`} variant="borderless" link icon={IconUser} class="sm:hidden" />
-      <Button href={`/${username}`} variant="borderless" link class="hidden sm:flex">
+      <Button
+        href={`/${username}`}
+        variant="borderless"
+        link
+        icon={IconUser}
+        class="sm:hidden"
+      />
+      <Button
+        href={`/${username}`}
+        variant="borderless"
+        link
+        class="hidden sm:flex"
+      >
         {username}
       </Button>
       <Button

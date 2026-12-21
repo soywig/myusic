@@ -27,11 +27,11 @@
   );
 
   setContext("header", {
-    openAuth: (modalType: "signIn" | "signUp") => {
+    onOpenAuth: (modalType: "signIn" | "signUp") => {
       authModalType = modalType;
       authModal = true;
     },
-    openUserSettings: () => {
+    onOpenUserSettings: () => {
       userSettingsModal = true;
     },
   });
@@ -61,6 +61,8 @@
     { from: "/[username]", to: "/i/admin", name: "pop" },
     { to: "/[username]", name: "pop" },
     { to: "/i/connect", name: "pop" },
+    { to: "/", name: "pop" },
+    { to: "", name: "pop" }
   ];
 
   const matches = (

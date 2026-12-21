@@ -18,7 +18,7 @@
     IconSpiral,
   } from "@tabler/icons-svelte-runes";
   import { find as findLinks } from "linkifyjs";
-  import { getContext, untrack } from "svelte";
+  import { untrack } from "svelte";
   import type { PageProps } from "./$types";
   import ActivityGrid from "./components/ActivityGrid.svelte";
   import Header from "./components/Header.svelte";
@@ -27,10 +27,6 @@
   import ProfileCard from "./components/ProfileCard.svelte";
   import ProfileStats from "./components/ProfileStats.svelte";
   const { params, data }: PageProps = $props();
-  const { openAuth, openUserSettings } = getContext<{
-    openAuth: () => void;
-    openUserSettings: () => void;
-  }>("header");
   const isSignUpEnabled = $derived(data.publicGlobals.signUpsEnabled);
 
   let nowListening = $state(untrack(() => data.nowListening ?? null));
@@ -280,14 +276,7 @@
     bind:this={hero}
     class="[background:var(--user-background)] text-foreground border-foreground fill-foreground min-h-fit h-dvh lg:max-h-288 flex flex-col overflow-x-hidden"
   >
-    <Header
-      {isSignUpEnabled}
-      onOpenAdmin={() => {
-        goto("/i/admin");
-      }}
-      onOpenAuth={openAuth}
-      onOpenUserSettings={openUserSettings}
-    />
+    <Header />
     <div class="flex-1 px-4 sm:px-6">
       <div
         class="w-full max-w-360 h-full mx-auto grid grid-cols-1 lg:grid-cols-[2fr_3fr] lg:gap-6 pb-12"
