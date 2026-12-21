@@ -1,5 +1,6 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
+  import Button from "#lib/components/Button.svelte";
   import Pager from "#lib/components/Pager.svelte";
   import { goto } from "$app/navigation";
   import {
@@ -9,7 +10,6 @@
     IconCopy,
     IconLoader2,
   } from "@tabler/icons-svelte-runes";
-  import Button from "../../[username]/components/Button.svelte";
   import type { PageProps } from "./$types";
 
   const { data }: PageProps = $props();

@@ -1,5 +1,6 @@
 import discSvg from "#lib/assets/disc.svg?raw";
 import flexTtf from "#lib/assets/fonts/google-sans-flex.ttf?inline";
+import { pfpUrl } from "#lib/server/pfp.ts";
 import {
   countArtists,
   countListens,
@@ -19,7 +20,6 @@ import mono from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal
 import { error } from "@sveltejs/kit";
 import { clampChroma, formatHex, interpolate } from "culori";
 import * as fontkit from "fontkit";
-import { pfpUrl } from "../pfp.ts";
 import { hydrateTheme } from "../theme.ts";
 import template from "./template.svg?raw";
 

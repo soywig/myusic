@@ -1,9 +1,9 @@
 <script lang="ts">
+  import Button from "#lib/components/Button.svelte";
   import Pager from "#lib/components/Pager.svelte";
+  import TextField from "#lib/components/TextField.svelte";
   import { enhance } from "$app/forms";
   import { PinInput, REGEXP_ONLY_DIGITS } from "bits-ui";
-  import Button from "../../[username]/components/Button.svelte";
-  import TextField from "../../[username]/components/settings/TextField.svelte";
 
   const { form } = $props();
 </script>

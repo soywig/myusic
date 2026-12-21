@@ -1,11 +1,11 @@
 <script lang="ts">
+  import Button from "#lib/components/Button.svelte";
   import Pager from "#lib/components/Pager.svelte";
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
   import { IconCheck, IconLink, IconX } from "@tabler/icons-svelte-runes";
   import { prefersReducedMotion } from "svelte/motion";
   import { fly } from "svelte/transition";
-  import Button from "../../../[username]/components/Button.svelte";
   import type { PageProps } from "./$types";
 
   const { data }: PageProps = $props();

@@ -1,6 +1,6 @@
 <script lang="ts">
+  import Button from "#lib/components/Button.svelte";
   import { enhance } from "$app/forms";
-  import Button from "../../../[username]/components/Button.svelte";
 
   const { data, form } = $props();
 

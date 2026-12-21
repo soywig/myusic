@@ -1,6 +1,6 @@
 import { auth } from "#lib/server/auth.ts";
+import { pfpUrl } from "#lib/server/pfp.ts";
 import { error, redirect } from "@sveltejs/kit";
-import { pfpUrl } from "../../../[username]/pfp";
 
 export const load = async ({ request, url }) => {
   const searchParams = url.searchParams;

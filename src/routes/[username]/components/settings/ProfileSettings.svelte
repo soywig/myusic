@@ -1,11 +1,11 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
+  import Button from "#lib/components/Button.svelte";
   import { defaultTheme, type UserTheme } from "#lib/theme.ts";
   import { goto, invalidate } from "$app/navigation";
   import { IconX } from "@tabler/icons-svelte-runes";
   import { onMount } from "svelte";
   import { fly } from "svelte/transition";
-  import Button from "../Button.svelte";
   import ColorSettings from "./sections/ColorSettings.svelte";
   import DangerousSettings from "./sections/DangerousSettings.svelte";
   import FontSettings from "./sections/FontSettings.svelte";

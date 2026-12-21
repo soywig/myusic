@@ -1,11 +1,11 @@
 <script lang="ts">
+  import Button from "#lib/components/Button.svelte";
   import { detectFormat, type ImportFormats } from "#lib/import-export.ts";
   import {
     IconFileExport,
     IconFileImport,
     IconLoader2,
   } from "@tabler/icons-svelte-runes";
-  import Button from "../../Button.svelte";
   import Section from "../Section.svelte";
 
   let { username }: { username: string } = $props();

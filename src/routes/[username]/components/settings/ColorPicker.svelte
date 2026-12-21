@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TextField from "./TextField.svelte";
+  import TextField from "#lib/components/TextField.svelte";
 
   let { value = $bindable("#000000") }: { value?: string } = $props();
   const id = $props.id();

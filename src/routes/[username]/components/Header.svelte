@@ -1,8 +1,8 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
+  import Button from "#lib/components/Button.svelte";
   import { page } from "$app/state";
   import { IconLoader2, IconLogout, IconPencil, IconUser, IconUserCog } from "@tabler/icons-svelte-runes";
-  import Button from "./Button.svelte";
 
   const {
     isSignUpEnabled = true,

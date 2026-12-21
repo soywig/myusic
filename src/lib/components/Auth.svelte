@@ -2,8 +2,8 @@
   import { authClient } from "#lib/auth.ts";
   import { goto, refreshAll } from "$app/navigation";
   import { IconX } from '@tabler/icons-svelte-runes';
-  import Button from "../../routes/[username]/components/Button.svelte";
-  import TextField from "../../routes/[username]/components/settings/TextField.svelte";
+  import Button from "./Button.svelte";
+  import TextField from "./TextField.svelte";
 
   type modalType = "signIn" | "signUp";
 

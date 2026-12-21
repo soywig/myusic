@@ -1,6 +1,6 @@
 <script lang="ts">
+  import Button from "#lib/components/Button.svelte";
   import { IconHeart, IconHeartFilled } from "@tabler/icons-svelte-runes";
-  import Button from "./Button.svelte";
 
   const {
     artUrl,

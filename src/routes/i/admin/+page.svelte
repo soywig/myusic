@@ -1,7 +1,7 @@
 <script lang="ts">
+  import Button from "#lib/components/Button.svelte";
+  import TextField from "#lib/components/TextField.svelte";
   import { enhance } from "$app/forms";
-  import Button from "../../[username]/components/Button.svelte";
-  import TextField from "../../[username]/components/settings/TextField.svelte";
   const { data } = $props();
 
   let defaultPage = $derived(data.settings.defaultPage);

@@ -1,7 +1,7 @@
 <script lang="ts">
+  import TextField from "#lib/components/TextField.svelte";
   import { IconAt } from "@tabler/icons-svelte-runes";
   import Section from "../Section.svelte";
-  import TextField from "../TextField.svelte";
 
   let {
     username = $bindable(),

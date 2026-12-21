@@ -1,5 +1,6 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
+  import Button from "#lib/components/Button.svelte";
   import { page } from "$app/state";
   import {
     IconArrowBackUp,
@@ -7,7 +8,6 @@
     IconUsers,
   } from "@tabler/icons-svelte-runes";
   import type { Component } from "svelte";
-  import Button from "../../[username]/components/Button.svelte";
   const { children } = $props();
 
   const session = authClient.useSession();

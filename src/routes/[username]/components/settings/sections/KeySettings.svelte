@@ -1,6 +1,6 @@
 <script lang="ts">
+  import Button from "#lib/components/Button.svelte";
   import { IconCopy, IconKey, IconLink, IconMusic, IconX } from "@tabler/icons-svelte-runes";
-  import Button from "../../Button.svelte";
 
   const { apiKeys, onCopy, onConnect, onDelete } = $props();
 </script>

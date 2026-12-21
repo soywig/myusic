@@ -1,8 +1,8 @@
 <script lang="ts">
   import { authClient } from "#lib/auth.ts";
-  import Button from "../../Button.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import TextField from "#lib/components/TextField.svelte";
   import Section from "../Section.svelte";
-  import TextField from "../TextField.svelte";
 
   const session = authClient.useSession();
 

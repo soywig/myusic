@@ -2,6 +2,7 @@ import type { ListenHistoryItem } from "#lib/listen-history.ts";
 import type { ProfilePeriod } from "#lib/profile.ts";
 import { type Artist } from "#lib/server/db/schema.ts";
 import { mapListenEntry } from "#lib/server/listen-history.ts";
+import { pfpUrl } from "#lib/server/pfp.ts";
 import { getPlayingNowMetadata } from "#lib/server/playing-now.ts";
 import {
   publicAlbum,
@@ -23,7 +24,6 @@ import {
   type TrackSummary,
 } from "#lib/server/query-helpers.ts";
 import { error } from "@sveltejs/kit";
-import { pfpUrl } from "./pfp";
 
 type ProfileData = {
   displayName: string;
