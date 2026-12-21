@@ -83,8 +83,16 @@
   }
 
   @scope (.dark) to (.light) {
-    &:where(:scope, :scope *) {
-      @slot;
+    &:where(:scope, :scope *) { @slot; }
+  }
+
+  @scope (html:has(meta[name="theme-mode"][content="dark"])) to (.light) {
+    &:where(:scope, :scope *) { @slot; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    @scope (html:has(meta[name="theme-mode"][content="auto"])) to (.light) {
+      &:where(:scope, :scope *) { @slot; }
     }
   }
 }

@@ -2,18 +2,10 @@
   import Pager from "#lib/components/Pager.svelte";
   import { enhance } from "$app/forms";
   import { PinInput, REGEXP_ONLY_DIGITS } from "bits-ui";
-  import { MediaQuery } from "svelte/reactivity";
   import Button from "../../[username]/components/Button.svelte";
   import TextField from "../../[username]/components/settings/TextField.svelte";
 
   const { form } = $props();
-
-  const _darkMode = new MediaQuery("prefers-color-scheme: dark");
-  const darkMode = $derived(_darkMode.current);
-
-  $effect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-  });
 </script>
 
 <svelte:head>

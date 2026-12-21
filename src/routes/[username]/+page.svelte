@@ -2,11 +2,8 @@
   import { authClient } from "#lib/auth.ts";
   import { getReadableTextColor } from "#lib/color.ts";
   import AnimatedWaveform from "#lib/components/AnimatedWaveform.svelte";
-  import Auth from "#lib/components/Auth.svelte";
-  import Modal from "#lib/components/Modal.svelte";
   import type { ListenHistoryItem } from "#lib/listen-history.ts";
   import type { ProfilePeriod } from "#lib/profile.ts";
-  import { accentFor, secondaryColorFor, textColorFor } from "#lib/theme.ts";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import {
@@ -21,8 +18,7 @@
     IconSpiral,
   } from "@tabler/icons-svelte-runes";
   import { find as findLinks } from "linkifyjs";
-  import { untrack } from "svelte";
-  import { MediaQuery } from "svelte/reactivity";
+  import { getContext, untrack } from "svelte";
   import type { PageProps } from "./$types";
   import ActivityGrid from "./components/ActivityGrid.svelte";
   import Header from "./components/Header.svelte";
@@ -30,13 +26,13 @@
   import PfpDiscDecoration from "./components/PfpDiscDecoration.svelte";
   import ProfileCard from "./components/ProfileCard.svelte";
   import ProfileStats from "./components/ProfileStats.svelte";
-  import ProfileSettings from "./components/settings/ProfileSettings.svelte";
   const { params, data }: PageProps = $props();
+  const { openAuth, openUserSettings } = getContext<{
+    openAuth: () => void;
+    openUserSettings: () => void;
+  }>("header");
   const isSignUpEnabled = $derived(data.publicGlobals.signUpsEnabled);
 
-  let authModal = $state(false);
-  let authModalType = $state<"signIn" | "signUp">("signIn");
-  let userSettingsModal = $state(false);
   let nowListening = $state(untrack(() => data.nowListening ?? null));
 
   function linkifyBio(bio: string) {
@@ -129,28 +125,11 @@
 
   let hoveredDays: ProfilePeriod | null = $state(null);
 
-  const theme = $derived(data.theme);
-  const secondary = $derived(
-    secondaryColorFor(theme.colors.primary, theme.colors.secondary)[1],
-  );
-  const background = $derived(
-    theme.colors.secondary === "solid"
-      ? theme.colors.primary
-      : `linear-gradient(180deg in oklch, ${secondaryColorFor(theme.colors.primary, theme.colors.secondary)})`,
-  );
-  const foreground = $derived(
-    textColorFor(theme.colors.primary, theme.colors.text) ??
-      textColorFor(theme.colors.primary, "auto"),
-  );
-  const darkMode = $derived(
-    theme.colors.mode === "dark" ||
-      (theme.colors.mode === "auto" &&
-        new MediaQuery("(prefers-color-scheme: dark)").current),
-  );
+
   const backgroundIsDark = $derived(
     getReadableTextColor(data.theme.colors.primary) === "#ffffff",
   );
-  const accent = $derived(accentFor(theme.colors.primary));
+  
 
   $effect(() => {
     const source = new EventSource(
@@ -162,10 +141,6 @@
     };
 
     return () => source.close();
-  });
-
-  $effect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
   });
 
   let olderListens = $derived<ListenView[]>((data.recentListens, []));
@@ -247,12 +222,6 @@
       root.classList.remove("bg-white", "dark:bg-neutral-950");
     };
   });
-
-  const oobColor = $derived(
-    /^#([0-9a-f]{3}){1,2}$/i.test(
-      secondaryColorFor(theme.colors.primary, theme.colors.secondary)[0],
-    ) && secondaryColorFor(theme.colors.primary, theme.colors.secondary)[0],
-  );
 </script>
 
 <svelte:head>
@@ -264,9 +233,6 @@
       { month: 'long', year: 'numeric' },
     )} • {data.bio}"
   />
-  {#if oobColor}
-    {@html `<style>html { --oob-color: ${oobColor}; }</style>`}
-  {/if}
   <meta
     property="og:url"
     content={`${page.url.origin}/${encodeURIComponent(params.username)}`}
@@ -309,19 +275,6 @@
 
 <div
   class={["w-full min-h-dvh"]}
-  style={[
-    `--user-primary: ${theme.colors.primary}`,
-    `--user-secondary: ${secondary}`,
-    `--user-background: ${background}`,
-    `--user-foreground: ${foreground}`,
-    `--user-accent: ${accent}`,
-    `--user-font-heading: var(--${theme.fonts.headings.font ?? "font-sans"})`,
-    `--user-font-body: var(--${theme.fonts.body.font ?? "font-sans"})`,
-    `--user-font-label: var(--${theme.fonts.labels.font ?? "font-mono"})`,
-    `--user-case-heading: ${theme.fonts.headings.case ?? "none"}`,
-    `--user-case-body: ${theme.fonts.body.case ?? "none"}`,
-    `--user-case-label: ${theme.fonts.labels.case ?? "uppercase"}`,
-  ].join(";")}
 >
   <div
     bind:this={hero}
@@ -332,13 +285,8 @@
       onOpenAdmin={() => {
         goto("/i/admin");
       }}
-      onOpenAuth={(modalType) => {
-        authModalType = modalType;
-        authModal = true;
-      }}
-      onOpenUserSettings={() => {
-        userSettingsModal = true;
-      }}
+      onOpenAuth={openAuth}
+      onOpenUserSettings={openUserSettings}
     />
     <div class="flex-1 px-4 sm:px-6">
       <div
@@ -352,7 +300,7 @@
             <div class="@container text-nowrap flex justify-center w-full">
               <h1
                 class="font-heading text-[min(10rem,17cqi)]/snug text-center"
-                style={theme.fonts.headings.font
+                style={data.theme.fonts.headings.font
                   ? "font-weight:900"
                   : `font-stretch:${dNameWidth}%; font-weight:${dNameWeight}`}
               >
@@ -751,23 +699,5 @@
         </div>
       </div>
     </div>
-    <Modal bind:show={authModal}>
-      <Auth
-        bind:modalType={authModalType}
-        signUpEnabled={isSignUpEnabled}
-        close={() => {
-          authModal = false;
-        }}
-      />
-    </Modal>
-    {#if userIsPageOwner}
-      <Modal bind:show={userSettingsModal} fullscreen>
-        <ProfileSettings
-          close={() => {
-            userSettingsModal = false;
-          }}
-        />
-      </Modal>
-    {/if}
   </div>
 </div>

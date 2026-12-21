@@ -4,7 +4,6 @@
   import { page } from "$app/state";
   import { IconCheck, IconLink, IconX } from "@tabler/icons-svelte-runes";
   import { prefersReducedMotion } from "svelte/motion";
-  import { MediaQuery } from "svelte/reactivity";
   import { fly } from "svelte/transition";
   import Button from "../../../[username]/components/Button.svelte";
   import type { PageProps } from "./$types";
@@ -12,13 +11,6 @@
   const { data }: PageProps = $props();
 
   const query = $derived(page.url.searchParams.toString());
-
-  const _darkMode = new MediaQuery("prefers-color-scheme: dark");
-  const darkMode = $derived(_darkMode.current);
-
-  $effect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-  });
 </script>
 
 <svelte:head>

@@ -2,13 +2,13 @@ import type { ListenHistoryItem } from "#lib/listen-history.ts";
 import type { ProfilePeriod } from "#lib/profile.ts";
 import { type Artist } from "#lib/server/db/schema.ts";
 import { mapListenEntry } from "#lib/server/listen-history.ts";
+import { getPlayingNowMetadata } from "#lib/server/playing-now.ts";
 import {
   publicAlbum,
   publicArtist,
   publicNowPlaying,
   publicTrack,
 } from "#lib/server/public-art.ts";
-import { getPlayingNowMetadata } from "#lib/server/playing-now.ts";
 import {
   countArtists,
   countListens,
@@ -22,15 +22,11 @@ import {
   type AlbumSummary,
   type TrackSummary,
 } from "#lib/server/query-helpers.ts";
-import { defaultTheme, type UserTheme } from "#lib/theme.js";
 import { error } from "@sveltejs/kit";
-import { getFaviconForTheme } from "./favicon";
 import { pfpUrl } from "./pfp";
-import { hydrateTheme } from "./theme";
 
 type ProfileData = {
   displayName: string;
-  favicon: string;
   pfpUrl: string;
   joined: Date;
   totalListens: number;
@@ -45,7 +41,6 @@ type ProfileData = {
   topTracks?: Map<TrackSummary, number>;
   activity: Map<number, number>;
   selectedDays: ProfilePeriod;
-  theme: UserTheme;
 };
 
 export async function load({ params, url, depends }): Promise<ProfileData> {
@@ -121,21 +116,15 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
 
   const activity = new Map(days.map((d) => [d, counts.get(d) ?? 0]));
 
-  const savedTheme: UserTheme | null = user.theme && JSON.parse(user.theme);
-  const theme: UserTheme = savedTheme ? hydrateTheme(savedTheme) : defaultTheme;
-
   return {
     displayName: user.name,
-    favicon: getFaviconForTheme(theme),
     pfpUrl: pfpUrl(user),
     joined: user.createdAt,
     totalListens: totalListens,
     totalArtists: totalArtists,
     lovedTracks,
     bio: user.bio,
-    nowListening: nowListening
-      ? publicNowPlaying(nowListening)
-      : undefined,
+    nowListening: nowListening ? publicNowPlaying(nowListening) : undefined,
     obsession: undefined,
     recentListens: recentListens.map(mapListenEntry),
     topArtists: topArtistsWithPictures,
@@ -143,6 +132,5 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     topTracks: publicTopTracks,
     activity: activity,
     selectedDays: selectedDays,
-    theme: theme,
   };
 }

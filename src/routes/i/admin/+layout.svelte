@@ -7,19 +7,11 @@
     IconUsers,
   } from "@tabler/icons-svelte-runes";
   import type { Component } from "svelte";
-  import { MediaQuery } from "svelte/reactivity";
   import Button from "../../[username]/components/Button.svelte";
-  const { data, children } = $props();
+  const { children } = $props();
 
   const session = authClient.useSession();
   const adminUsername = $derived($session.data?.user.username);
-
-  const _darkMode = new MediaQuery("prefers-color-scheme: dark");
-  const darkMode = $derived(_darkMode.current);
-
-  $effect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-  });
 
   type Panel = {
     path: string;
@@ -79,16 +71,3 @@
     {@render children()}
   </main>
 </div>
-
-<style>
-  :root {
-    --user-accent: var(--color-indigo-600);
-    --oob-color: var(--color-white);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --oob-color: var(--color-neutral-950);
-    }
-  }
-</style>

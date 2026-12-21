@@ -9,7 +9,6 @@
     IconCopy,
     IconLoader2,
   } from "@tabler/icons-svelte-runes";
-  import { MediaQuery } from "svelte/reactivity";
   import Button from "../../[username]/components/Button.svelte";
   import type { PageProps } from "./$types";
 
@@ -21,19 +20,12 @@
     spotify: IconBrandSpotify,
   };
 
-  const _darkMode = new MediaQuery("prefers-color-scheme: dark");
-  const darkMode = $derived(_darkMode.current);
-
   type Step = "method" | "key";
 
   let currentStep = $state<Step>("method");
   let selectedMethod = $state<(typeof data.methods)[number]["id"] | null>(null);
   let apiKey = $state<string | null>(null);
   let requestedApiKey = $state(false);
-
-  $effect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-  });
 
   const prevStep = $derived<Step | null>(
     currentStep === "key" ? "method" : null,
@@ -226,16 +218,3 @@
     </div>
   </button>
 {/snippet}
-
-<style>
-  :root {
-    --user-accent: var(--color-indigo-600);
-    --oob-color: var(--color-neutral-50);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --oob-color: var(--color-neutral-950);
-    }
-  }
-</style>
