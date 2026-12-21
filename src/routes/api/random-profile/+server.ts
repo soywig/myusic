@@ -1,11 +1,12 @@
 import { user as users } from "#lib/server/db/auth.schema.ts";
 import { db } from "#lib/server/db/index.ts";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export const GET = async () => {
   const user = await db
     .select({ username: users.username })
     .from(users)
+    .where(eq(users.canFeelLucky, true))
     .orderBy(sql`random()`)
     .limit(1);
 
