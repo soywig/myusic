@@ -32,19 +32,21 @@
 <div class="flex flex-col min-h-fit h-dvh bg-white dark:bg-neutral-950">
   <Header />
   <div id="hero" class="w-full flex-1">
-    <div class="w-full max-w-360 mx-auto">
-      <div class="flex flex-col items-center text-center">
-        <ul class="font-mono uppercase flex justify-center gap-8 mt-4 mb-2">
+    <div class="w-full max-w-360 mx-auto px-6">
+      <div class="flex flex-col items-start sm:items-center text-start sm:text-center">
+        <ul class="font-mono uppercase flex text-start sm:text-center justify-start sm:justify-center flex-wrap gap-x-8 gap-y-2 mt-4 mb-2 text-sm lg:text-base">
           <li>customizable</li>
           <li>free</li>
           <li>self-hostable</li>
           <li>listenbrainz-compatible</li>
           <li><s>pretty</s> (or not)</li>
         </ul>
-        <h1 class="font-stretch-expanded text-9xl font-extrabold text-center">
-          track your tracks, own your stats, share your myusic.
+        <h1 class="font-stretch-expanded text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-extrabold text-start sm:text-center">
+          track your tracks,<br />
+          own your stats,<br />
+          share your myusic.
         </h1>
-        <div class="flex gap-4 mt-8">
+        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-fit sm:gap-4 my-8">
           {#if signedInUser?.username}
             <Button
               href={`/${signedInUser.username}`}
@@ -79,7 +81,7 @@
   </div>
   <footer class="bg-neutral-50 dark:bg-neutral-900 px-4 py-8">
     <ul
-      class="text-current/80 text-sm font-mono flex justify-center gap-8 [&_a]:underline [&_a]:hover:text-current/80 [&_a]:transition-colors"
+      class="text-current/80 text-sm font-mono flex flex-col sm:flex-row justify-center items-center gap-x-8 gap-y-4 [&_a]:underline [&_a]:hover:text-current/80 [&_a]:transition-colors"
     >
       <li>(c) 2026 myusic</li>
       <li>
