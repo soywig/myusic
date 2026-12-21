@@ -1,5 +1,6 @@
 <script lang="ts">
   import desktopScreenshot from "#lib/assets/desktop-screenshot.webp";
+  import mobileScreenshot from "#lib/assets/mobile-screenshot.webp";
   import { authClient } from "#lib/auth.ts";
   import Button from "#lib/components/Button.svelte";
   import { goto } from "$app/navigation";
@@ -70,16 +71,21 @@
           <Button icon={IconDice5} onclick={onLucky}>I'm Feeling Lucky</Button>
         </div>
       </div>
-      <div class="screenshot-container perspective-midrange w-full flex justify-center">
+      <div class="screenshot-container perspective-midrange w-full flex justify-center overflow-y-clip">
+        <img
+          src={mobileScreenshot}
+          alt="Screenshot of Myusic"
+          class="sm:hidden rotate-x-6 rounded shadow-2xl w-8/10"
+        />
         <img
           src={desktopScreenshot}
           alt="Screenshot of Myusic"
-          class="rotate-x-12 w-3/4"
+          class="hidden sm:block rotate-x-12 w-3/4"
         />
       </div>
     </div>
   </div>
-  <footer class="bg-neutral-50 dark:bg-neutral-900 px-4 py-8">
+  <footer class="bg-neutral-100 dark:bg-neutral-900 px-4 py-8 shadow-lg z-10">
     <ul
       class="text-current/80 text-sm font-mono flex flex-col sm:flex-row justify-center items-center gap-x-8 gap-y-4 [&_a]:underline [&_a]:hover:text-current/80 [&_a]:transition-colors"
     >
