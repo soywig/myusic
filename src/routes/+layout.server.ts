@@ -10,7 +10,7 @@ import { redirect } from "@sveltejs/kit";
 import { getFaviconForTheme } from "./[username]/favicon";
 import { hydrateTheme } from "./[username]/theme";
 
-export const load = async ({ request, route, params, depends }) => {
+export const load = async ({ request, route, params, depends, url }) => {
   depends("app:user");
   const globals: GlobalSettings = getGlobals();
   const pageUser = params.username
@@ -23,6 +23,14 @@ export const load = async ({ request, route, params, depends }) => {
   if (route.id !== "/i/onboarding") {
     if (shouldOnboardingRun()) {
       redirect(302, "/i/onboarding");
+    }
+  }
+
+  console.log("url", url);
+
+  if (url.pathname === "/") {
+    if (loggedInUser) {
+      redirect(302, `/${loggedInUser.username}`);
     }
   }
 
