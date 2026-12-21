@@ -46,6 +46,7 @@ export const auth = betterAuth({
         defaultValue: () => JSON.stringify(defaultRandomTheme()),
       },
       pfpSource: { type: "string", required: true, defaultValue: "gravatar" },
+      canFeelLucky: { type: "boolean", required: true, defaultValue: true },
     },
     changeEmail: {
       enabled: true,

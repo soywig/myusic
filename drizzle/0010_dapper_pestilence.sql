@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `can_feel_lucky` integer DEFAULT true NOT NULL;

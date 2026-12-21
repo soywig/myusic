@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -24,6 +24,9 @@ export const user = sqliteTable("user", {
   bio: text("bio").default("").notNull(),
   theme: text("theme").default("").notNull(),
   pfpSource: text("pfp_source").default("gravatar").notNull(),
+  canFeelLucky: integer("can_feel_lucky", { mode: "boolean" })
+    .default(true)
+    .notNull(),
 });
 
 export const session = sqliteTable(

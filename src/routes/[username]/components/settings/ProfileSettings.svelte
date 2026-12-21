@@ -28,6 +28,7 @@
 
   let bio = $state($session.data?.user?.bio);
   let pfpSource = $state($session.data?.user?.pfpSource ?? "gravatar");
+  let canFeelLucky = $state($session.data?.user?.canFeelLucky ?? true);
 
   const initialTheme: UserTheme = $session.data?.user?.theme
     ? JSON.parse($session.data.user.theme)
@@ -52,6 +53,7 @@
       theme: JSON.stringify(theme),
       bio,
       pfpSource,
+      canFeelLucky,
     });
 
     if (error) {
@@ -103,6 +105,8 @@
     username: username !== $session.data?.user?.username,
     bio: bio !== $session.data?.user?.bio,
     pfpSource: pfpSource !== ($session.data?.user?.pfpSource ?? "gravatar"),
+    canFeelLucky:
+      canFeelLucky !== ($session.data?.user?.canFeelLucky ?? true),
     theme:
       JSON.stringify(theme) !==
       JSON.stringify(
@@ -187,6 +191,7 @@
       bind:displayName
       bind:bio
       bind:pfpSource
+      bind:canFeelLucky
     />
     <ColorSettings
       bind:colorSet

@@ -8,6 +8,7 @@
     displayName = $bindable(),
     bio = $bindable(),
     pfpSource = $bindable(),
+    canFeelLucky = $bindable(true),
   } = $props();
 </script>
 
@@ -46,6 +47,18 @@
           <option value="github">GitHub</option>
           <option value="steam">Steam</option>
         </select>
+      </div>
+      <div class="flex w-full items-center justify-between max-w-sm">
+        <label for="can-feel-lucky" class="text-sm font-medium">
+          Can appear to other users randomly
+        </label>
+        <input
+          type="checkbox"
+          name="canFeelLucky"
+          id="can-feel-lucky"
+          class="accent-accent"
+          bind:checked={canFeelLucky}
+        />
       </div>
     </div>
     <TextField
