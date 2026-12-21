@@ -1,13 +1,17 @@
 <script lang="ts">
+  import { authClient } from "#lib/auth.ts";
   import Button from "#lib/components/Button.svelte";
   import { goto } from "$app/navigation";
-  import { IconDice5, IconServer } from "@tabler/icons-svelte-runes";
+  import { IconDice5, IconExternalLink, IconServer } from "@tabler/icons-svelte-runes";
   import { getContext } from "svelte";
   import Header from "../[username]/components/Header.svelte";
 
   const { onOpenAuth } = getContext<{
     onOpenAuth: (modalType: "signIn" | "signUp") => void;
   }>("header");
+
+  const session = authClient.useSession()
+  const signedInUser = $derived($session.data?.user)
 
   async function onLucky() {
     const response = await fetch("/api/random-profile");
@@ -36,9 +40,16 @@
           track your tracks, own your stats, share your myusic.
         </h1>
         <div class="flex gap-4 mt-8">
-          <Button variant="primary" onclick={() => onOpenAuth("signUp")}>
+        {#if signedInUser?.username}
+        <Button href={`/${signedInUser.username}`} icon={IconExternalLink} variant="primary">
+            Go to your page
+          </Button>
+        {:else}
+        <Button variant="primary" onclick={() => onOpenAuth("signUp")}>
             Sign up on myusic.net
           </Button>
+        {/if}
+          
           <Button
             href="https://github.com/soywig/myusic#host-your-instance"
             icon={IconServer}
