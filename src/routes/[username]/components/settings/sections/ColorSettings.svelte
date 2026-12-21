@@ -153,7 +153,7 @@
     <h3 class="text-sm font-mono uppercase mb-4">Text on background</h3>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       {#each TEXT_CHOICES as option}
-        {@const color = textColorFor(colorSet.primary, option)}
+        {const color = $derived(textColorFor(colorSet.primary, option))}
         {#if color}
           <button
             type="button"

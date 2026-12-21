@@ -46,14 +46,14 @@
     >
       <div class="grid grid-flow-col grid-rows-7 gap-2 w-fit">
         {#each Array.from(days.entries()).reverse() as [day, tracksPlayed], index}
-          {@const positionFromEnd = days.size - index}
-          {@const includedInHover =
-            hoveredDays === "all" ||
-            (typeof hoveredDays === "number" && hoveredDays >= positionFromEnd)}
-          {@const existanceOpc = tracksPlayed > 0 ? 1 : 1 / 8}
-          {@const activityOpc = Math.min(1, tracksPlayed / maxActivity)}
-          {@const hoverOpc = hoveredDays ? (includedInHover ? 1 : 0.75) : 1}
-          {@const opacity = (activityOpc * 0.8 + existanceOpc * 0.2) * hoverOpc}
+          {const positionFromEnd = $derived(days.size - index)}
+          {const includedInHover =
+            $derived(hoveredDays === "all" ||
+            (typeof hoveredDays === "number" && hoveredDays >= positionFromEnd))}
+          {const existanceOpc = $derived(tracksPlayed > 0 ? 1 : 1 / 8)}
+          {const activityOpc = $derived(Math.min(1, tracksPlayed / maxActivity))}
+          {const hoverOpc = $derived(hoveredDays ? (includedInHover ? 1 : 0.75) : 1)}
+          {const opacity = $derived((activityOpc * 0.8 + existanceOpc * 0.2) * hoverOpc)}
           <div
             class={[
               "group size-4 rounded-xs select-none transition-colors relative hover:z-10",

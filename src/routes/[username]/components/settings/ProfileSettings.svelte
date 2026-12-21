@@ -3,6 +3,7 @@
   import Button from "#lib/components/Button.svelte";
   import { defaultTheme, type UserTheme } from "#lib/theme.ts";
   import { goto, invalidate } from "$app/navigation";
+  import type { ApiKey } from "@better-auth/api-key/client";
   import { IconX } from "@tabler/icons-svelte-runes";
   import { onMount } from "svelte";
   import { fly } from "svelte/transition";
@@ -83,7 +84,7 @@
         return;
       }
 
-      apiKeys = data.apiKeys.map((key) => ({
+      apiKeys = data.apiKeys.map((key: ApiKey) => ({
         id: key.id,
         name: key.name ?? undefined,
         createdAt: key.createdAt.getTime(),

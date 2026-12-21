@@ -113,7 +113,7 @@
 {#snippet methodStep()}
   <div class="flex flex-col md:flex-row gap-3">
     {#each data.methods as method}
-      {@const Icon = icons[method.icon]}
+      {const Icon = $derived(icons[method.icon])}
       <button
         class={[
           "border p-4 border-current/10 rounded flex flex-col items-start flex-1 text-left cursor-pointer hover:bg-current/2.5 transition-all disabled:hover:bg-transparent disabled:opacity-40 disabled:cursor-auto",

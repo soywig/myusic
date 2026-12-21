@@ -429,7 +429,7 @@
                 icon={IconLaurelWreath}
                 shadow={backgroundIsDark}
               >
-                {@const track = data.topTracks?.keys().next().value}
+                {const track = $derived(data.topTracks?.keys().next().value)}
                 <div class="flex flex-col gap-4">
                   {#if track}
                     <Item
@@ -639,7 +639,7 @@
             <div class="flex flex-col gap-4 min-h-96">
               {#if recentListens.length > 0}
                 {#each shownListens as listen, i}
-                  {@const day = dayOf(listen.listenedAt)}
+                  {const day = $derived(dayOf(listen.listenedAt))}
 
                   {#if i === 0 || day !== dayOf(shownListens[i - 1].listenedAt)}
                     <h3
