@@ -4,6 +4,7 @@
   import { authClient } from "#lib/auth.ts";
   import Button from "#lib/components/Button.svelte";
   import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   import {
     IconDice5,
     IconExternalLink,
@@ -58,7 +59,7 @@
             </Button>
           {:else}
             <Button variant="primary" onclick={() => onOpenAuth("signUp")}>
-              Sign up on myusic.net
+              Sign up on {page.url.hostname}
             </Button>
           {/if}
 
