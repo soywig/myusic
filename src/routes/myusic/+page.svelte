@@ -65,6 +65,7 @@
 
           <Button
             href="https://github.com/soywig/myusic#host-your-instance"
+            target="_blank"
             icon={IconServer}
           >
             Host Your Own Instance
