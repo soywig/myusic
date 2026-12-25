@@ -13,6 +13,20 @@ import { eq } from "drizzle-orm";
 import { getGlobals } from "./global-settings";
 import { randomColorChances } from "./random-colors";
 
+const forbiddenUsernames = [
+  "admin",
+  "root",
+  "support",
+  "help",
+  "system",
+  "myusic",
+  "myusicnet",
+  "connect",
+  "settings",
+  "auth",
+  "onboarding",
+];
+
 const defaultRandomTheme: () => UserTheme = () => {
   const randomIndex = Math.floor(Math.random() * randomColorChances.length);
   return {
@@ -34,6 +48,14 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async (context) => {
       if (context.path === "/sign-up/email" && !getGlobals().signUpsEnabled) {
         throw new APIError("FORBIDDEN");
+      }
+      if (
+        context.path === "/sign-up/email" &&
+        forbiddenUsernames.includes(context.body.username.toLowerCase())
+      ) {
+        throw new APIError("FORBIDDEN", {
+          message: "This username is reserved.",
+        });
       }
     }),
   },
