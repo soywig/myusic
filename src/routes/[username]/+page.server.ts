@@ -35,7 +35,7 @@ type ProfileData = {
   lovedTracks: number[];
   bio: string;
   nowListening?: ReturnType<typeof publicNowPlaying>;
-  obsession?: TrackSummary;
+  obsession?: TrackSummary & { note: string };
   recentListens: ListenHistoryItem[];
   topArtists?: Map<Artist, number>;
   topAlbums?: Map<AlbumSummary, number>;
@@ -128,7 +128,13 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     lovedTracks,
     bio: user.bio,
     nowListening: nowListening ? publicNowPlaying(nowListening) : undefined,
-    obsession: currentObsession || undefined,
+    obsession: currentObsession
+      ? {
+          ...currentObsession,
+          track: publicTrack(currentObsession.track),
+          album: currentObsession.album && publicAlbum(currentObsession.album),
+        }
+      : undefined,
     recentListens: recentListens.map(mapListenEntry),
     topArtists: topArtistsWithPictures,
     topAlbums: publicTopAlbums,

@@ -248,20 +248,20 @@ export async function getActivity(userId: string) {
 export async function getObsessionForUser(
   userId: string,
   _timestamp?: number,
-): Promise<TrackSummary | null> {
+): Promise<(TrackSummary & { note: string }) | null> {
   const timestamp = _timestamp ?? Date.now();
-  const userObsessions = await db
+  const currentObsession = await db
     .select()
     .from(obsession)
-    .where(eq(obsession.userId, userId));
-  const latestObsession =
-    userObsessions.toSorted((x, y) => {
-      return y.startedAt.getTime() - x.startedAt.getTime();
-    })[0] || null;
-  const currentObsession =
-    latestObsession && latestObsession.endedAt.getTime() > timestamp
-      ? latestObsession
-      : null;
+    .where(
+      and(
+        eq(obsession.userId, userId),
+        gt(obsession.endedAt, new Date(timestamp)),
+      ),
+    )
+    .orderBy(desc(obsession.startedAt))
+    .limit(1)
+    .then((result) => result[0]);
   if (!currentObsession) {
     return null;
   }
@@ -283,5 +283,6 @@ export async function getObsessionForUser(
   return {
     track: t,
     album: a,
+    note: currentObsession.note || "",
   };
 }
