@@ -35,7 +35,11 @@
     loved?: boolean;
     onToggleLove?: (trackId: number) => void;
     obsessed?: boolean;
-    onMakeObsession?: (obsessed: boolean, trackId: number, note?: string) => void;
+    onMakeObsession?: (
+      obsessed: boolean,
+      trackId: number,
+      note?: string,
+    ) => void;
   } = $props();
 
   let open = $state(false);
@@ -102,6 +106,7 @@
                   class="z-50 mx-1 -my-1 bg-neutral-50/80 dark:bg-neutral-950/80 rounded-md border border-current/10 backdrop-blur-xs shadow-lg"
                 >
                   <Pager
+                    fit
                     current={addingObsessionNote ? 1 : 0}
                     pages={new Map([
                       [0, dropdownItems],
@@ -149,34 +154,33 @@
       </Button>
     </DropdownMenu.Item>
     {#if !obsessed}
-    <DropdownMenu.Item
-      closeOnSelect={false}
-      onSelect={() => {
-        addingObsessionNote = true;
-      }}
-    >
-      <Button
-        variant="borderless"
-        icon={IconSpiral}
-        class="place-self-stretch justify-start"
+      <DropdownMenu.Item
+        closeOnSelect={false}
+        onSelect={() => {
+          addingObsessionNote = true;
+        }}
       >
-        Make My Current Obsession
-      </Button>
-    </DropdownMenu.Item>
+        <Button
+          variant="borderless"
+          icon={IconSpiral}
+          class="place-self-stretch justify-start"
+        >
+          Make My Current Obsession
+        </Button>
+      </DropdownMenu.Item>
     {:else}
-    <DropdownMenu.Item
-      onSelect={() => trackId && onMakeObsession?.(false, trackId)}
-    >
-      <Button
-        variant="borderless"
-        icon={IconSpiralOff}
-        class="place-self-stretch justify-start"
+      <DropdownMenu.Item
+        onSelect={() => trackId && onMakeObsession?.(false, trackId)}
       >
-        Remove Obsession
-      </Button>
-    </DropdownMenu.Item>
+        <Button
+          variant="borderless"
+          icon={IconSpiralOff}
+          class="place-self-stretch justify-start"
+        >
+          Remove Obsession
+        </Button>
+      </DropdownMenu.Item>
     {/if}
-    
   </div>
 {/snippet}
 
@@ -194,7 +198,13 @@
         open = false;
       }}
     >
-      <TextField name="note" label="Add a note…" placeholder="optional" maxlength={140} area />
+      <TextField
+        name="note"
+        label="Add a note…"
+        placeholder="optional"
+        maxlength={140}
+        area
+      />
       <div class="flex justify-between gap-2 mt-2">
         <Button
           variant="borderless"
