@@ -60,7 +60,7 @@
       return;
     }
     close();
-    goto(`/i/connect`, { reset: true });
+    goto(`/connect`, { reset: true });
   }
 
   function submit() {

@@ -148,7 +148,7 @@
   }
 
   async function connectScrobbler() {
-    goto("/i/connect");
+    goto("/connect");
   }
 
   async function deleteApiKey(id: string) {

@@ -11,5 +11,5 @@ export const GET = async ({ url }) => {
   ) {
     error(400, "not a last.fm/libre.fm auth request");
   }
-  redirect(302, `/i/connect/lfm${url.search}`);
+  redirect(302, `/connect/lfm${url.search}`);
 };

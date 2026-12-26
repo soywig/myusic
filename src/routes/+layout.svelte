@@ -58,9 +58,9 @@
   );
 
   const transitions = [
-    { from: "/[username]", to: "/i/admin", name: "pop" },
+    { from: "/[username]", to: "/admin", name: "pop" },
     { to: "/[username]", name: "pop" },
-    { to: "/i/connect", name: "pop" },
+    { to: "/connect", name: "pop" },
     { to: "/", name: "pop" },
     { to: "", name: "pop" }
   ];

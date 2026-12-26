@@ -20,7 +20,7 @@
 
   const isSignUpEnabled = $derived(page.data.publicGlobals.signUpsEnabled);
   const onOpenAdmin = () => {
-    goto("/i/admin");
+    goto("/admin");
   };
 
   const session = authClient.useSession();

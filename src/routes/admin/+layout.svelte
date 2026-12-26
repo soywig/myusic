@@ -26,12 +26,12 @@
       title: "Back to Your Profile",
     },
     {
-      path: "/i/admin",
+      path: "/admin",
       icon: IconSettings,
       title: "General",
     },
     {
-      path: "/i/admin/users",
+      path: "/admin/users",
       icon: IconUsers,
       title: "Users",
     },
@@ -50,7 +50,9 @@
       fixed inset-x-0 bottom-0 z-50 flex flex-row justify-around border p-2
       sm:static m-2 sm:w-3xs sm:flex-col sm:justify-start rounded-lg"
   >
-    <h1 class="hidden sm:block text-4xl font-medium mt-1 mb-3 ml-2 font-stretch-expanded">
+    <h1
+      class="hidden sm:block text-4xl font-medium mt-1 mb-3 ml-2 font-stretch-expanded"
+    >
       Manager
     </h1>
     {#snippet panelSnippet(panel: Panel)}

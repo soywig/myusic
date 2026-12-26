@@ -20,9 +20,9 @@ export const load = async ({ request, route, params, depends, url }) => {
   const session = await auth.api.getSession({ headers: request.headers });
   const loggedInUser = session?.user ?? null;
 
-  if (route.id !== "/i/onboarding") {
+  if (route.id !== "/onboarding") {
     if (shouldOnboardingRun()) {
-      redirect(302, "/i/onboarding");
+      redirect(302, "/onboarding");
     }
   }
 

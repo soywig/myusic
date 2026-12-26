@@ -98,6 +98,6 @@ export const actions = {
         },
       });
     }
-    redirect(303, "/i/connect");
+    redirect(303, "/connect");
   },
 };
