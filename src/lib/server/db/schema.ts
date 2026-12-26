@@ -119,6 +119,7 @@ export const obsession = sqliteTable("obsession", {
     .references(() => track.id),
   startedAt: integer("started_at", { mode: "timestamp" }).notNull(),
   endedAt: integer("ended_at", { mode: "timestamp" }).notNull(),
+  note: text("note").notNull().default(""),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),

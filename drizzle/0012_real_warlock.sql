@@ -1,0 +1,1 @@
+ALTER TABLE `obsession` ADD `note` text DEFAULT '' NOT NULL;
