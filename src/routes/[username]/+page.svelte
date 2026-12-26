@@ -408,6 +408,11 @@
                       undefined}
                     title={data.obsession.track.title}
                     subtitle={data.obsession.track.artistCredit}
+                    trackId={data.obsession.track.id}
+                    loved={lovedTrackIds.includes(data.obsession.track.id)}
+                    onToggleLove={userIsPageOwner
+                      ? toggleLovedTrack
+                      : undefined}
                     size="lg"
                   />
                 </div>
