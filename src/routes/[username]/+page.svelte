@@ -4,7 +4,7 @@
   import AnimatedWaveform from "#lib/components/AnimatedWaveform.svelte";
   import type { ListenHistoryItem } from "#lib/listen-history.ts";
   import type { ProfilePeriod } from "#lib/profile.ts";
-  import { goto } from "$app/navigation";
+  import { goto, invalidate } from "$app/navigation";
   import { page } from "$app/state";
   import {
     IconClock,
@@ -121,11 +121,9 @@
 
   let hoveredDays: ProfilePeriod | null = $state(null);
 
-
   const backgroundIsDark = $derived(
     getReadableTextColor(data.theme.colors.primary) === "#ffffff",
   );
-  
 
   $effect(() => {
     const source = new EventSource(
@@ -218,6 +216,30 @@
       root.classList.remove("bg-white", "dark:bg-neutral-950");
     };
   });
+
+  async function onMakeObsession(
+    obsessed: boolean,
+    trackId: number,
+    note?: string,
+  ) {
+    try {
+      const response = await fetch(
+        `/api/user/${encodeURIComponent(params.username)}/obsessions`,
+        {
+          method: obsessed ? "POST" : "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trackId, note }),
+        },
+      );
+      if (!response.ok) {
+        return;
+      }
+
+      invalidate("app:user");
+    } catch (error) {
+      console.error("Error toggling obsessed track:", error);
+    }
+  }
 </script>
 
 <svelte:head>
@@ -269,9 +291,7 @@
   />
 </svelte:head>
 
-<div
-  class={["w-full min-h-dvh"]}
->
+<div class={["w-full min-h-dvh"]}>
   <div
     bind:this={hero}
     class="[background:var(--user-background)] text-foreground border-foreground fill-foreground min-h-fit h-dvh lg:max-h-288 flex flex-col overflow-x-hidden"
@@ -359,6 +379,8 @@
                   trackId={nowListening.trackId}
                   loved={lovedTrackIds.includes(nowListening.trackId)}
                   onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
+                  obsessed={data.obsession?.track.id === nowListening.trackId}
+                  {onMakeObsession}
                   size="lg"
                 />
               </ProfileCard>
@@ -375,6 +397,9 @@
                   trackId={recentListens[0].trackId}
                   loved={lovedTrackIds.includes(recentListens[0].trackId)}
                   onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
+                  obsessed={data.obsession?.track.id ===
+                    recentListens[0].trackId}
+                  {onMakeObsession}
                   size="lg"
                 />
               </ProfileCard>
@@ -408,8 +433,19 @@
                       undefined}
                     title={data.obsession.track.title}
                     subtitle={data.obsession.track.artistCredit}
+                    trackId={data.obsession.track.id}
+                    loved={lovedTrackIds.includes(data.obsession.track.id)}
+                    onToggleLove={userIsPageOwner
+                      ? toggleLovedTrack
+                      : undefined}
+                    obsessed={true}
+                    {onMakeObsession}
                     size="lg"
                   />
+                  {#if data.obsession.note}
+                    <hr class="border-current/20" />
+                    <q class={[data.theme.fonts.body.font ? "font-body" : "font-serif", "text-lg text-current/90 text-center"]}>{data.obsession.note}</q>
+                  {/if}
                 </div>
               </ProfileCard>
             {:else}
@@ -432,6 +468,8 @@
                       onToggleLove={userIsPageOwner
                         ? toggleLovedTrack
                         : undefined}
+                      obsessed={false}
+                      {onMakeObsession}
                       size="lg"
                     />
                   {:else}
@@ -585,6 +623,8 @@
                   trackId={trackSummary.track.id}
                   loved={lovedTrackIds.includes(trackSummary.track.id)}
                   onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
+                  obsessed={data.obsession?.track.id === trackSummary.track.id}
+                  {onMakeObsession}
                   size="lg"
                 ></Item>
               {/each}
@@ -600,6 +640,8 @@
                   trackId={trackSummary.track.id}
                   loved={lovedTrackIds.includes(trackSummary.track.id)}
                   onToggleLove={userIsPageOwner ? toggleLovedTrack : undefined}
+                  obsessed={data.obsession?.track.id === trackSummary.track.id}
+                  {onMakeObsession}
                 ></Item>
               {/each}
             {:else}
@@ -649,6 +691,8 @@
                     onToggleLove={userIsPageOwner
                       ? toggleLovedTrack
                       : undefined}
+                    obsessed={data.obsession?.track.id === listen.trackId}
+                    {onMakeObsession}
                   />
                 {/each}
                 {#if !doneScanningListens}
