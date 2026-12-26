@@ -4,6 +4,7 @@ import {
   artist,
   listen,
   lovedTracks,
+  obsession,
   track,
   trackArtist,
   user,
@@ -242,4 +243,45 @@ export async function getActivity(userId: string) {
     .where(eq(listen.userId, userId))
     .groupBy(day);
   return new Map(rows.map((row) => [row.day, row.n]));
+}
+
+export async function getObsessionForUser(
+  userId: string,
+  _timestamp?: number,
+): Promise<TrackSummary | null> {
+  const timestamp = _timestamp ?? Date.now();
+  const userObsessions = await db
+    .select()
+    .from(obsession)
+    .where(eq(obsession.userId, userId));
+  const latestObsession =
+    userObsessions.toSorted((x, y) => {
+      return y.startedAt.getTime() - x.startedAt.getTime();
+    })[0] || null;
+  const currentObsession =
+    latestObsession && latestObsession.endedAt.getTime() > timestamp
+      ? latestObsession
+      : null;
+  if (!currentObsession) {
+    return null;
+  }
+  const t = await db
+    .select()
+    .from(track)
+    .where(eq(track.id, currentObsession.trackId))
+    .then((result) => result[0]);
+  if (!t) {
+    return null;
+  }
+  const a = t.albumId
+    ? await db
+        .select()
+        .from(album)
+        .where(eq(album.id, t.albumId))
+        .then((result) => result[0])
+    : null;
+  return {
+    track: t,
+    album: a,
+  };
 }

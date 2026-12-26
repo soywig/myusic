@@ -15,6 +15,7 @@ import {
   countListens,
   getActivity,
   getLovedTracks,
+  getObsessionForUser,
   getRecentListens,
   getTopAlbumsByUser,
   getTopArtistsByUser,
@@ -116,6 +117,8 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
 
   const activity = new Map(days.map((d) => [d, counts.get(d) ?? 0]));
 
+  const currentObsession = await getObsessionForUser(user.id, Date.now());
+
   return {
     displayName: user.name,
     pfpUrl: pfpUrl(user),
@@ -125,7 +128,7 @@ export async function load({ params, url, depends }): Promise<ProfileData> {
     lovedTracks,
     bio: user.bio,
     nowListening: nowListening ? publicNowPlaying(nowListening) : undefined,
-    obsession: undefined,
+    obsession: currentObsession || undefined,
     recentListens: recentListens.map(mapListenEntry),
     topArtists: topArtistsWithPictures,
     topAlbums: publicTopAlbums,
