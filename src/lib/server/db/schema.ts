@@ -109,6 +109,21 @@ export const globalSettings = sqliteTable("global_settings", {
     .default(true),
 });
 
+export const obsession = sqliteTable("obsession", {
+  id: id(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  trackId: integer("track_id")
+    .notNull()
+    .references(() => track.id),
+  startedAt: integer("started_at", { mode: "timestamp" }).notNull(),
+  endedAt: integer("ended_at", { mode: "timestamp" }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
 export type Listen = typeof listen.$inferSelect;
 export type Track = typeof track.$inferSelect;
 export type Album = typeof album.$inferSelect;

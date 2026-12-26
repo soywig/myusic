@@ -78,6 +78,13 @@
       "when": 1797884252310,
       "tag": "0010_dapper_pestilence",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798288249251,
+      "tag": "0011_vengeful_tarot",
+      "breakpoints": true
     }
   ]
 }
