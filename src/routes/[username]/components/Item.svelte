@@ -205,7 +205,7 @@
         maxlength={140}
         area
       />
-      <div class="flex justify-between gap-2 mt-2">
+      <div class="flex justify-between gap-3 mt-3">
         <Button
           variant="borderless"
           icon={IconArrowBackUp}
